@@ -33,6 +33,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     predictiveBackGestureEnabled: false,
   },
   plugins: [
+    "expo-font",
     [
       "expo-splash-screen",
       { image: "./assets/splash-icon.png", imageWidth: 180, resizeMode: "contain", backgroundColor: "#EAF8FF" },

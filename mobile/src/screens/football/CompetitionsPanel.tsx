@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { FlatList, RefreshControl, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { championshipsApi } from "../../api/championships";
@@ -14,7 +14,7 @@ import { Button, Card, IconTile, Muted, Pill, Row, StatusPill, TeamCrest } from 
 import { useToast } from "../../context/ToastContext";
 import { useMyTeams } from "../../hooks/useMyTeams";
 import { useQuery } from "../../hooks/useQuery";
-import { ff, font, radius, spacing } from "../../theme";
+import { ff, font, spacing } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
 import type { RequestStatus, Visibility } from "../../types/common";
 import type { TeamSummary } from "../../types/team";
@@ -171,38 +171,20 @@ export function CompetitionsPanel({ tab }: { tab: CompetitionKind }) {
         ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
         refreshControl={<RefreshControl refreshing={query.refreshing} onRefresh={query.refresh} {...refreshTint} />}
         ListHeaderComponent={
-          <View style={{ gap: spacing.md, marginBottom: spacing.md }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginHorizontal: -spacing.lg }}>
-              <View style={{ width: spacing.lg - 8 }} />
-              {PHASE_FILTERS.map((o) => (
-                <FilterChip key={o.value || "all"} label={o.label} active={o.value === phase} onPress={() => setPhase(o.value)} />
-              ))}
-              <View style={{ width: spacing.lg - 8 }} />
-            </ScrollView>
-            <View style={styles.segment} accessibilityRole="radiogroup">
-              {VISIBILITY_FILTERS.map((o) => {
-                const active = o.value === visibility;
-                return (
-                  <Pressable
-                    key={o.value || "all"}
-                    onPress={() => setVisibility(o.value)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: active }}
-                    style={[styles.segItem, active && styles.segItemActive]}
-                  >
-                    {o.value ? (
-                      <Ionicons name={o.value === "PUBLIC" ? "globe-outline" : "lock-closed-outline"} size={13} color={active ? c.onInverse : c.textMuted} />
-                    ) : null}
-                    <Text style={[styles.segText, active && styles.segTextActive]}>{o.label}</Text>
-                  </Pressable>
-                );
-              })}
+          <View style={styles.filters}>
+            <View style={styles.filterRow}>
+              <View style={styles.filterStatus}>
+                <SelectField label="Status" value={phase} options={PHASE_FILTERS} onChange={setPhase} />
+              </View>
+              <View style={styles.filterVisibility}>
+                <SelectField label="Görünüş" value={visibility} options={VISIBILITY_FILTERS} onChange={setVisibility} />
+              </View>
             </View>
-            <Muted>
+            <Text style={styles.hint}>
               {myTeams.isCaptain
                 ? `${tab === "leagues" ? "Liqada" : "Çempionatda"} iştirak etmək üçün planlaşdırılan yarışlara sorğu göndərin. Özəl yarışlara yalnız iştirakçılar baxa bilər.`
                 : `${tab === "leagues" ? "Liqaya" : "Çempionata"} sorğu göndərmək üçün komanda kapitanı olmalısınız.`}
-            </Muted>
+            </Text>
           </View>
         }
         ListEmptyComponent={
@@ -326,39 +308,13 @@ export function CompetitionsPanel({ tab }: { tab: CompetitionKind }) {
   );
 }
 
-function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const styles = useStyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: active }}
-      style={[styles.chip, active && styles.chipActive]}
-      hitSlop={4}
-    >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const useStyles = makeStyles((c) => ({
   list: { padding: spacing.lg, paddingTop: spacing.xs, paddingBottom: spacing.xxl * 2, flexGrow: 1 },
-  chip: {
-    height: 34,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: c.borderStrong,
-    justifyContent: "center",
-  },
-  chipActive: { backgroundColor: c.brand, borderColor: c.brand },
-  chipText: { fontSize: 12.5, fontFamily: ff.semibold, color: c.textMuted },
-  chipTextActive: { color: c.onBrand },
-  segment: { flexDirection: "row", backgroundColor: c.cardMuted, borderRadius: radius.md, padding: 3, gap: 3 },
-  segItem: { flex: 1, flexDirection: "row", gap: 5, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 9 },
-  segItemActive: { backgroundColor: c.inverse },
-  segText: { fontSize: 12.5, fontFamily: ff.semibold, color: c.textMuted },
-  segTextActive: { color: c.onInverse },
+  filters: { marginBottom: spacing.sm },
+  filterRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
+  filterStatus: { flex: 1 },
+  filterVisibility: { flex: 1 },
+  hint: { fontSize: 12, lineHeight: 16, fontFamily: ff.regular, color: c.textFaint },
   name: { flexShrink: 1, fontSize: font.md, fontFamily: ff.bold, color: c.ink },
   meta: { fontSize: 12, fontFamily: ff.regular, color: c.textMuted },
   desc: { marginTop: spacing.sm, fontSize: font.sm, fontFamily: ff.regular, color: c.textMuted, lineHeight: 19 },
