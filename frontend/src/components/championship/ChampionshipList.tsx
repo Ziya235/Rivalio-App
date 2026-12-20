@@ -38,46 +38,46 @@ function ChampionshipCard({
       : 0;
 
   return (
-    <Card hover light className="flex h-full flex-col p-5" onClick={onOpen}>
+    <Card hover className="flex h-full flex-col p-5" onClick={onOpen}>
       <div className="flex items-start gap-3">
         {item.logo ? (
           <img
             src={mediaUrl(item.logo)}
             alt=""
-            className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-1 ring-gray-200"
+            className="h-14 w-14 shrink-0 rounded-lg object-cover ring-1 ring-default"
           />
         ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-50 to-sky-50 text-emerald-600 ring-1 ring-emerald-100">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-muted to-surface-2 text-brand ring-1 ring-default">
             <Trophy size={22} />
           </div>
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="truncate font-display text-lg font-bold text-gray-900">
+            <h3 className="truncate text-h3 text-primary">
               {item.name}
             </h3>
             {item.canView === false ? (
-              <Lock size={14} className="shrink-0 text-gray-400" />
+              <Lock size={14} className="shrink-0 text-tertiary" />
             ) : null}
             <span
-              className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusBadge(item.status)}`}
+              className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadge(item.status)}`}
             >
               {userStatus}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-gray-500">
+          <p className="mt-1 text-xs font-medium text-secondary">
             {FORMAT_LABEL[item.format]}
           </p>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-gray-500">
+      <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-secondary">
         <span className="inline-flex items-center gap-1.5">
-          <Calendar size={13} className="text-sky-500" />
+          <Calendar size={13} className="text-info" />
           {formatChampDate(item.startDate)}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Users size={13} className="text-emerald-500" />
+          <Users size={13} className="text-brand" />
           {item.teamCount} komanda
         </span>
       </div>
@@ -87,7 +87,7 @@ function ChampionshipCard({
           {item.myTeams.map((team) => (
             <span
               key={team.id}
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700"
+              className="inline-flex items-center gap-1.5 rounded-full border border-default bg-success-muted px-2 py-0.5 text-xs font-semibold text-brand"
             >
               <TeamCrest name={team.name} logo={team.logo} size="sm" />
               {team.name}
@@ -98,25 +98,25 @@ function ChampionshipCard({
 
       {progress && progress.total > 0 ? (
         <div className="mt-4">
-          <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-gray-500">
+          <div className="mb-1 flex items-center justify-between text-xs font-medium text-secondary">
             <span>
               {progress.finished}/{progress.total} oyun
             </span>
             <span>{pct}%</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
+          <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400"
+              className="h-full rounded-full bg-gradient-to-r from-brand to-brand"
               style={{ width: `${pct}%` }}
             />
           </div>
         </div>
       ) : (
-        <p className="mt-4 text-[11px] text-gray-400">Oyun hələ başlamayıb</p>
+        <p className="mt-4 text-xs text-tertiary">Oyun hələ başlamayıb</p>
       )}
 
       {toUserFacingStatus(item.status) === "ONGOING" && stage ? (
-        <p className="mt-3 text-xs font-semibold text-sky-700">
+        <p className="mt-3 text-xs font-semibold text-info">
           Hazırkı mərhələ: {stage}
         </p>
       ) : null}

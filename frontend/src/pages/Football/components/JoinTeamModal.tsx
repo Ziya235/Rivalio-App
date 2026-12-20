@@ -4,7 +4,6 @@ import { Modal } from "./Modal";
 
 export function JoinTeamModal({
   open,
-  light,
   busy,
   targetName,
   teams,
@@ -14,7 +13,6 @@ export function JoinTeamModal({
   onSubmit,
 }: {
   open: boolean;
-  light: boolean;
   busy: boolean;
   targetName: string;
   teams: TeamSummary[];
@@ -26,7 +24,6 @@ export function JoinTeamModal({
   return (
     <Modal
       open={open}
-      light={light}
       title="Komanda seçin"
       onClose={onClose}
       footer={
@@ -40,7 +37,7 @@ export function JoinTeamModal({
         </>
       }
     >
-      <p className={`mb-3 text-sm ${light ? "text-gray-500" : "text-white/55"}`}>
+      <p className="mb-3 text-sm text-secondary">
         {targetName} üçün hansı komanda ilə dəvət göndərmək istəyirsiniz?
       </p>
       <SelectField
@@ -48,7 +45,6 @@ export function JoinTeamModal({
         value={teamId}
         onChange={onTeamIdChange}
         options={teams.map((team) => ({ label: team.name, value: String(team.id) }))}
-        light={light}
       />
     </Modal>
   );

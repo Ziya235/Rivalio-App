@@ -1,13 +1,12 @@
 import { BallLoader } from '../../components/BallLoader'
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Tabs } from '../../components/ui'
 import { fetchPlayerProfile, type PlayerProfile } from '../../api/players'
 import { fetchUserProfile } from '../../api/users'
 import { fetchVisibleChampionships } from '../../api/championships'
 import type { ChampionshipListItem } from '../../types/championship'
 import { useAuth } from '../../context/AuthContext'
-import type { AppOutletContext } from '../../App'
 import { ChampionshipsTab } from '../Profile/components'
 import { PLAYER_PROFILE_TABS, calcAge, type PlayerProfileTab } from './helpers'
 import { PlayerHeader, PlayerInfoTab, PlayerLeaguesTab, PlayerTeamsTab } from './components'
@@ -21,11 +20,7 @@ export default function PlayerProfilePage() {
   const profileUserId = Number(userIdParam)
   const navigate = useNavigate()
   const { user, isLoading: authLoading } = useAuth()
-  const { isDarkMode } = useOutletContext<AppOutletContext>()
-  const light = !isDarkMode
-  const bg = light
-    ? '[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]'
-    : 'bg-[#08080e]'
+  const bg = 'bg-bg'
 
   const [player, setPlayer] = useState<PlayerProfile | null>(null)
   const [championships, setChampionships] = useState<ChampionshipListItem[]>([])
@@ -95,7 +90,7 @@ export default function PlayerProfilePage() {
   if (authLoading || loading) {
     return (
       <div className={`min-h-screen pt-16 flex items-center justify-center ${bg}`}>
-        <p className={`text-sm ${light ? 'text-gray-500' : 'text-white/50'}`}><BallLoader /></p>
+        <p className="text-sm text-secondary"><BallLoader /></p>
       </div>
     )
   }
@@ -106,7 +101,7 @@ export default function PlayerProfilePage() {
 
   if (error || !player) {
     return (
-      <div className={`min-h-screen pt-24 text-center text-rose-400 ${bg}`}>
+      <div className={`min-h-screen pt-24 text-center text-danger ${bg}`}>
         {error || 'Oyunçu tapılmadı'}
       </div>
     )
@@ -116,7 +111,6 @@ export default function PlayerProfilePage() {
     <div className={`min-h-screen pt-24 pb-20 ${bg}`}>
       <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
         <PlayerHeader
-          light={light}
           player={player}
           fullName={fullName}
           age={age}
@@ -131,16 +125,14 @@ export default function PlayerProfilePage() {
           active={tab}
           onChange={(next) => setTab(next as PlayerProfileTab)}
           className="mb-8 overflow-x-auto"
-          light={light}
         />
 
         {tab === 'Profil Məlumatları' ? (
-          <PlayerInfoTab light={light} player={player} age={age} />
+          <PlayerInfoTab player={player} age={age} />
         ) : null}
 
         {tab === 'Komandalar' ? (
           <PlayerTeamsTab
-            light={light}
             teams={player.teams}
             onOpenTeam={(id) => navigate(`/teams/${id}`)}
           />
@@ -148,7 +140,6 @@ export default function PlayerProfilePage() {
 
         {tab === 'Liqalar' ? (
           <PlayerLeaguesTab
-            light={light}
             leagues={player.leagues}
             onOpenLeague={(id) => navigate(`/leagues/${id}`)}
           />
@@ -156,7 +147,6 @@ export default function PlayerProfilePage() {
 
         {tab === 'Çempionatlar' ? (
           <ChampionshipsTab
-            light={light}
             loading={false}
             error={null}
             items={championships}

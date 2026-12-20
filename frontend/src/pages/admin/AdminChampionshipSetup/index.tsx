@@ -530,7 +530,7 @@ export function AdminChampionshipSetupPage() {
   if (!Number.isInteger(championshipId) || championshipId <= 0) {
     return (
       <AdminPageShell title="Çempionat">
-        <p className="text-sm text-rose-600">Yanlış çempionat ID.</p>
+        <p className="text-sm text-danger">Yanlış çempionat ID.</p>
         <Link
           to="/admin/football/championships"
           className="mt-4 inline-block text-sm font-semibold text-brand hover:underline"
@@ -544,7 +544,7 @@ export function AdminChampionshipSetupPage() {
   if (loading) {
     return (
       <AdminPageShell title="Çempionat">
-        <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>
+        <p className="py-16 text-center text-sm text-secondary"><BallLoader /></p>
       </AdminPageShell>
     );
   }
@@ -552,7 +552,7 @@ export function AdminChampionshipSetupPage() {
   if (error || !championship) {
     return (
       <AdminPageShell title="Çempionat">
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-md border border-danger/30 bg-danger-muted px-4 py-3 text-sm text-danger">
           {error ?? "Çempionat tapılmadı"}
         </div>
         <Link
@@ -586,7 +586,7 @@ export function AdminChampionshipSetupPage() {
       action={
         <Link
           to="/admin/football/championships"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface-1 px-3 py-2 text-sm font-semibold text-secondary hover:bg-surface-2"
         >
           Siyahı
         </Link>
@@ -594,17 +594,17 @@ export function AdminChampionshipSetupPage() {
     >
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <span
-          className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${competitionPhaseClass(
+          className={`inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold ${competitionPhaseClass(
             championshipPhase(championship.status),
           )}`}
         >
           {championshipStatusLabel(championship.status)}
         </span>
         <span
-          className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${
+          className={`inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold ${
             championship.visibility === "PUBLIC"
-              ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
-              : "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
+              ? "bg-info-muted text-info ring-1 ring-info/30"
+              : "bg-surface-2 text-secondary ring-1 ring-default"
           }`}
         >
           {championship.visibility === "PUBLIC" ? "İctimai" : "Özəl"}
@@ -614,41 +614,41 @@ export function AdminChampionshipSetupPage() {
             type="button"
             disabled={busy}
             onClick={() => void toggleVisibility()}
-            className="rounded-md px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-sm px-2.5 py-1 text-xs font-semibold text-secondary ring-1 ring-default hover:bg-surface-2 disabled:opacity-50"
           >
             {championship.visibility === "PUBLIC" ? "Özəl et" : "İctimai et"}
           </button>
         ) : null}
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-tertiary">
           {championship.sport?.name ?? "Futbol"}
         </span>
       </div>
 
       {actionError ? (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="mb-4 rounded-md border border-danger/30 bg-danger-muted px-4 py-3 text-sm text-danger">
           {actionError}
         </div>
       ) : null}
 
       {pendingJoins.length > 0 && championship.status === "DRAFT" ? (
-        <div className="mb-6 overflow-hidden rounded-xl border border-amber-200 bg-amber-50/50 shadow-sm">
-          <div className="border-b border-amber-100 px-4 py-3">
-            <h2 className="text-base font-bold text-ink">
+        <div className="mb-6 overflow-hidden rounded-md border border-warning/30 bg-warning-muted shadow-card">
+          <div className="border-b border-warning/30 px-4 py-3">
+            <h2 className="text-base font-bold text-primary">
               Qoşulma sorğuları ({pendingJoins.length})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-secondary">
               Planlaşdırılan çempionata komanda kapitanlarından gələn sorğular
             </p>
           </div>
-          <ul className="divide-y divide-amber-100">
+          <ul className="divide-y divide-warning/30">
             {pendingJoins.map((req) => (
               <li
                 key={req.id}
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
                 <div>
-                  <p className="font-semibold text-ink">{req.team.name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="font-semibold text-primary">{req.team.name}</p>
+                  <p className="text-xs text-secondary">
                     @{req.requestedBy?.username ?? "kapitan"} ·{" "}
                     {req.team.city || "Şəhər yoxdur"}
                   </p>
@@ -658,7 +658,7 @@ export function AdminChampionshipSetupPage() {
                     type="button"
                     disabled={respondingId === req.id}
                     onClick={() => void handleJoinRespond(req.id, "accept")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                   >
                     <Check className="h-3.5 w-3.5" />
                     Qəbul
@@ -667,7 +667,7 @@ export function AdminChampionshipSetupPage() {
                     type="button"
                     disabled={respondingId === req.id}
                     onClick={() => void handleJoinRespond(req.id, "reject")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                   >
                     <X className="h-3.5 w-3.5" />
                     Rədd
@@ -685,12 +685,12 @@ export function AdminChampionshipSetupPage() {
             isPlayoffOnlyFormat ? "" : "lg:grid-cols-2"
           }`}
         >
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+          <section className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+            <div className="flex items-center justify-between border-b border-default px-4 py-3">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-brand" />
-                <h2 className="text-sm font-bold text-ink">Komandalar</h2>
-                <span className="text-xs text-slate-400">
+                <h2 className="text-sm font-bold text-primary">Komandalar</h2>
+                <span className="text-xs text-tertiary">
                   {championship.teams.length}
                   {pendingInvites.length > 0
                     ? ` + ${pendingInvites.length} gözləmə`
@@ -719,7 +719,7 @@ export function AdminChampionshipSetupPage() {
                   setModalError(null);
                   setAddTeamModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-brand-dark disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-md bg-brand px-2.5 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Dəvət et
@@ -727,12 +727,12 @@ export function AdminChampionshipSetupPage() {
               ) : null}
             </div>
             {isPlayoffOnlyFormat ? (
-              <p className="border-b border-slate-100 px-4 py-2 text-xs text-slate-500">
+              <p className="border-b border-default px-4 py-2 text-xs text-secondary">
                 Yalnız playoff · {championship.maxTeams ?? "—"} komanda lazımdır
                 (4 / 8 / 16). Sonra playoff başla.
               </p>
             ) : (
-              <p className="border-b border-slate-100 px-4 py-2 text-xs text-slate-500">
+              <p className="border-b border-default px-4 py-2 text-xs text-secondary">
                 {GROUP_CHAMP_TEAM_MIN}–{GROUP_CHAMP_TEAM_MAX} komanda. Komanda
                 kapitanı dəvəti qəbul etdikdən sonra qrupa əlavə edə
                 bilərsiniz. Başlatmaq üçün minimum {GROUP_CHAMP_TEAM_MIN}{" "}
@@ -740,11 +740,11 @@ export function AdminChampionshipSetupPage() {
               </p>
             )}
             {championship.teams.length === 0 && pendingInvites.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-slate-500">
+              <p className="px-4 py-10 text-center text-sm text-secondary">
                 Hələ komanda yoxdur. Sistemdən komanda dəvət edin.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-default">
                 {pendingInvites.map((invite) => (
                   <li
                     key={`invite-${invite.id}`}
@@ -752,7 +752,7 @@ export function AdminChampionshipSetupPage() {
                   >
                     <div className="min-w-0">
                       <TeamMark name={invite.team.name} logo={invite.team.logo} />
-                      <p className="mt-1 text-[11px] font-medium text-amber-600">
+                      <p className="mt-1 text-xs font-medium text-warning">
                         Kapitanın təsdiqi gözlənilir
                       </p>
                     </div>
@@ -767,7 +767,7 @@ export function AdminChampionshipSetupPage() {
                           name: invite.team.name,
                         });
                       }}
-                      className="rounded-lg p-1.5 text-slate-300 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                      className="rounded-md p-1.5 text-tertiary hover:bg-danger-muted hover:text-danger disabled:opacity-50"
                       title="Dəvəti ləğv et"
                     >
                       <X className="h-4 w-4" />
@@ -791,7 +791,7 @@ export function AdminChampionshipSetupPage() {
                           name: row.team.name,
                         });
                       }}
-                      className="rounded-lg p-1.5 text-slate-300 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                      className="rounded-md p-1.5 text-tertiary hover:bg-danger-muted hover:text-danger disabled:opacity-50"
                       title="Çıxart"
                     >
                       <X className="h-4 w-4" />
@@ -803,12 +803,12 @@ export function AdminChampionshipSetupPage() {
           </section>
 
           {!isPlayoffOnlyFormat ? (
-            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+            <section className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+              <div className="flex items-center justify-between border-b border-default px-4 py-3">
                 <div className="flex items-center gap-2">
                   <Trophy className="h-4 w-4 text-brand" />
-                  <h2 className="text-sm font-bold text-ink">Qruplar</h2>
-                  <span className="text-xs text-slate-400">
+                  <h2 className="text-sm font-bold text-primary">Qruplar</h2>
+                  <span className="text-xs text-tertiary">
                     {championship.groups.length}
                   </span>
                 </div>
@@ -822,7 +822,7 @@ export function AdminChampionshipSetupPage() {
                     setAutoAssign(true);
                     setGroupsModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-md border border-default bg-surface-1 px-2.5 py-1.5 text-xs font-semibold text-secondary hover:bg-surface-2"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Qrup yarat
@@ -830,17 +830,17 @@ export function AdminChampionshipSetupPage() {
               </div>
 
               {championship.groups.length === 0 ? (
-                <p className="px-4 py-10 text-center text-sm text-slate-500">
+                <p className="px-4 py-10 text-center text-sm text-secondary">
                   Qruplar hələ yaradılmayıb. &quot;Qrup yarat&quot; düyməsinə basın.
                 </p>
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-default">
                   {championship.groups.map((group) => (
                     <li key={group.id} className="px-4 py-4">
                       <div className="mb-2 flex items-start justify-between gap-2">
                         <div>
-                          <p className="font-bold text-ink">{group.name}</p>
-                          <p className="text-xs text-slate-500">
+                          <p className="font-bold text-primary">{group.name}</p>
+                          <p className="text-xs text-secondary">
                             {group.teams.length}
                             {group.teamSlots != null
                               ? ` / ${group.teamSlots}`
@@ -860,7 +860,7 @@ export function AdminChampionshipSetupPage() {
                               setModalError(null);
                               setAddToGroupModal(group);
                             }}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-ink disabled:opacity-40"
+                            className="rounded-md p-1.5 text-tertiary hover:bg-surface-3 hover:text-primary disabled:opacity-40"
                             title="Komanda əlavə et"
                           >
                             <Plus className="h-4 w-4" />
@@ -868,7 +868,7 @@ export function AdminChampionshipSetupPage() {
                           <button
                             type="button"
                             onClick={() => openEditGroup(group)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-ink"
+                            className="rounded-md p-1.5 text-tertiary hover:bg-surface-3 hover:text-primary"
                             title="Redaktə"
                           >
                             <Pencil className="h-4 w-4" />
@@ -883,7 +883,7 @@ export function AdminChampionshipSetupPage() {
                                 name: group.name,
                               });
                             }}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                            className="rounded-md p-1.5 text-tertiary hover:bg-danger-muted hover:text-danger disabled:opacity-50"
                             title="Sil"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -891,13 +891,13 @@ export function AdminChampionshipSetupPage() {
                         </div>
                       </div>
                       {group.teams.length === 0 ? (
-                        <p className="text-xs text-slate-400">Komanda yoxdur</p>
+                        <p className="text-xs text-tertiary">Komanda yoxdur</p>
                       ) : (
                         <ul className="space-y-1.5">
                           {group.teams.map((gt) => (
                             <li
                               key={gt.id}
-                              className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5"
+                              className="flex items-center justify-between rounded-md bg-surface-2 px-2.5 py-1.5"
                             >
                               <TeamMark
                                 name={gt.team.name}
@@ -910,7 +910,7 @@ export function AdminChampionshipSetupPage() {
                                 onClick={() =>
                                   void handleRemoveFromGroup(group.id, gt.teamId)
                                 }
-                                className="text-slate-300 hover:text-rose-600 disabled:opacity-50"
+                                className="text-tertiary hover:text-danger disabled:opacity-50"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -935,7 +935,7 @@ export function AdminChampionshipSetupPage() {
                 type="button"
                 disabled={busy || !playoffReady || pendingInvites.length > 0}
                 onClick={() => handleStartPlayoff(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-600 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-md bg-warning-solid px-4 py-2.5 text-sm font-semibold text-on-solid shadow-card hover:brightness-90 disabled:opacity-50"
               >
                 <Play className="h-4 w-4" />
                 Playoff başla
@@ -953,21 +953,21 @@ export function AdminChampionshipSetupPage() {
                   pendingInvites.length > 0
                 }
                 onClick={handleStartGroupStage}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-ink shadow-sm hover:bg-brand-dark disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-card hover:bg-brand-hover disabled:opacity-50"
               >
                 <Play className="h-4 w-4" />
                 Çempionatı başlat
               </button>
             )}
             {pendingInvites.length > 0 ? (
-              <p className="w-full text-xs text-amber-700">
+              <p className="w-full text-xs text-warning">
                 Gözləyən dəvətlər var. Çempionatı başlatmaq üçün dəvətlər qəbul
                 olunmalı və ya ləğv edilməlidir.
               </p>
             ) : null}
             {!isPlayoffOnlyFormat &&
             championship.teams.length < GROUP_CHAMP_TEAM_MIN ? (
-              <p className="w-full text-xs text-slate-500">
+              <p className="w-full text-xs text-secondary">
                 Başlatmaq üçün ən azı {GROUP_CHAMP_TEAM_MIN} komanda əlavə edin
                 ({championship.teams.length}/{GROUP_CHAMP_TEAM_MIN}).
               </p>
@@ -995,16 +995,16 @@ export function AdminChampionshipSetupPage() {
         }
       >
         <ModalForm id="add-champ-team" onSubmit={handleAddTeam}>
-          <p className="mb-3 text-xs text-slate-500">
+          <p className="mb-3 text-xs text-secondary">
             Dəvət komandanın kapitanına gedəcək. Qəbul etdikdən sonra komandanı
             qrupa əlavə edə bilərsiniz.
           </p>
           <div className="mb-4">
-            <span className="mb-1.5 block text-sm font-medium text-slate-700">
-              Komanda <span className="text-rose-500">*</span>
+            <span className="mb-1.5 block text-sm font-medium text-secondary">
+              Komanda <span className="text-danger">*</span>
             </span>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary" />
               <input
                 className={`${inputClass} pl-9 pr-9`}
                 value={teamSearch}
@@ -1018,7 +1018,7 @@ export function AdminChampionshipSetupPage() {
                 autoFocus
               />
               {teamSearchLoading ? (
-                <Loader2 className="absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" />
+                <Loader2 className="absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-tertiary" />
               ) : teamSearch ? (
                 <button
                   type="button"
@@ -1028,25 +1028,25 @@ export function AdminChampionshipSetupPage() {
                     setPickerTeamId("");
                     setAllTeams([]);
                   }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1 text-tertiary hover:bg-surface-3 hover:text-primary"
                 >
                   <X className="h-4 w-4" />
                 </button>
               ) : null}
             </div>
             {teamSearch.trim().length === 0 ? (
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs text-tertiary">
                 Hərf yazdıqca komandalar axtarılacaq
               </p>
             ) : (
-            <div className="mt-2 overflow-hidden rounded-xl border border-slate-200">
+            <div className="mt-2 overflow-hidden rounded-md border border-default">
               {teamSearchLoading && allTeams.length === 0 ? (
-                <div className="flex items-center gap-2 px-3 py-4 text-sm text-slate-500">
+                <div className="flex items-center gap-2 px-3 py-4 text-sm text-secondary">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Axtarılır...
                 </div>
               ) : allTeams.length === 0 ? (
-                <p className="px-3 py-8 text-center text-sm text-slate-400">
+                <p className="px-3 py-8 text-center text-sm text-tertiary">
                   Nəticə tapılmadı
                 </p>
               ) : (
@@ -1071,8 +1071,8 @@ export function AdminChampionshipSetupPage() {
                       unavailable
                         ? "cursor-default opacity-70"
                         : selected
-                          ? "bg-brand/20"
-                          : "hover:bg-slate-50"
+                          ? "bg-brand-muted"
+                          : "hover:bg-surface-2"
                     }`;
                     const content = (
                       <>
@@ -1088,22 +1088,22 @@ export function AdminChampionshipSetupPage() {
                           </span>
                         )}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold text-ink">
+                          <span className="block truncate text-sm font-semibold text-primary">
                             {team.name}
                           </span>
                           {subtitle ? (
-                            <span className="block truncate text-xs text-slate-500">
+                            <span className="block truncate text-xs text-secondary">
                               {subtitle}
                             </span>
                           ) : null}
                           {statusNote ? (
-                            <span className="mt-0.5 block text-[11px] font-medium text-amber-600">
+                            <span className="mt-0.5 block text-xs font-medium text-warning">
                               {statusNote}
                             </span>
                           ) : null}
                         </span>
                         {selected && !unavailable ? (
-                          <Check className="h-4 w-4 shrink-0 text-brand-dark" />
+                          <Check className="h-4 w-4 shrink-0 text-brand" />
                         ) : null}
                       </>
                     );
@@ -1132,7 +1132,7 @@ export function AdminChampionshipSetupPage() {
             )}
           </div>
           {modalError ? (
-            <p className="text-sm font-medium text-rose-600">{modalError}</p>
+            <p className="text-sm font-medium text-danger">{modalError}</p>
           ) : null}
         </ModalForm>
       </AdminModal>
@@ -1157,7 +1157,7 @@ export function AdminChampionshipSetupPage() {
         }
       >
         <ModalForm id="create-groups" onSubmit={handleCreateGroups}>
-          <p className="mb-3 text-xs text-slate-500">
+          <p className="mb-3 text-xs text-secondary">
             Komanda sayı: {championship.teams.length}. Qrup sayi 2–4, tutum 3–7.
           </p>
           <Field label="Qrup sayı" required>
@@ -1235,20 +1235,20 @@ export function AdminChampionshipSetupPage() {
               ))}
             </div>
           ) : null}
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-secondary">
             <input
               type="checkbox"
               checked={autoAssign}
               onChange={(e) => setAutoAssign(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded-sm border-strong"
             />
             Komandaları avtomatik, təsadüfi payla
           </label>
           {groupsSlotError ? (
-            <p className="text-sm font-medium text-rose-600">{groupsSlotError}</p>
+            <p className="text-sm font-medium text-danger">{groupsSlotError}</p>
           ) : null}
           {modalError && modalError !== groupsSlotError ? (
-            <p className="text-sm font-medium text-rose-600">{modalError}</p>
+            <p className="text-sm font-medium text-danger">{modalError}</p>
           ) : null}
         </ModalForm>
       </AdminModal>
@@ -1272,7 +1272,7 @@ export function AdminChampionshipSetupPage() {
         }
       >
         <ModalForm id="add-to-group" onSubmit={handleAddToGroup}>
-          <p className="mb-3 text-xs text-slate-500">
+          <p className="mb-3 text-xs text-secondary">
             Yalnız dəvəti qəbul etmiş komandalar qrupa əlavə oluna bilər.
           </p>
           <Field label="Komanda" required>
@@ -1295,12 +1295,12 @@ export function AdminChampionshipSetupPage() {
             </select>
           </Field>
           {unassignedChampTeams.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-secondary">
               Bütün çempionat komandaları artıq qruplardadır və ya siyahı boşdur.
             </p>
           ) : null}
           {modalError ? (
-            <p className="text-sm font-medium text-rose-600">{modalError}</p>
+            <p className="text-sm font-medium text-danger">{modalError}</p>
           ) : null}
         </ModalForm>
       </AdminModal>
@@ -1350,7 +1350,7 @@ export function AdminChampionshipSetupPage() {
             </select>
           </Field>
           {modalError ? (
-            <p className="text-sm font-medium text-rose-600">{modalError}</p>
+            <p className="text-sm font-medium text-danger">{modalError}</p>
           ) : null}
         </ModalForm>
       </AdminModal>
@@ -1369,21 +1369,21 @@ export function AdminChampionshipSetupPage() {
               type="button"
               disabled={busy}
               onClick={submitTieBreak}
-              className="inline-flex items-center rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
+              className="inline-flex items-center rounded-md bg-warning-solid px-3 py-2 text-sm font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
             >
               Sıralamanı təsdiq et
             </button>
           </>
         }
       >
-        <p className="mb-4 text-sm text-slate-600">
+        <p className="mb-4 text-sm text-secondary">
           Bütün statistikalar eynidir. Yuxarıdakı komanda daha yüksək seed alır.
         </p>
         {tieGroups?.map((group) => {
           const order = tieOrders[group.id] ?? group.teams.map((t) => t.teamId);
           return (
             <div key={group.id} className="mb-4">
-              <p className="mb-2 text-sm font-bold text-ink">{group.title}</p>
+              <p className="mb-2 text-sm font-bold text-primary">{group.title}</p>
               <ul className="space-y-1.5">
                 {order.map((teamId, index) => {
                   const team = group.teams.find((t) => t.teamId === teamId);
@@ -1391,13 +1391,13 @@ export function AdminChampionshipSetupPage() {
                   return (
                     <li
                       key={teamId}
-                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
+                      className="flex items-center justify-between rounded-md bg-surface-2 px-3 py-2"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-ink">
+                        <p className="text-sm font-semibold text-primary">
                           {index + 1}. {team.name}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-xs text-secondary">
                           {team.points} xal · TF {team.goalDiff} ·{" "}
                           {team.goalsFor} qol · {team.won} qələbə
                         </p>
@@ -1407,7 +1407,7 @@ export function AdminChampionshipSetupPage() {
                           type="button"
                           disabled={index === 0}
                           onClick={() => moveTieTeam(group.id, index, -1)}
-                          className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-30"
+                          className="rounded-sm px-2 py-1 text-xs font-semibold text-secondary hover:bg-surface-1 disabled:opacity-30"
                         >
                           ↑
                         </button>
@@ -1415,7 +1415,7 @@ export function AdminChampionshipSetupPage() {
                           type="button"
                           disabled={index === order.length - 1}
                           onClick={() => moveTieTeam(group.id, index, 1)}
-                          className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-30"
+                          className="rounded-sm px-2 py-1 text-xs font-semibold text-secondary hover:bg-surface-1 disabled:opacity-30"
                         >
                           ↓
                         </button>
@@ -1443,24 +1443,24 @@ export function AdminChampionshipSetupPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleRemoveTeam()}
-              className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-danger-solid px-4 py-2.5 text-sm font-semibold text-on-solid shadow-card hover:brightness-90 disabled:opacity-60"
             >
               {busy ? "Gözləyin..." : "Sil"}
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-slate-700">
-          <span className="font-semibold text-ink">{removeTarget?.name}</span>{" "}
+        <p className="text-sm leading-relaxed text-secondary">
+          <span className="font-semibold text-primary">{removeTarget?.name}</span>{" "}
           komandasını silməyə əminsiniz?
         </p>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-secondary">
           {removeTarget?.kind === "invite"
             ? "Dəvət ləğv olunacaq."
             : "Komanda çempionatdan çıxarılacaq, sistemdən silinməyəcək."}
         </p>
         {removeError ? (
-          <p className="mt-3 text-sm font-medium text-rose-600">{removeError}</p>
+          <p className="mt-3 text-sm font-medium text-danger">{removeError}</p>
         ) : null}
       </AdminModal>
 
@@ -1478,24 +1478,24 @@ export function AdminChampionshipSetupPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleDeleteGroup()}
-              className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-danger-solid px-4 py-2.5 text-sm font-semibold text-on-solid shadow-card hover:brightness-90 disabled:opacity-60"
             >
               {busy ? "Gözləyin..." : "Sil"}
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-slate-700">
-          <span className="font-semibold text-ink">
+        <p className="text-sm leading-relaxed text-secondary">
+          <span className="font-semibold text-primary">
             {deleteGroupTarget?.name}
           </span>{" "}
           qrupunu silməyə əminsiniz?
         </p>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-secondary">
           Qrupdakı komandalar çempionatda qalacaq, yalnız qrup silinəcək.
         </p>
         {deleteGroupError ? (
-          <p className="mt-3 text-sm font-medium text-rose-600">
+          <p className="mt-3 text-sm font-medium text-danger">
             {deleteGroupError}
           </p>
         ) : null}

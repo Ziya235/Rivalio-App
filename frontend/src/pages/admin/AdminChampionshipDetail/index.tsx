@@ -196,7 +196,7 @@ export function AdminChampionshipDetailPage() {
   if (!Number.isInteger(championshipId) || championshipId <= 0) {
     return (
       <AdminPageShell title="Çempionat">
-        <p className="text-sm text-rose-600">Yanlış çempionat ID.</p>
+        <p className="text-sm text-danger">Yanlış çempionat ID.</p>
         <Link
           to="/admin/football/championships"
           className="mt-4 inline-block text-sm font-semibold text-brand hover:underline"
@@ -210,7 +210,7 @@ export function AdminChampionshipDetailPage() {
   if (loading) {
     return (
       <AdminPageShell title="Çempionat">
-        <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>
+        <p className="py-16 text-center text-sm text-secondary"><BallLoader /></p>
       </AdminPageShell>
     );
   }
@@ -218,7 +218,7 @@ export function AdminChampionshipDetailPage() {
   if (error || !championship) {
     return (
       <AdminPageShell title="Çempionat">
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-md border border-danger/30 bg-danger-muted px-4 py-3 text-sm text-danger">
           {error ?? "Çempionat tapılmadı"}
         </div>
         <Link
@@ -246,7 +246,7 @@ export function AdminChampionshipDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => handleStartPlayoff()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-warning-solid px-3 py-2 text-sm font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
             >
               Pley-off başlat
             </button>
@@ -256,14 +256,14 @@ export function AdminChampionshipDetailPage() {
               type="button"
               disabled={busy}
               onClick={handleFinishChampionship}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-inverse px-3 py-2 text-sm font-semibold text-inverse hover:bg-inverse/90 disabled:opacity-50"
             >
               Çempionatı bitir
             </button>
           ) : null}
           <Link
             to="/admin/football/championships"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface-1 px-3 py-2 text-sm font-semibold text-secondary hover:bg-surface-2"
           >
             Siyahı
           </Link>
@@ -278,7 +278,7 @@ export function AdminChampionshipDetailPage() {
       />
 
       {actionError ? (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="mb-4 rounded-md border border-danger/30 bg-danger-muted px-4 py-3 text-sm text-danger">
           {actionError}
         </div>
       ) : null}

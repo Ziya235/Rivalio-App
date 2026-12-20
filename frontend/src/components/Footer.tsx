@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 
 type FooterProps = {
-  isLightMode?: boolean
 }
 
 const PRODUCT_LINKS = [
@@ -12,21 +11,21 @@ const PRODUCT_LINKS = [
   { label: 'Liqalar', to: '/leagues' },
 ]
 
-export default function Footer({ isLightMode = false }: FooterProps) {
+export default function Footer({ }: FooterProps) {
   return (
-    <footer className={`${isLightMode ? '[background:linear-gradient(135deg,#ddf4ff_0%,#e4eeff_50%,#ede6ff_100%)] border-gray-200/60' : 'bg-[#08080e] border-white/7'} border-t pt-16 pb-8`}>
+    <footer className="bg-bg border-default border-t pt-16 pb-8">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 mb-14">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-display font-bold text-sm ${isLightMode ? 'bg-[#08080e] text-[#c5f135]' : 'bg-[#c5f135] text-[#08080e]'}`}>
+              <div className="w-8 h-8 rounded-md flex items-center justify-center font-display font-bold text-sm bg-brand text-on-brand">
                 R
               </div>
-              <span className={`font-display font-700 text-xl ${isLightMode ? 'text-gray-900' : 'text-white'}`}>
-                Rival<span className="text-[#c5f135]">io</span>
+              <span className="font-display font-bold text-xl text-primary">
+                Rival<span className="text-brand">io</span>
               </span>
             </Link>
-            <p className={`text-sm leading-relaxed mb-4 max-w-[200px] ${isLightMode ? 'text-gray-500' : 'text-white/40'}`}>
+            <p className="text-sm leading-relaxed mb-4 max-w-[200px] text-tertiary">
               Oyunçu, komanda, rəqib və idman partnyoru tapmaq üçün sosial idman platforması.
             </p>
             <div className="flex gap-3">
@@ -35,7 +34,7 @@ export default function Footer({ isLightMode = false }: FooterProps) {
                   key={s}
                   href="#"
                   aria-label={s}
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all text-[10px] font-bold ${isLightMode ? 'bg-gray-100 text-gray-400 hover:bg-[#c5f135]/10 hover:text-[#c5f135]' : 'bg-white/5 hover:bg-[#c5f135]/10 hover:text-[#c5f135] text-white/40'}`}
+                  className="w-8 h-8 rounded-md flex items-center justify-center transition-all text-xs font-bold bg-surface-2 hover:bg-brand-muted hover:text-brand text-tertiary"
                 >
                   {s}
                 </a>
@@ -44,11 +43,11 @@ export default function Footer({ isLightMode = false }: FooterProps) {
           </div>
 
           <div>
-            <h4 className={`font-semibold text-sm mb-4 ${isLightMode ? 'text-gray-900' : 'text-white'}`}>Məhsul</h4>
+            <h4 className="font-semibold text-sm mb-4 text-primary">Məhsul</h4>
             <ul className="flex flex-col gap-3">
               {PRODUCT_LINKS.map((item) => (
                 <li key={item.label}>
-                  <Link to={item.to} className={`text-sm transition-colors ${isLightMode ? 'text-gray-500 hover:text-gray-900' : 'text-white/40 hover:text-white'}`}>
+                  <Link to={item.to} className="text-sm transition-colors text-tertiary hover:text-primary">
                     {item.label}
                   </Link>
                 </li>
@@ -57,16 +56,16 @@ export default function Footer({ isLightMode = false }: FooterProps) {
           </div>
 
           <div>
-            <h4 className={`font-semibold text-sm mb-4 ${isLightMode ? 'text-gray-900' : 'text-white'}`}>Şirkət</h4>
+            <h4 className="font-semibold text-sm mb-4 text-primary">Şirkət</h4>
             <ul className="flex flex-col gap-3">
               <li>
-                <Link to="/about-us" className={`text-sm transition-colors ${isLightMode ? 'text-gray-500 hover:text-gray-900' : 'text-white/40 hover:text-white'}`}>
+                <Link to="/about-us" className="text-sm transition-colors text-tertiary hover:text-primary">
                   Haqqımızda
                 </Link>
               </li>
               {['Əlaqə', 'Karyera'].map((item) => (
                 <li key={item}>
-                  <a href="#" className={`text-sm transition-colors ${isLightMode ? 'text-gray-500 hover:text-gray-900' : 'text-white/40 hover:text-white'}`}>
+                  <a href="#" className="text-sm transition-colors text-tertiary hover:text-primary">
                     {item}
                   </a>
                 </li>
@@ -75,16 +74,16 @@ export default function Footer({ isLightMode = false }: FooterProps) {
           </div>
 
           <div>
-            <h4 className={`font-semibold text-sm mb-4 ${isLightMode ? 'text-gray-900' : 'text-white'}`}>Dəstək</h4>
+            <h4 className="font-semibold text-sm mb-4 text-primary">Dəstək</h4>
             <ul className="flex flex-col gap-3">
               <li>
-                <Link to="/faq" className={`text-sm transition-colors ${isLightMode ? 'text-gray-500 hover:text-gray-900' : 'text-white/40 hover:text-white'}`}>
+                <Link to="/faq" className="text-sm transition-colors text-tertiary hover:text-primary">
                   FAQ
                 </Link>
               </li>
               {['Yardım Mərkəzi', 'İcma Qaydaları', 'Məxfilik Siyasəti', 'İstifadə Şərtləri'].map((item) => (
                 <li key={item}>
-                  <a href="#" className={`text-sm transition-colors ${isLightMode ? 'text-gray-500 hover:text-gray-900' : 'text-white/40 hover:text-white'}`}>
+                  <a href="#" className="text-sm transition-colors text-tertiary hover:text-primary">
                     {item}
                   </a>
                 </li>
@@ -93,10 +92,10 @@ export default function Footer({ isLightMode = false }: FooterProps) {
           </div>
         </div>
 
-        <div className={`border-t pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 ${isLightMode ? 'border-gray-200' : 'border-white/7'}`}>
-          <p className={`text-sm ${isLightMode ? 'text-gray-400' : 'text-white/30'}`}>© 2026 Rivalio. Bütün hüquqlar qorunur.</p>
+        <div className="border-t pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-default">
+          <p className="text-sm text-tertiary">© 2026 Rivalio. Bütün hüquqlar qorunur.</p>
           <div className="flex items-center gap-4">
-            <select className={`rounded-lg px-3 py-1.5 text-xs cursor-pointer ${isLightMode ? 'bg-gray-100 border-gray-200 text-gray-500' : 'bg-white/5 border-white/10 text-white/50'} border`}>
+            <select className="rounded-md px-3 py-1.5 text-xs cursor-pointer bg-surface-2 border-default text-secondary border">
               <option>🇦🇿 Azərbaycan</option>
               <option>🇬🇧 English</option>
               <option>🇷🇺 Русский</option>

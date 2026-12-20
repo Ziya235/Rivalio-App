@@ -1,5 +1,5 @@
 import { BallLoader } from "../BallLoader";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useLayoutEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   ChevronDown,
@@ -61,14 +61,14 @@ export function AdminLayout() {
   const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  useEffect(() => {
-    document.body.classList.add("admin-light");
-    return () => document.body.classList.remove("admin-light");
+  // The admin panel stays light until it moves to the shared theme.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = "light";
   }, []);
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F3F4F6] text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-bg text-secondary">
         <BallLoader />
       </div>
     );
@@ -79,33 +79,33 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F3F4F6] text-slate-900">
+    <div className="flex min-h-screen bg-bg text-primary">
       {sidebarOpen ? (
         <button
           type="button"
           aria-label="Menyunu bağla"
-          className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-overlay lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       ) : null}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-default bg-surface-1 transition-transform lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-4">
+        <div className="flex h-16 items-center justify-between border-b border-default px-4">
           <Link to="/admin/football/leagues" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-black text-ink">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand text-sm font-black text-on-brand">
               R
             </span>
-            <span className="text-lg font-extrabold tracking-tight text-ink">
+            <span className="text-lg font-extrabold tracking-tight text-primary">
               Rival<span className="text-brand">io</span>
             </span>
           </Link>
           <button
             type="button"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 lg:hidden"
+            className="rounded-md p-1.5 text-tertiary hover:bg-surface-3 lg:hidden"
             onClick={() => setSidebarOpen(false)}
           >
             <X className="h-5 w-5" />
@@ -113,7 +113,7 @@ export function AdminLayout() {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <p className="px-3 pb-2 text-caption uppercase text-tertiary">
             İdman növləri
           </p>
           <div className="space-y-1">
@@ -128,10 +128,10 @@ export function AdminLayout() {
                   <span
                     key={sport.id}
                     title="Tezliklə"
-                    className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300"
+                    className="flex cursor-not-allowed items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium text-tertiary"
                   >
                     {sport.label}
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    <span className="rounded-sm bg-surface-2 px-1.5 py-0.5 text-caption uppercase text-tertiary">
                       Tezliklə
                     </span>
                   </span>
@@ -143,21 +143,21 @@ export function AdminLayout() {
                   <Link
                     to={sport.to!}
                     onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                    className={`flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-semibold transition ${
                       sportActive
-                        ? "bg-brand-soft text-ink"
-                        : "text-slate-700 hover:bg-slate-50"
+                        ? "bg-brand-muted text-primary"
+                        : "text-secondary hover:bg-surface-2"
                     }`}
                   >
                     {sport.label}
                     <ChevronDown
-                      className={`h-4 w-4 text-slate-400 transition ${
+                      className={`h-4 w-4 text-tertiary transition ${
                         sportActive ? "rotate-0" : "-rotate-90"
                       }`}
                     />
                   </Link>
                   {sportActive && sport.modules ? (
-                    <div className="mt-1 space-y-0.5 border-l border-slate-200 ml-4 pl-2">
+                    <div className="mt-1 space-y-0.5 border-l border-default ml-4 pl-2">
                       {sport.modules.map(({ to, label, icon: Icon, matchPrefix }) => {
                         const moduleActive = pathname.startsWith(matchPrefix);
                         return (
@@ -165,10 +165,10 @@ export function AdminLayout() {
                             key={to}
                             to={to}
                             onClick={() => setSidebarOpen(false)}
-                            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                            className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition ${
                               moduleActive
-                                ? "bg-brand text-ink shadow-sm"
-                                : "text-slate-600 hover:bg-slate-50 hover:text-ink"
+                                ? "bg-brand text-on-brand shadow-card"
+                                : "text-secondary hover:bg-surface-2 hover:text-primary"
                             }`}
                           >
                             <Icon className="h-4 w-4 shrink-0" />
@@ -184,13 +184,13 @@ export function AdminLayout() {
           </div>
         </nav>
 
-        <div className="border-t border-slate-100 p-3">
-          <div className="rounded-xl bg-brand-soft/60 p-3">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
+        <div className="border-t border-default p-3">
+          <div className="rounded-md bg-brand-muted p-3">
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary">
               <HelpCircle className="h-4 w-4 text-brand" />
               Kömək lazımdır?
             </div>
-            <p className="mb-3 text-xs text-slate-500">
+            <p className="mb-3 text-xs text-secondary">
               Liqa və komanda idarəçiliyi üçün bələdçi.
             </p>
             <button
@@ -199,7 +199,7 @@ export function AdminLayout() {
                 logout();
                 navigate("/");
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-default bg-surface-1 px-3 py-2 text-xs font-semibold text-secondary hover:bg-surface-2"
             >
               <LogOut className="h-3.5 w-3.5" />
               Çıxış
@@ -209,26 +209,26 @@ export function AdminLayout() {
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-default bg-surface-1/90 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+            className="rounded-md p-2 text-secondary hover:bg-surface-3 lg:hidden"
             onClick={() => setSidebarOpen(true)}
           >
             <Menu className="h-5 w-5" />
           </button>
-          <div className="hidden items-center gap-6 text-sm font-medium text-slate-500 lg:flex">
-            <span className="text-ink">Admin paneli</span>
+          <div className="hidden items-center gap-6 text-sm font-medium text-secondary lg:flex">
+            <span className="text-primary">Admin paneli</span>
           </div>
           <div className="ml-auto flex items-center gap-3">
-            <NotificationBell isLightMode />
+            <NotificationBell />
             <div className="text-right">
-              <p className="text-sm font-semibold text-ink">
+              <p className="text-sm font-semibold text-primary">
                 {user.firstName} {user.lastName}
               </p>
-              <p className="text-xs text-slate-500">Admin</p>
+              <p className="text-xs text-secondary">Admin</p>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-muted text-sm font-bold text-brand">
               {user.firstName.slice(0, 1).toUpperCase()}
             </span>
           </div>
@@ -257,11 +257,11 @@ export function AdminPageShell({
     <div className="mx-auto w-full min-w-0 max-w-6xl">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">
+          <h1 className="text-2xl font-extrabold tracking-tight text-primary">
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-1 max-w-xl text-sm text-slate-500">{subtitle}</p>
+            <p className="mt-1 max-w-xl text-sm text-secondary">{subtitle}</p>
           ) : null}
         </div>
         {action}

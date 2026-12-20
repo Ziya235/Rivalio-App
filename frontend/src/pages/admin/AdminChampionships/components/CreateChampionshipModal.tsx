@@ -122,7 +122,7 @@ export function CreateChampionshipModal({
                 required
               />
               {name.trim().length > 0 && name.trim().length < 4 ? (
-                <span className="mt-1 block text-xs font-medium text-rose-600">
+                <span className="mt-1 block text-xs font-medium text-danger">
                   Ən azı 4 hərf
                 </span>
               ) : null}
@@ -162,7 +162,7 @@ export function CreateChampionshipModal({
               <option value="PLAYOFF_ONLY">Yalnız Playoff</option>
             </select>
           </Field>
-          <p className="col-span-2 -mt-1 mb-3 text-xs leading-snug text-slate-500">
+          <p className="col-span-2 -mt-1 mb-3 text-xs leading-snug text-secondary">
             {format === "PLAYOFF_ONLY"
               ? "Yalnız 4, 8 və ya 16 komanda. Başladıqda mərhələlər komanda sayına görə yaranır."
               : "Əvvəl qrup mərhələsi, sonra playoff. Komandalar 6–20 aralığında əlavə olunur."}
@@ -196,7 +196,7 @@ export function CreateChampionshipModal({
           </div>
         </div>
         {formError ? (
-          <p className="text-sm font-medium text-rose-600">{formError}</p>
+          <p className="text-sm font-medium text-danger">{formError}</p>
         ) : null}
       </ModalForm>
     </AdminModal>

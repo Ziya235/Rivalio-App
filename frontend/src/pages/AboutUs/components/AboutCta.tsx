@@ -3,23 +3,19 @@ import { ArrowRight } from 'lucide-react'
 import { Button } from '../../../components/ui'
 import { useAuth } from '../../../context/AuthContext'
 
-export function AboutCta({ light }: { light: boolean }) {
+export function AboutCta() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const isLoggedIn = !!user
 
   return (
     <div
-      className={`rounded-3xl p-10 text-center ${
-        light
-          ? 'bg-white/70 border border-white/80'
-          : 'bg-[#101017] border border-white/5'
-      }`}
+      className="rounded-lg p-10 text-center bg-surface-1 border border-default"
     >
-      <h2 className={`font-display text-4xl font-bold mb-3 ${light ? 'text-gray-900' : 'text-white'}`}>
+      <h2 className="font-display text-h2 mb-3 text-primary">
         Növbəti oyunun səni gözləyir
       </h2>
-      <p className={`mb-8 ${light ? 'text-gray-500' : 'text-white/45'}`}>
+      <p className="mb-8 text-secondary">
         Rivalio-ya qoşul, komandanı yarat və öz rəqibini tap.
       </p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -30,8 +26,7 @@ export function AboutCta({ light }: { light: boolean }) {
         <Button
           onClick={() => navigate('/sports')}
           variant="outline"
-          size="lg"
-          className={light ? '!text-slate-800 !border-slate-300 hover:!border-[#4d6b0b] hover:!text-[#4d6b0b]' : ''}
+          size="lg"
         >
           İdmanları kəşf et
         </Button>

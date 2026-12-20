@@ -45,8 +45,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useSocket } from "../context/SocketContext";
 import { subscribeSocketEvent } from "../services/socket";
-import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
-import type { AppOutletContext } from "../App";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   challengeParts,
   isAcceptedNotification,
@@ -95,21 +94,14 @@ export default function NotificationsPage() {
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const ctx = useOutletContext<AppOutletContext | undefined>();
   const isAdminView = location.pathname.startsWith("/admin");
-  const isDarkMode = isAdminView ? false : Boolean(ctx?.isDarkMode);
-  const light = !isDarkMode;
-  const bg = light
-    ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]"
-    : "bg-[#08080e]";
-  const card = light
-    ? "bg-white/70 backdrop-blur-sm border-gray-200"
-    : "bg-[#101017] border-white/10";
-  const title = light ? "text-gray-900" : "text-white";
-  const muted = light ? "text-gray-500" : "text-white/45";
-  const soft = light ? "text-gray-400" : "text-white/35";
-  const body = light ? "text-gray-600" : "text-white/55";
-  const pendingBorder = light ? "border-emerald-500/25" : "border-[#c5f135]/20";
+  const bg = "bg-bg";
+  const card = "bg-surface-1 border-default";
+  const title = "text-primary";
+  const muted = "text-secondary";
+  const soft = "text-tertiary";
+  const body = "text-secondary";
+  const pendingBorder = "border-brand/30";
   const [incoming, setIncoming] = useState<PlayerSearchNotificationRequest[]>(
     [],
   );
@@ -333,8 +325,8 @@ export default function NotificationsPage() {
           <h1
             className={
               isAdminView
-                ? "text-2xl font-extrabold tracking-tight text-ink"
-                : `font-display text-5xl font-bold ${title}`
+                ? "text-2xl font-extrabold tracking-tight text-primary"
+                : `font-display text-h1 ${title}`
             }
           >
             Bildirişlər
@@ -347,11 +339,11 @@ export default function NotificationsPage() {
         {loading && entries.length === 0 ? (
           <p className={`${soft} text-center py-12`}><BallLoader /></p>
         ) : error ? (
-          <p className="text-rose-400 text-center py-12">{error}</p>
+          <p className="text-danger text-center py-12">{error}</p>
         ) : entries.length === 0 ? (
-          <div className={`rounded-2xl border p-10 text-center ${card}`}>
+          <div className={`rounded-lg border p-10 text-center ${card}`}>
             <Bell
-              className={`mx-auto mb-3 ${light ? "text-gray-300" : "text-white/25"}`}
+              className="mx-auto mb-3 text-tertiary"
               size={28}
             />
             <p className={muted}>Bildiriş yoxdur</p>
@@ -368,10 +360,10 @@ export default function NotificationsPage() {
                 return (
                   <div
                     key={entry.key}
-                    className={`rounded-2xl border p-4 ${card} ${pending ? pendingBorder : ""}`}
+                    className={`rounded-lg border p-4 ${card} ${pending ? pendingBorder : ""}`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className={`mt-0.5 rounded-xl p-2 ${light ? "bg-emerald-500/15 text-emerald-600" : "bg-[#c5f135]/15 text-[#c5f135]"}`}>
+                      <div className="mt-0.5 rounded-md p-2 bg-brand-muted text-brand">
                         <UserPlus size={16} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -381,7 +373,7 @@ export default function NotificationsPage() {
                             mutedClass={body}
                           />
                         </p>
-                        <NotificationTime value={request.createdAt} light={light} />
+                        <NotificationTime value={request.createdAt} />
                         {request.playerSearch.venue ? (
                           <p className={`mt-2 flex flex-wrap gap-3 text-xs ${soft}`}>
                             <span className="inline-flex items-center gap-1">
@@ -408,7 +400,7 @@ export default function NotificationsPage() {
                                   )
                                   .finally(() => setBusyKey(null));
                               }}
-                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                             >
                               <Check size={14} />
                               Qəbul et
@@ -425,7 +417,7 @@ export default function NotificationsPage() {
                                   )
                                   .finally(() => setBusyKey(null));
                               }}
-                              className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                             >
                               <X size={14} />
                               Rədd et
@@ -433,13 +425,13 @@ export default function NotificationsPage() {
                           </div>
                         ) : null}
                         {!pending && accepted ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-500">
+                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
                             <CheckCircle2 size={13} />
                             Qəbul edildi
                           </p>
                         ) : null}
                         {!pending && rejected ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-400">
+                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
                             <XCircle size={13} />
                             {request.status === "CANCELLED" ? "Bağlandı" : "Rədd edildi"}
                           </p>
@@ -459,10 +451,10 @@ export default function NotificationsPage() {
                 return (
                   <div
                     key={entry.key}
-                    className={`rounded-2xl border p-4 ${card} ${pending ? pendingBorder : ""}`}
+                    className={`rounded-lg border p-4 ${card} ${pending ? pendingBorder : ""}`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className={`mt-0.5 rounded-xl p-2 ${light ? "bg-emerald-500/15 text-emerald-600" : "bg-[#c5f135]/15 text-[#c5f135]"}`}>
+                      <div className="mt-0.5 rounded-md p-2 bg-brand-muted text-brand">
                         <Swords size={16} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -472,7 +464,7 @@ export default function NotificationsPage() {
                             mutedClass={body}
                           />
                         </p>
-                        <NotificationTime value={request.createdAt} light={light} />
+                        <NotificationTime value={request.createdAt} />
                         {pending ? (
                           <div className="mt-3 flex gap-2">
                             <button
@@ -487,7 +479,7 @@ export default function NotificationsPage() {
                                   )
                                   .finally(() => setBusyKey(null));
                               }}
-                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                             >
                               <Check size={14} />
                               Qəbul et
@@ -504,7 +496,7 @@ export default function NotificationsPage() {
                                   )
                                   .finally(() => setBusyKey(null));
                               }}
-                              className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                             >
                               <X size={14} />
                               Rədd et
@@ -512,13 +504,13 @@ export default function NotificationsPage() {
                           </div>
                         ) : null}
                         {!pending && accepted ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-500">
+                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
                             <CheckCircle2 size={13} />
                             Qəbul edildi
                           </p>
                         ) : null}
                         {!pending && rejected ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-400">
+                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
                             <XCircle size={13} />
                             Rədd edildi
                           </p>
@@ -535,10 +527,10 @@ export default function NotificationsPage() {
                 return (
                   <div
                     key={entry.key}
-                    className={`rounded-2xl border p-4 ${card} ${pending ? pendingBorder : ""}`}
+                    className={`rounded-lg border p-4 ${card} ${pending ? pendingBorder : ""}`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className={`mt-0.5 rounded-xl p-2 ${light ? "bg-emerald-500/15 text-emerald-600" : "bg-[#c5f135]/15 text-[#c5f135]"}`}>
+                      <div className="mt-0.5 rounded-md p-2 bg-brand-muted text-brand">
                         <UserPlus size={16} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -550,7 +542,6 @@ export default function NotificationsPage() {
                         </p>
                         <NotificationTime
                           value={invite.respondedAt || invite.createdAt}
-                          light={light}
                         />
                         {pending ? (
                           <div className="mt-3 flex gap-2">
@@ -566,7 +557,7 @@ export default function NotificationsPage() {
                                   )
                                   .finally(() => setBusyKey(null));
                               }}
-                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                             >
                               <Check size={14} />
                               Qəbul et
@@ -583,7 +574,7 @@ export default function NotificationsPage() {
                                   )
                                   .finally(() => setBusyKey(null));
                               }}
-                              className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                             >
                               <X size={14} />
                               Rədd et
@@ -621,7 +612,7 @@ export default function NotificationsPage() {
               return (
                 <div
                   key={entry.key}
-                  className={`rounded-2xl border p-4 ${card} ${pending ? pendingBorder : ""}`}
+                  className={`rounded-lg border p-4 ${card} ${pending ? pendingBorder : ""}`}
                 >
                   <div className="flex items-start gap-3">
                     <Avatar
@@ -638,7 +629,6 @@ export default function NotificationsPage() {
                       </p>
                       <NotificationTime
                         value={notification.createdAt}
-                        light={light}
                       />
 
                       {pending && notification.entityId ? (
@@ -647,7 +637,7 @@ export default function NotificationsPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => void respondSocial(notification, "accept")}
-                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                           >
                             <Check size={14} />
                             Qəbul et
@@ -656,7 +646,7 @@ export default function NotificationsPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => void respondSocial(notification, "reject")}
-                            className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                           >
                             <X size={14} />
                             Rədd et
@@ -665,14 +655,14 @@ export default function NotificationsPage() {
                       ) : null}
 
                       {accepted ? (
-                        <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-500">
+                        <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
                           <CheckCircle2 size={13} />
                           Qəbul edildi
                         </p>
                       ) : null}
 
                       {rejected ? (
-                        <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-400">
+                        <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
                           <XCircle size={13} />
                           {notification.joinRequestStatus === "CANCELLED"
                             ? "Ləğv edildi"
@@ -687,7 +677,7 @@ export default function NotificationsPage() {
                           onClick={() =>
                             navigate(`/chat?user=${notification.actor!.id}`)
                           }
-                          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-500"
+                          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-success"
                         >
                           <MessageCircle size={13} />
                           Mesaj yaz
@@ -702,7 +692,7 @@ export default function NotificationsPage() {
                             void markNotificationRead(notification.id);
                             navigate(`/chat?conversation=${notification.entityId}`);
                           }}
-                          className="mt-3 text-xs font-semibold text-emerald-500"
+                          className="mt-3 text-xs font-semibold text-success"
                         >
                           Mesaja keç
                         </button>
@@ -720,7 +710,7 @@ export default function NotificationsPage() {
                                 : `/sports/football/championships/${notification.championshipInvite!.championship.id}`,
                             )
                           }
-                          className="mt-3 w-full rounded-xl border px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                          className="mt-3 w-full rounded-md border px-3 py-1.5 text-xs font-semibold text-success hover:bg-success-muted"
                         >
                           Çempionata keç
                         </button>
@@ -739,7 +729,7 @@ export default function NotificationsPage() {
                                 : `/sports/football/championships/${notification.championshipJoinRequest!.championship.id}`,
                             )
                           }
-                          className="mt-3 w-full rounded-xl border px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                          className="mt-3 w-full rounded-md border px-3 py-1.5 text-xs font-semibold text-success hover:bg-success-muted"
                         >
                           Çempionata keç
                         </button>
@@ -757,7 +747,7 @@ export default function NotificationsPage() {
                                 : `/leagues/${notification.leagueInvite!.league.id}`,
                             )
                           }
-                          className="mt-3 w-full rounded-xl border px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                          className="mt-3 w-full rounded-md border px-3 py-1.5 text-xs font-semibold text-success hover:bg-success-muted"
                         >
                           Liqaya keç
                         </button>
@@ -775,7 +765,7 @@ export default function NotificationsPage() {
                                 : `/leagues/${notification.joinRequest!.league.id}`,
                             )
                           }
-                          className="mt-3 w-full rounded-xl border px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                          className="mt-3 w-full rounded-md border px-3 py-1.5 text-xs font-semibold text-success hover:bg-success-muted"
                         >
                           Liqaya keç
                         </button>

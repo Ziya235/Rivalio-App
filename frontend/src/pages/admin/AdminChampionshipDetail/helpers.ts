@@ -58,11 +58,11 @@ export function playoffPlaceholders(matches: Match[]): Map<MatchStage, PlayoffPl
 export function matchStatusClass(status: MatchStatus): string {
   switch (status) {
     case "LIVE":
-      return "bg-rose-50 text-rose-700 ring-1 ring-rose-200";
+      return "bg-danger-muted text-danger ring-1 ring-danger/30";
     case "FINISHED":
-      return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200";
+      return "bg-success-muted text-success ring-1 ring-success/30";
     default:
-      return "bg-sky-50 text-sky-700 ring-1 ring-sky-200";
+      return "bg-info-muted text-info ring-1 ring-info/30";
   }
 }
 

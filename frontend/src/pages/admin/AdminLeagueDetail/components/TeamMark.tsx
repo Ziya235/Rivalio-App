@@ -12,7 +12,7 @@ export function TeamMark({
   align?: "left" | "right";
   size?: "sm" | "md";
 }) {
-  const box = size === "sm" ? "h-7 w-7 text-[10px]" : "h-8 w-8 text-xs";
+  const box = size === "sm" ? "h-7 w-7 text-xs" : "h-8 w-8 text-xs";
   const mark = logo ? (
     <img src={mediaUrl(logo)} alt="" className={`${box} shrink-0 rounded-full object-cover`} />
   ) : (
@@ -30,7 +30,7 @@ export function TeamMark({
       }`}
     >
       {mark}
-      <span className="truncate font-semibold text-ink group-hover:text-brand">{name}</span>
+      <span className="truncate font-semibold text-primary group-hover:text-brand">{name}</span>
     </div>
   );
 }

@@ -38,33 +38,33 @@ export function AdminModal({
       <button
         type="button"
         aria-label="Bağla"
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-overlay backdrop-blur-[2px]"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-modal-title"
-        className={`relative z-10 flex max-h-[min(90vh,720px)] w-full ${widthClass} flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl`}
+        className={`relative z-10 flex max-h-[min(90vh,720px)] w-full ${widthClass} flex-col overflow-hidden rounded-lg border border-default bg-surface-1 shadow-overlay`}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-default px-5 py-4">
           <h2
             id="admin-modal-title"
-            className="text-lg font-bold text-ink"
+            className="text-lg font-bold text-primary"
           >
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-md p-1.5 text-tertiary hover:bg-surface-3 hover:text-primary"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer ? (
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-4">
+          <div className="flex items-center justify-end gap-3 border-t border-default px-5 py-4">
             {footer}
           </div>
         ) : null}
@@ -85,7 +85,7 @@ export function ModalCancelButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+      className="rounded-md border border-default bg-surface-1 px-4 py-2.5 text-sm font-semibold text-secondary hover:bg-surface-2 disabled:opacity-50"
     >
       Ləğv et
     </button>
@@ -108,7 +108,7 @@ export function ModalSubmitButton({
       type="submit"
       form={formId}
       disabled={loading || disabled}
-      className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-ink shadow-sm hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-card hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
     >
       <Check className="h-4 w-4" />
       {loading ? "Gözləyin..." : label}
@@ -129,18 +129,18 @@ export function Field({
 }) {
   return (
     <label className="mb-4 block">
-      <span className="mb-1.5 block text-sm font-medium text-slate-700">
+      <span className="mb-1.5 block text-sm font-medium text-secondary">
         {label}
-        {required ? <span className="text-rose-500"> *</span> : null}
+        {required ? <span className="text-danger"> *</span> : null}
       </span>
       {children}
-      {hint ? <span className="mt-1 block text-xs text-slate-400">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-xs text-tertiary">{hint}</span> : null}
     </label>
   );
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/20";
+  "w-full rounded-md border border-default bg-surface-1 px-3 py-2.5 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-brand focus:ring-2 focus:ring-brand/30";
 
 export function StatCard({
   label,
@@ -154,13 +154,13 @@ export function StatCard({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-brand">
+    <div className="rounded-md border border-default bg-surface-1 p-4 shadow-card">
+      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-brand-muted text-brand">
         {icon}
       </div>
-      <p className="text-2xl font-extrabold text-ink">{value}</p>
-      <p className="mt-0.5 text-sm font-medium text-slate-700">{label}</p>
-      {sub ? <p className="mt-0.5 text-xs text-slate-400">{sub}</p> : null}
+      <p className="text-2xl font-extrabold text-primary">{value}</p>
+      <p className="mt-0.5 text-sm font-medium text-secondary">{label}</p>
+      {sub ? <p className="mt-0.5 text-xs text-tertiary">{sub}</p> : null}
     </div>
   );
 }

@@ -16,13 +16,11 @@ import { createDirectConversation } from "../api/chat";
 type FriendActionsProps = {
   targetUserId: number;
   isSelf?: boolean;
-  light?: boolean;
 };
 
 export default function FriendActions({
   targetUserId,
   isSelf = false,
-  light = false,
 }: FriendActionsProps) {
   const navigate = useNavigate();
   const [status, setStatus] = useState<FriendshipStatus | null>(null);
@@ -79,7 +77,7 @@ export default function FriendActions({
 
   if (isSelf || loading) return null;
 
-  const outlineVariant = light ? "outline" : "outline";
+  const outlineVariant = "outline";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -98,12 +96,7 @@ export default function FriendActions({
         <Button
           size="sm"
           variant={outlineVariant}
-          disabled
-          className={
-            light
-              ? "disabled:!opacity-100 !bg-emerald-50 !text-emerald-800 !border-emerald-300 hover:!bg-emerald-50 hover:!text-emerald-800 hover:!border-emerald-300"
-              : undefined
-          }
+          disabled
         >
           Sorğu göndərilib
         </Button>
@@ -140,12 +133,7 @@ export default function FriendActions({
             disabled={actionLoading}
             onClick={() =>
               runAction(() => rejectFriendRequest(status.request.id))
-            }
-            className={
-              light
-                ? "!bg-white !text-gray-700 !border-gray-300 hover:!bg-gray-50 hover:!text-gray-900 hover:!border-gray-400"
-                : undefined
-            }
+            }
           >
             Rədd et
           </Button>
@@ -162,12 +150,7 @@ export default function FriendActions({
             size="sm"
             variant={outlineVariant}
             disabled={actionLoading}
-            onClick={() => runAction(() => removeFriend(targetUserId))}
-            className={
-              light
-                ? "!bg-rose-50 !text-rose-700 !border-rose-300 hover:!bg-rose-100 hover:!text-rose-800 hover:!border-rose-400"
-                : undefined
-            }
+            onClick={() => runAction(() => removeFriend(targetUserId))}
           >
             <UserMinus size={15} />
             Dostluqdan çıxar
@@ -175,7 +158,7 @@ export default function FriendActions({
         </>
       )}
 
-      {error ? <p className="w-full text-sm text-rose-400">{error}</p> : null}
+      {error ? <p className="w-full text-sm text-danger">{error}</p> : null}
     </div>
   );
 }

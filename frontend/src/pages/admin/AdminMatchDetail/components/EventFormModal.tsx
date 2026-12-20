@@ -267,7 +267,7 @@ export function EventFormModal({
           </Field>
         ) : null}
 
-        {formError ? <p className="mb-2 text-sm text-rose-600">{formError}</p> : null}
+        {formError ? <p className="mb-2 text-sm text-danger">{formError}</p> : null}
       </ModalForm>
     </AdminModal>
   );

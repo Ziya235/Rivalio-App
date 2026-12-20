@@ -33,48 +33,46 @@ function formatDate(iso: string | null): string {
 
 export function ChampionshipList({ rows }: { rows: Championship[] }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <ul className="divide-y divide-slate-100">
+    <div className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+      <ul className="divide-y divide-default">
         {rows.map((championship) => (
           <li key={championship.id}>
             <Link
               to={`/admin/football/championships/${championship.id}`}
-              className="flex flex-col gap-3 px-4 py-4 transition hover:bg-slate-50/80 sm:flex-row sm:items-center sm:gap-4"
+              className="flex flex-col gap-3 px-4 py-4 transition hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-4"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-base font-extrabold text-ink">
+                  <p className="truncate text-base font-extrabold text-primary">
                     {championship.name}
                   </p>
                   <span
-                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${competitionPhaseBadgeClass(
+                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${competitionPhaseBadgeClass(
                       championshipPhase(championship.status),
-                      true,
                     )}`}
                   >
                     {championshipStatusLabel(championship.status)}
                   </span>
                   <span
-                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${visibilityBadgeClass(
+                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${visibilityBadgeClass(
                       championship.visibility,
-                      true,
                     )}`}
                   >
                     {visibilityLabel(championship.visibility)}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-secondary">
                    {FORMAT_LABEL[championship.format]} ·{" "}
                   {MATCH_FORMAT_LABEL[championship.matchFormat ?? "SINGLE"]} ·{" "}
                   {championship.teamCount} komanda
                   
                 </p>
-                <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
+                <p className="mt-1 flex items-center gap-1 text-xs text-tertiary">
                   <Calendar className="h-3.5 w-3.5" />
                   {formatDate(championship.startDate)}
                 </p>
               </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-tertiary" />
             </Link>
           </li>
         ))}

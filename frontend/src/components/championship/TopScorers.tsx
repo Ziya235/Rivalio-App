@@ -17,9 +17,9 @@ function PlayerStatTable({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white/80 shadow-sm">
-        <div className="border-b border-gray-100 px-4 py-3">
-          <p className="text-sm font-bold text-gray-900">{title}</p>
+      <div className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+        <div className="border-b border-default px-4 py-3">
+          <p className="text-sm font-bold text-primary">{title}</p>
         </div>
         <ChampEmpty title={empty} />
       </div>
@@ -27,14 +27,14 @@ function PlayerStatTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white/80 shadow-sm">
-      <div className="border-b border-gray-100 px-4 py-3">
-        <p className="text-sm font-bold text-gray-900">{title}</p>
+    <div className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+      <div className="border-b border-default px-4 py-3">
+        <p className="text-sm font-bold text-primary">{title}</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px] text-left text-sm">
           <thead>
-            <tr className="border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+            <tr className="border-b border-default text-caption uppercase text-tertiary">
               <th className="px-3 py-2.5 text-center">#</th>
               <th className="px-3 py-2.5">Oyunçu</th>
               <th className="px-3 py-2.5">Komanda</th>
@@ -47,15 +47,15 @@ function PlayerStatTable({
             {rows.map((row, index) => (
               <tr
                 key={`${value}-${row.id}`}
-                className="border-b border-gray-50 hover:bg-gray-50/70"
+                className="border-b border-default hover:bg-surface-2"
               >
-                <td className="px-3 py-2.5 text-center font-bold tabular-nums text-gray-400">
+                <td className="px-3 py-2.5 text-center font-bold tabular-nums text-tertiary">
                   {index + 1}
                 </td>
                 <td className="px-3 py-2.5">
                   <Link
                     to={`/players/${row.id}`}
-                    className="flex items-center gap-2.5 hover:text-emerald-600"
+                    className="flex items-center gap-2.5 hover:text-brand"
                   >
                     {row.photo ? (
                       <img
@@ -64,16 +64,16 @@ function PlayerStatTable({
                         className="h-8 w-8 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-500">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 text-xs font-bold text-secondary">
                         {playerFullName(row).slice(0, 1)}
                       </span>
                     )}
                     <span>
-                      <span className="block font-semibold text-gray-900">
+                      <span className="block font-semibold text-primary">
                         {playerFullName(row)}
                       </span>
                       {row.shirtNumber != null ? (
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-tertiary">
                           #{row.shirtNumber}
                         </span>
                       ) : null}
@@ -81,7 +81,7 @@ function PlayerStatTable({
                   </Link>
                 </td>
                 <td className="px-3 py-2.5">
-                  <span className="flex items-center gap-2 text-gray-600">
+                  <span className="flex items-center gap-2 text-secondary">
                     <TeamCrest
                       name={row.team.name}
                       logo={row.team.logo}
@@ -90,7 +90,7 @@ function PlayerStatTable({
                     {row.team.name}
                   </span>
                 </td>
-                <td className="px-3 py-2.5 text-center font-black tabular-nums text-gray-900">
+                <td className="px-3 py-2.5 text-center font-black tabular-nums text-primary">
                   {value === "goals" ? row.goals : row.assists}
                 </td>
               </tr>

@@ -39,12 +39,10 @@ export default function Header({
   const fullName = user ? `${user.firstName} ${user.lastName}`.trim() : ''
   const displayName = user?.firstName || user?.username || ''
 
-  const accentText = isLightMode ? 'text-[#4d6b0b]' : 'text-[#c5f135]'
-  const strongText = isLightMode ? 'text-slate-900' : 'text-white'
-  const mutedText = isLightMode ? 'text-slate-500' : 'text-white/40'
-  const iconButton = isLightMode
-    ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-900/5'
-    : 'text-white/70 hover:text-white hover:bg-white/5'
+  const accentText = 'text-brand'
+  const strongText = 'text-primary'
+  const mutedText = 'text-tertiary'
+  const iconButton = 'text-secondary hover:text-primary hover:bg-surface-2'
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 20)
@@ -84,26 +82,20 @@ export default function Header({
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isLightMode ? 'header--light' : ''
-        } ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
           scrolled
-            ? isLightMode
-              ? 'bg-white/70 backdrop-blur-xl border-b border-slate-900/10 shadow-lg'
-              : 'bg-[#08080e]/90 backdrop-blur-xl border-b border-white/8 shadow-xl'
+            ? 'bg-bg/90 backdrop-blur-xl border-b border-default shadow-overlay'
             : 'bg-transparent'
         }`}
       >
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link to="/" className="flex items-center gap-2.5 group">
-              <div className="w-8 h-8 rounded-lg bg-[#c5f135] flex items-center justify-center font-display font-900 text-[#08080e] text-sm group-hover:scale-110 transition-transform">
+              <div className="w-8 h-8 rounded-md bg-brand flex items-center justify-center font-display font-bold text-on-brand text-sm group-hover:scale-110 transition-transform">
                 R
               </div>
               <span
-                className={`font-display font-700 text-xl tracking-wide ${
-                  isLightMode ? 'text-slate-900' : 'text-white'
-                }`}
+                className="font-display font-bold text-xl tracking-wide text-primary"
               >
                 Rival<span className={accentText}>io</span>
               </span>
@@ -116,11 +108,9 @@ export default function Header({
                   to={link.to}
                   end={link.to === '/'}
                   className={({ isActive }) =>
-                    `px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                    `px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 ${
                       isActive
-                        ? isLightMode
-                          ? 'text-[#3f5808] bg-[#4d6b0b]/12'
-                          : 'text-[#c5f135] bg-[#c5f135]/8'
+                        ? 'text-brand bg-brand-muted'
                         : iconButton
                     }`
                   }
@@ -137,11 +127,7 @@ export default function Header({
                   onClick={onThemeToggle}
                   aria-label={isLightMode ? 'Dark moda keç' : 'Light moda keç'}
                   title={isLightMode ? 'Dark moda keç' : 'Light moda keç'}
-                  className={`p-2 rounded-lg border transition-all ${
-                    isLightMode
-                      ? 'text-slate-700 border-slate-900/10 hover:text-slate-950 hover:bg-slate-900/5'
-                      : 'text-white/70 border-white/10 hover:text-white hover:bg-white/5'
-                  }`}
+                  className="p-2 rounded-md border transition-all text-secondary border-default hover:text-primary hover:bg-surface-2"
                 >
                   {isLightMode ? <Moon size={18} /> : <Sun size={18} />}
                 </button>
@@ -159,17 +145,17 @@ export default function Header({
                       Admin Panel
                     </Button>
                   )}
-                  <NotificationBell isLightMode={isLightMode} />
+                  <NotificationBell />
                   <button
                     type="button"
                     onClick={() => navigate('/chat')}
-                    className={`relative flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-all ${iconButton}`}
+                    className={`relative flex items-center gap-2 px-3 py-2 text-sm rounded-md transition-all ${iconButton}`}
                     aria-label="Chat"
                   >
                     <MessageCircle size={18} className="sm:hidden" />
                     <span className="hidden sm:inline">Chat</span>
                     {chatBadge > 0 ? (
-                      <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#c5f135] text-[#08080e] text-[10px] font-bold flex items-center justify-center">
+                      <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-on-brand text-xs font-bold flex items-center justify-center">
                         {chatBadge > 99 ? '99+' : chatBadge}
                       </span>
                     ) : null}
@@ -178,14 +164,12 @@ export default function Header({
                   <div className="relative" ref={menuRef}>
                     <button
                       onClick={() => setMenuOpen((open) => !open)}
-                      className={`flex items-center gap-2 px-2 py-1.5 rounded-xl transition-all ${
-                        isLightMode ? 'hover:bg-slate-900/5' : 'hover:bg-white/5'
-                      }`}
+                      className="flex items-center gap-2 px-2 py-1.5 rounded-md transition-all hover:bg-surface-2"
                     >
                       <Avatar name={fullName || displayName} src={user.image || undefined} size="sm" />
                       <div className="hidden sm:flex flex-col items-start leading-tight">
                         <span className={`text-sm font-medium ${strongText}`}>{displayName}</span>
-                        <span className={`text-[11px] ${mutedText}`}>@{user.username}</span>
+                        <span className={`text-xs ${mutedText}`}>@{user.username}</span>
                       </div>
                       <ChevronDown
                         size={14}
@@ -195,22 +179,16 @@ export default function Header({
 
                     {menuOpen && (
                       <div
-                        className={`absolute right-0 top-full mt-2 w-56 rounded-2xl shadow-2xl overflow-hidden z-50 border ${
-                          isLightMode ? 'bg-white border-slate-900/10' : 'bg-[#12121a] border-white/10'
-                        }`}
+                        className="absolute right-0 top-full mt-2 w-56 rounded-lg shadow-overlay overflow-hidden z-50 border bg-surface-2 border-default"
                       >
                         <div
-                          className={`px-4 py-3 border-b ${
-                            isLightMode ? 'border-slate-900/10' : 'border-white/8'
-                          }`}
+                          className="px-4 py-3 border-b border-default"
                         >
                           <p className={`text-sm font-semibold truncate ${strongText}`}>{fullName}</p>
                           <p className={`text-xs truncate ${mutedText}`}>@{user.username}</p>
                           {isAdmin && (
                             <span
-                              className={`inline-block mt-1.5 text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md ${accentText} ${
-                                isLightMode ? 'bg-[#4d6b0b]/12' : 'bg-[#c5f135]/10'
-                              }`}
+                              className={`inline-block mt-1.5 text-caption uppercase px-2 py-0.5 rounded-sm ${accentText} bg-brand-muted`}
                             >
                               Admin
                             </span>
@@ -223,11 +201,7 @@ export default function Header({
                                 setMenuOpen(false)
                                 navigate('/admin')
                               }}
-                              className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-xl transition-all ${
-                                isLightMode
-                                  ? 'text-slate-700 hover:text-slate-950 hover:bg-slate-900/5'
-                                  : 'text-white/75 hover:text-white hover:bg-white/5'
-                              }`}
+                              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-md transition-all text-primary hover:bg-surface-3"
                             >
                               <Shield size={15} />
                               Admin Panel
@@ -238,22 +212,14 @@ export default function Header({
                               setMenuOpen(false)
                               navigate('/profile')
                             }}
-                            className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-xl transition-all ${
-                              isLightMode
-                                ? 'text-slate-700 hover:text-slate-950 hover:bg-slate-900/5'
-                                : 'text-white/75 hover:text-white hover:bg-white/5'
-                            }`}
+                            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-md transition-all text-primary hover:bg-surface-3"
                           >
                             <User size={15} />
                             Profilim
                           </button>
                           <button
                             onClick={handleLogout}
-                            className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-xl transition-all ${
-                              isLightMode
-                                ? 'text-red-600 hover:bg-red-500/10'
-                                : 'text-red-400 hover:bg-red-500/10'
-                            }`}
+                            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-md transition-all text-danger hover:bg-danger-muted"
                           >
                             <LogOut size={15} />
                             Çıxış
@@ -267,11 +233,7 @@ export default function Header({
                 <>
                   <button
                     onClick={() => navigate('/login')}
-                    className={`hidden sm:block text-sm px-4 py-2 rounded-lg transition-all ${
-                      isLightMode
-                        ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-900/5'
-                        : 'text-white/70 hover:text-white hover:bg-white/5'
-                    }`}
+                    className="hidden sm:block text-sm px-4 py-2 rounded-md transition-all text-secondary hover:text-primary hover:bg-surface-2"
                   >
                     Daxil ol
                   </button>
@@ -283,11 +245,7 @@ export default function Header({
 
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className={`lg:hidden p-2 rounded-lg transition-all ${
-                  isLightMode
-                    ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-900/5'
-                    : 'text-white/70 hover:text-white hover:bg-white/5'
-                }`}
+                className="lg:hidden p-2 rounded-md transition-all text-secondary hover:text-primary hover:bg-surface-2"
               >
                 {mobileOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
@@ -297,18 +255,12 @@ export default function Header({
 
         {mobileOpen && (
           <div
-            className={`lg:hidden backdrop-blur-xl border-t ${
-              isLightMode
-                ? 'bg-white/90 border-slate-900/10'
-                : 'bg-[#08080e]/98 border-white/8'
-            }`}
+            className="lg:hidden backdrop-blur-xl border-t bg-bg/98 border-default"
           >
             <div className="max-w-[1280px] mx-auto px-4 py-4 flex flex-col gap-1">
               {isLoggedIn && user && (
                 <div
-                  className={`flex items-center gap-3 px-4 py-3 mb-2 rounded-xl ${
-                    isLightMode ? 'bg-slate-900/5' : 'bg-white/5'
-                  }`}
+                  className="flex items-center gap-3 px-4 py-3 mb-2 rounded-md bg-surface-2"
                 >
                   <Avatar name={fullName || displayName} src={user.image || undefined} size="sm" />
                   <div className="min-w-0">
@@ -323,19 +275,13 @@ export default function Header({
                   key={link.label}
                   to={link.to}
                   onClick={() => setMobileOpen(false)}
-                  className={`text-left px-4 py-3 text-sm rounded-xl transition-all ${
-                    isLightMode
-                      ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-900/5'
-                      : 'text-white/70 hover:text-white hover:bg-white/5'
-                  }`}
+                  className="text-left px-4 py-3 text-sm rounded-md transition-all text-secondary hover:text-primary hover:bg-surface-2"
                 >
                   {link.label}
                 </Link>
               ))}
               <div
-                className={`pt-2 border-t flex flex-col gap-2 mt-2 ${
-                  isLightMode ? 'border-slate-900/10' : 'border-white/8'
-                }`}
+                className="pt-2 border-t flex flex-col gap-2 mt-2 border-default"
               >
                 {isLoggedIn ? (
                   <>

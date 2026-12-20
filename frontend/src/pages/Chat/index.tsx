@@ -1,16 +1,13 @@
 import { BallLoader } from "../../components/BallLoader";
 import { useMemo } from "react";
-import { Navigate, useOutletContext } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import type { AppOutletContext } from "../../App";
 import { ChatThread, FriendSidebar } from "./components";
 import { getChatTheme } from "./theme";
 import { useChat } from "./useChat";
 
 export default function ChatPage() {
-  const { isDarkMode } = useOutletContext<AppOutletContext>();
-  const light = !isDarkMode;
-  const theme = useMemo(() => getChatTheme(light), [light]);
+  const theme = useMemo(() => getChatTheme(), []);
   const chat = useChat();
 
   if (chat.authLoading) {
@@ -24,7 +21,7 @@ export default function ChatPage() {
   if (!chat.user) return <Navigate to="/login" replace />;
 
   return (
-    <div className={`${theme.bg} min-h-screen pt-16 transition-colors duration-300`}>
+    <div className={`${theme.bg} min-h-screen pt-16 transition-colors duration-200`}>
       <div className="max-w-[1280px] mx-auto h-[calc(100vh-64px)] flex">
         <FriendSidebar
           theme={theme}

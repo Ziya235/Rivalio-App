@@ -29,11 +29,11 @@ export function LeagueList({
   }, [leagues, query]);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-base font-bold text-ink">Mövcud liqalar</h2>
+    <div className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+      <div className="flex flex-col gap-3 border-b border-default px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-base font-bold text-primary">Mövcud liqalar</h2>
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary" />
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -44,11 +44,11 @@ export function LeagueList({
       </div>
 
       {loading ? (
-        <p className="px-4 py-12 text-center text-sm text-slate-500"><BallLoader /></p>
+        <p className="px-4 py-12 text-center text-sm text-secondary"><BallLoader /></p>
       ) : error ? (
-        <p className="px-4 py-12 text-center text-sm text-rose-600">{error}</p>
+        <p className="px-4 py-12 text-center text-sm text-danger">{error}</p>
       ) : filtered.length === 0 ? (
-        <p className="px-4 py-12 text-center text-sm text-slate-500">
+        <p className="px-4 py-12 text-center text-sm text-secondary">
           {query
             ? `(${query}) liga yoxdur`
             : "Hələ liqa yoxdur. \"Liqa yarat\" ilə başlayın."}

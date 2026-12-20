@@ -27,26 +27,26 @@ export function ChampionshipHeader({
 
   return (
     <>
-    <div className="-mx-4 border-b border-emerald-100/80 bg-white/85 px-4 py-3 sm:-mx-6 sm:px-6">
+    <div className="-mx-4 border-b border-default bg-surface-1 px-4 py-3 sm:-mx-6 sm:px-6">
       <div className="mx-auto max-w-[1100px]">
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-gray-500">
-          <Link to="/sports/football" className="hover:text-emerald-600">
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-secondary">
+          <Link to="/sports/football" className="hover:text-brand">
             Futbol
           </Link>
           <span>/</span>
           <Link
             to="/sports/football?tab=championships"
-            className="hover:text-emerald-600"
+            className="hover:text-brand"
           >
             Çempionatlar
           </Link>
           <span>/</span>
-          <span className="font-medium text-gray-800">{championship.name}</span>
+          <span className="font-medium text-primary">{championship.name}</span>
         </div>
 
         <Link
           to="/sports/football?tab=championships"
-          className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-600 hover:text-emerald-700"
+          className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-primary"
         >
           <ArrowLeft size={15} />
           Çempionatlara qayıt
@@ -57,16 +57,16 @@ export function ChampionshipHeader({
             <img
               src={mediaUrl(championship.logo)}
               alt=""
-              className="h-16 w-16 rounded-2xl object-cover ring-1 ring-gray-200"
+              className="h-16 w-16 rounded-lg object-cover ring-1 ring-default"
             />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-50 to-sky-50 text-emerald-600 ring-1 ring-emerald-100">
+            <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-gradient-to-br from-brand-muted to-surface-2 text-brand ring-1 ring-default">
               <Trophy size={26} />
             </div>
           )}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-bold text-gray-900 sm:text-3xl">
+              <h1 className="font-display text-h2 text-primary">
                 {championship.name}
               </h1>
               <span
@@ -78,29 +78,29 @@ export function ChampionshipHeader({
                 <span
                   className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                     championship.visibility === "PUBLIC"
-                      ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
-                      : "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
+                      ? "bg-info-muted text-info ring-1 ring-info/30"
+                      : "bg-surface-2 text-secondary ring-1 ring-default"
                   }`}
                 >
                   {championship.visibility === "PUBLIC" ? "Public" : "Private"}
                 </span>
               ) : null}
             </div>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-gray-500">
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-secondary">
               <span className="inline-flex items-center gap-1.5">
-                <Calendar size={13} className="text-sky-500" />
+                <Calendar size={13} className="text-info" />
                 {formatChampDate(championship.startDate)}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Layers size={13} className="text-violet-500" />
+                <Layers size={13} className="text-secondary" />
                 {FORMAT_LABEL[championship.format]}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Users size={13} className="text-emerald-500" />
+                <Users size={13} className="text-brand" />
                 {championship.teamCount} komanda
               </span>
               {stage ? (
-                <span className="inline-flex items-center gap-1.5 text-sky-700">
+                <span className="inline-flex items-center gap-1.5 text-info">
                   <Trophy size={13} />
                   {stage}
                 </span>
@@ -111,7 +111,7 @@ export function ChampionshipHeader({
       </div>
     </div>
     {championship.description ? (
-      <p className="mx-auto mt-4 max-w-[1100px] text-sm text-gray-500">
+      <p className="mx-auto mt-4 max-w-[1100px] text-sm text-secondary">
         {championship.description}
       </p>
     ) : null}

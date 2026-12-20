@@ -22,14 +22,14 @@ export function formatWhen(iso: string | null | undefined): string {
 export function statusBadgeClass(status: Match["status"]): string {
   switch (status) {
     case "LIVE":
-      return "bg-rose-50 text-rose-700 ring-1 ring-rose-200";
+      return "bg-danger-muted text-danger ring-1 ring-danger/30";
     case "FINISHED":
-      return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200";
+      return "bg-success-muted text-success ring-1 ring-success/30";
     case "CANCELLED":
     case "POSTPONED":
-      return "bg-slate-100 text-slate-500 ring-1 ring-slate-200";
+      return "bg-surface-2 text-secondary ring-1 ring-default";
     default:
-      return "bg-sky-50 text-sky-700 ring-1 ring-sky-200";
+      return "bg-info-muted text-info ring-1 ring-info/30";
   }
 }
 

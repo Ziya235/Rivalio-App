@@ -23,15 +23,15 @@ export function ChampionshipHeader({
     <div className="mb-5 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <span
-          className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${competitionPhaseClass(phase)}`}
+          className={`inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold ${competitionPhaseClass(phase)}`}
         >
           {championshipStatusLabel(championship.status)}
         </span>
         <span
-          className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${
+          className={`inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold ${
             championship.visibility === "PUBLIC"
-              ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
-              : "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
+              ? "bg-info-muted text-info ring-1 ring-info/30"
+              : "bg-surface-2 text-secondary ring-1 ring-default"
           }`}
         >
           {championship.visibility === "PUBLIC" ? "İctimai" : "Özəl"}
@@ -43,10 +43,10 @@ export function ChampionshipHeader({
             key={tab.id}
             type="button"
             onClick={() => onTab(tab.id)}
-            className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+            className={`shrink-0 rounded-md px-3.5 py-2 text-sm font-semibold transition ${
               activeTab === tab.id
-                ? "bg-ink text-white"
-                : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                ? "bg-inverse text-inverse"
+                : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
             }`}
           >
             {tab.label}

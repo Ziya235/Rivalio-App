@@ -480,13 +480,13 @@ export function AdminLeagueDetailPage() {
   };
 
   if (loading) {
-    return <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>;
+    return <p className="py-16 text-center text-sm text-secondary"><BallLoader /></p>;
   }
 
   if (error || !league) {
     return (
       <div className="py-16 text-center">
-        <p className="mb-4 text-sm text-rose-600">{error || "Liqa tapılmadı"}</p>
+        <p className="mb-4 text-sm text-danger">{error || "Liqa tapılmadı"}</p>
         <Link to="/admin/football/leagues" className="text-sm font-semibold text-brand">
           ← Liqalara qayıt
         </Link>
@@ -514,7 +514,7 @@ export function AdminLeagueDetailPage() {
                   resetForm();
                   setModalOpen(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-2 rounded-md border border-default bg-surface-1 px-4 py-2.5 text-sm font-semibold text-secondary hover:bg-surface-2"
               >
                 <Plus className="h-4 w-4" />
                 Komanda dəvət et
@@ -527,7 +527,7 @@ export function AdminLeagueDetailPage() {
                   setGenerateHomeAway(league.matchFormat === "HOME_AWAY");
                   setGenerateOpen(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-ink shadow-sm hover:bg-brand-dark disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-card hover:bg-brand-hover disabled:opacity-50"
                 title={
                   pendingInvites.length > 0
                     ? "Gözləyən dəvətlər var. Əvvəlcə dəvətlər qəbul olunmalı və ya ləğv edilməlidir."
@@ -546,7 +546,7 @@ export function AdminLeagueDetailPage() {
                 setFinishError(null);
                 setFinishOpen(true);
               }}
-              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-2 rounded-md bg-inverse px-4 py-2.5 text-sm font-semibold text-inverse hover:bg-inverse/90"
             >
               Liqanı bitir
             </button>
@@ -557,7 +557,7 @@ export function AdminLeagueDetailPage() {
               setRemoveError(null);
               setRemoveOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50"
+            className="inline-flex items-center gap-2 rounded-md border border-danger/30 bg-surface-1 px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger-muted"
           >
             <Trash2 className="h-4 w-4" />
             Liqanı sil
@@ -565,38 +565,38 @@ export function AdminLeagueDetailPage() {
         </div>
       }
     >
-      <nav className="mb-5 flex items-center gap-1.5 text-sm text-slate-500">
+      <nav className="mb-5 flex items-center gap-1.5 text-sm text-secondary">
         <Link to="/admin/football/leagues" className="hover:text-brand">
           Liqalar
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <span className="font-medium text-ink">{league.name}</span>
+        <span className="font-medium text-primary">{league.name}</span>
         <span
-          className={`ml-1 inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${competitionPhaseClass(leaguePhase(league.status))}`}
+          className={`ml-1 inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${competitionPhaseClass(leaguePhase(league.status))}`}
         >
           {leagueStatusLabel(league.status)}
         </span>
       </nav>
 
       {pendingJoins.length > 0 && league.status === "DRAFT" ? (
-        <div className="mb-6 overflow-hidden rounded-xl border border-amber-200 bg-amber-50/50 shadow-sm">
-          <div className="border-b border-amber-100 px-4 py-3">
-            <h2 className="text-base font-bold text-ink">
+        <div className="mb-6 overflow-hidden rounded-md border border-warning/30 bg-warning-muted shadow-card">
+          <div className="border-b border-warning/30 px-4 py-3">
+            <h2 className="text-base font-bold text-primary">
               Qoşulma sorğuları ({pendingJoins.length})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-secondary">
               Planlaşdırılan liqaya komanda kapitanlarından gələn sorğular
             </p>
           </div>
-          <ul className="divide-y divide-amber-100">
+          <ul className="divide-y divide-warning/30">
             {pendingJoins.map((request) => (
               <li
                 key={request.id}
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
                 <div>
-                  <p className="font-semibold text-ink">{request.team.name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="font-semibold text-primary">{request.team.name}</p>
+                  <p className="text-xs text-secondary">
                     @{request.requestedBy.username} · {request.team.city || "Şəhər yoxdur"}
                   </p>
                 </div>
@@ -605,7 +605,7 @@ export function AdminLeagueDetailPage() {
                     type="button"
                     disabled={respondingId === request.id}
                     onClick={() => void handleJoinRespond(request.id, "accept")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                   >
                     <Check className="h-3.5 w-3.5" />
                     Qəbul
@@ -614,7 +614,7 @@ export function AdminLeagueDetailPage() {
                     type="button"
                     disabled={respondingId === request.id}
                     onClick={() => void handleJoinRespond(request.id, "reject")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                   >
                     <X className="h-3.5 w-3.5" />
                     Rədd
@@ -627,25 +627,25 @@ export function AdminLeagueDetailPage() {
       ) : null}
 
       {pendingInvites.length > 0 && league.status === "DRAFT" ? (
-        <div className="mb-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 px-4 py-3">
-            <h2 className="text-base font-bold text-ink">
+        <div className="mb-6 overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+          <div className="border-b border-default px-4 py-3">
+            <h2 className="text-base font-bold text-primary">
               Gözləyən dəvətlər ({pendingInvites.length})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-secondary">
               Kapitanın təsdiqini gözləyən dəvətlər. Ləğv etsəniz, komanda artıq qəbul edə
               bilməz. Liqa bu dəvətlər qəbul olunmadan və ya ləğv edilmədən başladılmır.
             </p>
           </div>
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-default">
             {pendingInvites.map((invite) => (
               <li
                 key={invite.id}
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="min-w-0">
-                  <p className="font-semibold text-ink">{invite.team.name}</p>
-                  <p className="text-xs font-medium text-amber-600">
+                  <p className="font-semibold text-primary">{invite.team.name}</p>
+                  <p className="text-xs font-medium text-warning">
                     Kapitanın təsdiqi gözlənilir
                   </p>
                 </div>
@@ -653,7 +653,7 @@ export function AdminLeagueDetailPage() {
                   type="button"
                   disabled={cancellingInviteId === invite.id}
                   onClick={() => void handleCancelInvite(invite.id)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
                   title="Dəvəti ləğv et"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -671,10 +671,10 @@ export function AdminLeagueDetailPage() {
             key={tab.id}
             type="button"
             onClick={() => setTab(tab.id)}
-            className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+            className={`rounded-md px-3.5 py-2 text-sm font-semibold transition ${
               activeTab === tab.id
-                ? "bg-ink text-white"
-                : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                ? "bg-inverse text-inverse"
+                : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
             }`}
           >
             {tab.label}
@@ -708,7 +708,7 @@ export function AdminLeagueDetailPage() {
 
       {activeTab === "goals" ? (
         <div>
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-600">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-secondary">
             <Target className="h-4 w-4 text-brand" />
             Qol cədvəli
           </div>
@@ -744,13 +744,13 @@ export function AdminLeagueDetailPage() {
         }
       >
         <ModalForm id="invite-team-form" onSubmit={handleInvite}>
-          <p className="mb-3 text-sm text-slate-500">Dəvət komandanın kapitanına gedəcək.</p>
+          <p className="mb-3 text-sm text-secondary">Dəvət komandanın kapitanına gedəcək.</p>
           <div className="mb-4">
-            <span className="mb-1.5 block text-sm font-medium text-slate-700">
-              Komanda <span className="text-rose-500">*</span>
+            <span className="mb-1.5 block text-sm font-medium text-secondary">
+              Komanda <span className="text-danger">*</span>
             </span>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary" />
               <input
                 className={`${inputClass} pl-9 pr-9`}
                 value={teamSearch}
@@ -764,7 +764,7 @@ export function AdminLeagueDetailPage() {
                 autoFocus
               />
               {teamSearchLoading ? (
-                <Loader2 className="absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" />
+                <Loader2 className="absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-tertiary" />
               ) : teamSearch ? (
                 <button
                   type="button"
@@ -774,23 +774,23 @@ export function AdminLeagueDetailPage() {
                     setPickerTeamId("");
                     setAllTeams([]);
                   }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1 text-tertiary hover:bg-surface-3 hover:text-primary"
                 >
                   <X className="h-4 w-4" />
                 </button>
               ) : null}
             </div>
             {teamSearch.trim().length === 0 ? (
-              <p className="mt-2 text-xs text-slate-400">Hərf yazdıqca komandalar axtarılacaq</p>
+              <p className="mt-2 text-xs text-tertiary">Hərf yazdıqca komandalar axtarılacaq</p>
             ) : (
-              <div className="mt-2 overflow-hidden rounded-xl border border-slate-200">
+              <div className="mt-2 overflow-hidden rounded-md border border-default">
                 {teamSearchLoading && allTeams.length === 0 ? (
-                  <div className="flex items-center gap-2 px-3 py-4 text-sm text-slate-500">
+                  <div className="flex items-center gap-2 px-3 py-4 text-sm text-secondary">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     Axtarılır...
                   </div>
                 ) : allTeams.length === 0 ? (
-                  <p className="px-3 py-8 text-center text-sm text-slate-400">Nəticə tapılmadı</p>
+                  <p className="px-3 py-8 text-center text-sm text-tertiary">Nəticə tapılmadı</p>
                 ) : (
                   <ul className="max-h-64 overflow-y-auto py-1">
                     {allTeams.map((team) => {
@@ -813,8 +813,8 @@ export function AdminLeagueDetailPage() {
                         unavailable
                           ? "cursor-default opacity-70"
                           : selected
-                            ? "bg-brand/20"
-                            : "hover:bg-slate-50"
+                            ? "bg-brand-muted"
+                            : "hover:bg-surface-2"
                       }`;
                       const content = (
                         <>
@@ -832,22 +832,22 @@ export function AdminLeagueDetailPage() {
                             </span>
                           )}
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-semibold text-ink">
+                            <span className="block truncate text-sm font-semibold text-primary">
                               {team.name}
                             </span>
                             {subtitle ? (
-                              <span className="block truncate text-xs text-slate-500">
+                              <span className="block truncate text-xs text-secondary">
                                 {subtitle}
                               </span>
                             ) : null}
                             {statusNote ? (
-                              <span className="mt-0.5 block text-[11px] font-medium text-amber-600">
+                              <span className="mt-0.5 block text-xs font-medium text-warning">
                                 {statusNote}
                               </span>
                             ) : null}
                           </span>
                           {selected && !unavailable ? (
-                            <Check className="h-4 w-4 shrink-0 text-brand-dark" />
+                            <Check className="h-4 w-4 shrink-0 text-brand" />
                           ) : null}
                         </>
                       );
@@ -883,7 +883,7 @@ export function AdminLeagueDetailPage() {
               placeholder="Liqamıza qoşulun..."
             />
           </Field>
-          {formError ? <p className="mb-2 text-sm text-rose-600">{formError}</p> : null}
+          {formError ? <p className="mb-2 text-sm text-danger">{formError}</p> : null}
         </ModalForm>
       </AdminModal>
 
@@ -898,22 +898,22 @@ export function AdminLeagueDetailPage() {
               type="button"
               disabled={deletingId != null}
               onClick={() => void handleDelete()}
-              className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-danger-solid px-4 py-2.5 text-sm font-semibold text-on-solid shadow-card hover:brightness-90 disabled:opacity-60"
             >
               {deletingId != null ? "Gözləyin..." : "Sil"}
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-slate-700">
-          <span className="font-semibold text-ink">{deleteTarget?.name}</span> komandasını
+        <p className="text-sm leading-relaxed text-secondary">
+          <span className="font-semibold text-primary">{deleteTarget?.name}</span> komandasını
           silməyə əminsiniz?
         </p>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-secondary">
           Komanda liqadan çıxarılacaq, sistemdən silinməyəcək.
         </p>
         {deleteError ? (
-          <p className="mt-3 text-sm font-medium text-rose-600">{deleteError}</p>
+          <p className="mt-3 text-sm font-medium text-danger">{deleteError}</p>
         ) : null}
       </AdminModal>
 
@@ -928,19 +928,19 @@ export function AdminLeagueDetailPage() {
               type="button"
               disabled={generating || standings.length < 2 || pendingInvites.length > 0}
               onClick={() => void handleStartLeague()}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-ink shadow-sm hover:bg-brand-dark disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-card hover:bg-brand-hover disabled:opacity-60"
             >
               {generating ? "Başladılır..." : "Başlat"}
             </button>
           </>
         }
       >
-        <p className="mb-3 text-sm leading-relaxed text-slate-700">
+        <p className="mb-3 text-sm leading-relaxed text-secondary">
           Liqa başladıqdan sonra yeni komanda əlavə etmək mümkün olmayacaq. İştirakçı
           komandalar kilidlənəcək və oyunlar avtomatik yaranacaq.
         </p>
-        <p className="mb-3 text-sm leading-relaxed text-slate-700">
-          Liqadakı <span className="font-semibold text-ink">{standings.length}</span> komanda
+        <p className="mb-3 text-sm leading-relaxed text-secondary">
+          Liqadakı <span className="font-semibold text-primary">{standings.length}</span> komanda
           üçün turnir cədvəli yaradılacaq.
         </p>
         <Field label="Format">
@@ -953,11 +953,11 @@ export function AdminLeagueDetailPage() {
             <option value="HOME_AWAY">Ev-səfər (iki oyun)</option>
           </select>
         </Field>
-        <p className="mb-2 text-xs text-slate-500">
+        <p className="mb-2 text-xs text-secondary">
           {fixturePreview.rounds} tur · {fixturePreview.matches} oyun
         </p>
         {generateError ? (
-          <p className="text-sm font-medium text-rose-600">{generateError}</p>
+          <p className="text-sm font-medium text-danger">{generateError}</p>
         ) : null}
       </AdminModal>
 
@@ -981,20 +981,20 @@ export function AdminLeagueDetailPage() {
               type="button"
               disabled={removing}
               onClick={() => void handleDeleteLeague()}
-              className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-danger-solid px-4 py-2.5 text-sm font-semibold text-on-solid shadow-card hover:brightness-90 disabled:opacity-60"
             >
               {removing ? "Silinir..." : "Sil"}
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-slate-700">
-          <span className="font-semibold text-ink">{league.name}</span> liqası bütün
+        <p className="text-sm leading-relaxed text-secondary">
+          <span className="font-semibold text-primary">{league.name}</span> liqası bütün
           oyunları, nəticələri və dəvətləri ilə birlikdə həmişəlik silinəcək. Bu
           əməliyyatı geri qaytarmaq mümkün deyil.
         </p>
         {removeError ? (
-          <p className="mt-3 text-sm font-medium text-rose-600">{removeError}</p>
+          <p className="mt-3 text-sm font-medium text-danger">{removeError}</p>
         ) : null}
       </AdminModal>
 
@@ -1019,7 +1019,7 @@ export function AdminLeagueDetailPage() {
       >
         <ModalForm id="schedule-league-match" onSubmit={(event) => void handleSaveSchedule(event)}>
           {scheduleMatch ? (
-            <p className="mb-3 text-sm font-semibold text-ink">
+            <p className="mb-3 text-sm font-semibold text-primary">
               {scheduleMatch.homeTeam.name} — {scheduleMatch.awayTeam.name}
             </p>
           ) : null}
@@ -1043,7 +1043,7 @@ export function AdminLeagueDetailPage() {
             />
           </Field>
           {scheduleError ? (
-            <p className="text-sm font-medium text-rose-600">{scheduleError}</p>
+            <p className="text-sm font-medium text-danger">{scheduleError}</p>
           ) : null}
         </ModalForm>
       </AdminModal>

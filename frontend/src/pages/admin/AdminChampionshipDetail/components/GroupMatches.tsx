@@ -40,13 +40,13 @@ export function GroupMatches({
   }, [currentRound, groupName]);
 
   return (
-    <section className="flex max-h-[40rem] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-        <h3 className="text-base font-extrabold text-ink">{groupName} — Oyunlar</h3>
-        <span className="text-xs font-semibold text-slate-400">{matchCount} oyun</span>
+    <section className="flex max-h-[40rem] flex-col overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+      <div className="flex items-center justify-between gap-3 border-b border-default px-4 py-3">
+        <h3 className="text-base font-extrabold text-primary">{groupName} — Oyunlar</h3>
+        <span className="text-xs font-semibold text-tertiary">{matchCount} oyun</span>
       </div>
       {many ? (
-        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
+        <div className="flex items-center justify-between gap-2 border-b border-default px-3 py-2">
           <button
             type="button"
             aria-label="Əvvəlki tur"
@@ -55,15 +55,15 @@ export function GroupMatches({
               const previous = rounds[activeIndex - 1];
               if (previous) setPicked(previous.round);
             }}
-            className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+            className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-secondary hover:bg-surface-2 disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
             Əvvəlki
           </button>
-          <span className="text-sm font-extrabold text-ink">
+          <span className="text-sm font-extrabold text-primary">
             {rounds[activeIndex]?.label}
             {rounds[activeIndex]?.round === currentRound ? (
-              <span className="ml-2 text-[11px] font-bold text-lime-700">Cari</span>
+              <span className="ml-2 text-xs font-bold text-brand">Cari</span>
             ) : null}
           </span>
           <button
@@ -74,7 +74,7 @@ export function GroupMatches({
               const next = rounds[activeIndex + 1];
               if (next) setPicked(next.round);
             }}
-            className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+            className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-secondary hover:bg-surface-2 disabled:opacity-40"
           >
             Növbəti
             <ChevronRight className="h-4 w-4" />
@@ -83,7 +83,7 @@ export function GroupMatches({
       ) : null}
       <div className="min-h-0 flex-1 overflow-y-auto">
         {visible.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-slate-500">Oyun yoxdur.</p>
+          <p className="px-4 py-10 text-center text-sm text-secondary">Oyun yoxdur.</p>
         ) : (
           visible.map((round) => {
             const isCurrent = round.round === currentRound;
@@ -91,32 +91,32 @@ export function GroupMatches({
               <div
                 key={round.key}
                 ref={isCurrent ? currentRef : undefined}
-                className={isCurrent ? "bg-lime-50/40" : undefined}
+                className={isCurrent ? "bg-brand-muted" : undefined}
               >
                 {round.matches.map((match, index) => {
                   const ready = isFixtureReady(match);
                   const editable = allowSchedule && canEditSchedule(match);
                   const open = () => (ready || !editable ? onEnter(match) : onSelect(match));
                   return (
-                    <div key={match.id} className="border-b border-slate-100 last:border-0">
+                    <div key={match.id} className="border-b border-default last:border-0">
                       {index === 0 ? (
                         <div className="flex items-center justify-between px-4 pt-3">
-                          <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
+                          <span className="text-caption uppercase text-tertiary">
                             {round.label.toLocaleUpperCase("az")}
                           </span>
-                          <span className="text-[11px] font-medium text-slate-400">
+                          <span className="text-xs font-medium text-tertiary">
                             {formatCompactWhen(match.scheduledAt)}
                           </span>
                         </div>
                       ) : (
-                        <div className="px-4 pt-3 text-right text-[11px] font-medium text-slate-400">
+                        <div className="px-4 pt-3 text-right text-xs font-medium text-tertiary">
                           {formatCompactWhen(match.scheduledAt)}
                         </div>
                       )}
                       <button
                         type="button"
                         onClick={open}
-                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-slate-50"
+                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-surface-2"
                       >
                         <span className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2">
                           <TeamMark
@@ -128,15 +128,15 @@ export function GroupMatches({
                           <span
                             className={`min-w-12 text-center text-sm font-black tabular-nums ${
                               match.status === "SCHEDULED" || match.status === "POSTPONED"
-                                ? "text-slate-300"
-                                : "text-ink"
+                                ? "text-tertiary"
+                                : "text-primary"
                             }`}
                           >
                             {scoreText(match)}
                           </span>
                           <TeamMark name={match.awayTeam.name} logo={match.awayTeam.logo} size="sm" />
                         </span>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-tertiary" />
                       </button>
                     </div>
                   );

@@ -156,12 +156,12 @@ export default function ChampionshipDetailPage() {
   };
 
   const bg =
-    "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]";
+    "bg-bg";
 
   if (!user) {
     return (
       <div className={`min-h-screen pt-24 text-center ${bg}`}>
-        <p className="mb-4 text-gray-500">Çempionata baxmaq üçün daxil olun</p>
+        <p className="mb-4 text-secondary">Çempionata baxmaq üçün daxil olun</p>
         <Button onClick={() => navigate("/login")}>Giriş</Button>
       </div>
     );
@@ -192,7 +192,7 @@ export default function ChampionshipDetailPage() {
           <div className="mt-4 text-center">
             <Button
               variant="outline"
-              className="border-gray-200 text-gray-700"
+              className="border-default text-secondary"
               onClick={() => navigate("/sports/football?tab=championships")}
             >
               Çempionatlara qayıt

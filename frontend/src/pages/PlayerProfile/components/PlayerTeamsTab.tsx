@@ -2,17 +2,15 @@ import type { PlayerProfile } from '../../../api/players'
 import { TeamLogo } from '../../Profile/components/TeamLogo'
 
 export function PlayerTeamsTab({
-  light,
   teams,
   onOpenTeam,
 }: {
-  light: boolean
   teams: PlayerProfile['teams']
   onOpenTeam: (id: number) => void
 }) {
   return (
     <div>
-      <h3 className={`font-display text-xl font-700 mb-3 ${light ? 'text-gray-900' : 'text-white'}`}>
+      <h3 className="text-h3 mb-3 text-primary">
         Komandalar
       </h3>
       <div className="grid sm:grid-cols-2 gap-4">
@@ -21,19 +19,15 @@ export function PlayerTeamsTab({
             <button
               type="button"
               key={team.playerId}
-              className={`rounded-2xl p-4 flex items-center gap-3 text-left ${
-                light
-                  ? 'bg-white/70 backdrop-blur-sm border border-gray-200 hover:shadow-md hover:-translate-y-0.5 transition-all'
-                  : 'bg-[#101017] card-border hover-card'
-              }`}
+              className="rounded-lg p-4 flex items-center gap-3 text-left bg-surface-1 border border-default shadow-card hover-card"
               onClick={() => onOpenTeam(team.id)}
             >
-              <TeamLogo src={team.logo} name={team.name} light={light} />
+              <TeamLogo src={team.logo} name={team.name} />
               <div className="min-w-0">
-                <div className={`font-semibold truncate ${light ? 'text-gray-900' : 'text-white'}`}>
+                <div className="font-semibold truncate text-primary">
                   {team.name}
                 </div>
-                <div className={`text-xs ${light ? 'text-gray-400' : 'text-white/40'}`}>
+                <div className="text-xs text-tertiary">
                   {[team.city, team.position, team.shirtNumber != null ? `#${team.shirtNumber}` : null]
                     .filter(Boolean)
                     .join(' · ') || 'Aktiv oyunçu'}
@@ -42,7 +36,7 @@ export function PlayerTeamsTab({
             </button>
           ))
         ) : (
-          <div className={`text-sm col-span-2 ${light ? 'text-gray-400' : 'text-white/30'}`}>Yoxdur</div>
+          <div className="text-sm col-span-2 text-tertiary">Yoxdur</div>
         )}
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from 'react'
+import { useState, useEffect, useLayoutEffect, type ReactNode } from 'react'
 import {
   BrowserRouter,
   Routes,
@@ -59,7 +59,7 @@ function AppLayout() {
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('rivalio-theme') !== 'light')
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0 })
   }, [location.pathname])
 
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
@@ -95,7 +95,11 @@ function AppLayout() {
     location.pathname === '/chat' ||
     location.pathname === '/about-us' ||
     location.pathname === '/faq'
-  const isLightMode = supportsTheme && !isDarkMode
+  const isLightMode = !isDarkMode
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = isDarkMode ? 'dark' : 'light'
+  }, [isDarkMode])
 
   const toggleTheme = () => {
     setIsDarkMode((current) => {
@@ -107,10 +111,7 @@ function AppLayout() {
 
   return (
     <div
-      className={`${isLoginPage ? 'h-dvh' : 'min-h-screen'} font-body transition-colors duration-300 ${isLightMode
-          ? 'text-slate-900'
-          : 'bg-#08080e text-white'
-        }`}
+      className={`${isLoginPage ? 'h-dvh' : 'min-h-screen'} bg-bg font-body text-primary`}
     >
       {showHeader && (
         <Header
@@ -131,13 +132,13 @@ function AppLayout() {
         />
       </main>
 
-      {showFooter && <Footer isLightMode={isLightMode} />}
+      {showFooter && <Footer />}
 
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-999 px-5 py-3 rounded-xl border text-sm font-medium backdrop-blur-sm animate-count ${toast.type === 'success'
-              ? 'bg-[#c5f135]/10 border-[#c5f135]/30 text-[#c5f135]'
-              : 'bg-red-500/10 border-red-500/30 text-red-400'
+          className={`fixed bottom-6 right-6 z-999 px-5 py-3 rounded-md border text-sm font-medium shadow-overlay animate-count ${toast.type === 'success'
+              ? 'bg-surface-2 border-strong text-brand'
+              : 'bg-surface-2 border-danger/30 text-danger'
             }`}
         >
           {toast.message}

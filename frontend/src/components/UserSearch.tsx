@@ -5,10 +5,9 @@ import { Avatar } from "./ui";
 import { searchUsers, type UserSearchHit } from "../api/users";
 
 type UserSearchProps = {
-  light?: boolean;
 };
 
-export function UserSearch({ light = false }: UserSearchProps) {
+export function UserSearch({ }: UserSearchProps) {
   const navigate = useNavigate();
   const rootRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -85,22 +84,18 @@ export function UserSearch({ light = false }: UserSearchProps) {
   };
 
   const showPanel = open && query.trim().length > 0;
-  const panel = light
-    ? "border-gray-200 bg-white shadow-xl"
-    : "border-white/10 bg-[#14141c] shadow-2xl";
-  const hoverRow = light ? "hover:bg-gray-50" : "hover:bg-white/5";
-  const nameText = light ? "text-gray-900" : "text-white";
-  const muted = light ? "text-gray-500" : "text-white/45";
-  const inputClass = light
-    ? "bg-white border-gray-200 text-gray-900 placeholder-gray-400 focus:border-emerald-500/50"
-    : "bg-[#18181f] border-white/10 text-white placeholder-white/30 focus:border-[#c5f135]/50";
+  const panel = "border-default bg-surface-2 shadow-overlay";
+  const hoverRow = "hover:bg-surface-3";
+  const nameText = "text-primary";
+  const muted = "text-secondary";
+  const inputClass = "bg-surface-2 border-default text-primary placeholder:text-tertiary focus:border-brand/30";
 
   return (
     <div ref={rootRef} className="relative w-full max-w-md">
       <div className="relative">
         <Search
           size={16}
-          className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${light ? "text-gray-400" : "text-white/35"}`}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary"
         />
         <input
           type="text"
@@ -111,7 +106,7 @@ export function UserSearch({ light = false }: UserSearchProps) {
           }}
           placeholder="İstifadəçi axtar..."
           autoComplete="off"
-          className={`w-full rounded-xl border py-2.5 pl-10 pr-10 text-sm outline-none transition-all ${inputClass}`}
+          className={`w-full rounded-md border py-2.5 pl-10 pr-10 text-sm outline-none transition-all ${inputClass}`}
         />
         {query ? (
           <button
@@ -122,7 +117,7 @@ export function UserSearch({ light = false }: UserSearchProps) {
               setResults([]);
               setOpen(false);
             }}
-            className={`absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 ${light ? "text-gray-400 hover:bg-gray-100 hover:text-gray-700" : "text-white/35 hover:bg-white/10 hover:text-white"}`}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-tertiary hover:bg-surface-3 hover:text-primary"
           >
             <X size={14} />
           </button>
@@ -131,7 +126,7 @@ export function UserSearch({ light = false }: UserSearchProps) {
 
       {showPanel ? (
         <div
-          className={`absolute z-40 mt-2 w-full overflow-hidden rounded-2xl border ${panel}`}
+          className={`absolute z-40 mt-2 w-full overflow-hidden rounded-lg border ${panel}`}
         >
           {loading ? (
             <div className={`flex items-center gap-2 px-4 py-3.5 text-sm ${muted}`}>
@@ -139,7 +134,7 @@ export function UserSearch({ light = false }: UserSearchProps) {
               Axtarılır...
             </div>
           ) : error ? (
-            <p className="px-4 py-3.5 text-sm text-rose-400">{error}</p>
+            <p className="px-4 py-3.5 text-sm text-danger">{error}</p>
           ) : results.length === 0 ? (
             <p className={`px-4 py-3.5 text-sm ${muted}`}>Nəticə tapılmadı</p>
           ) : (

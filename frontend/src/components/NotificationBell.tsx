@@ -45,7 +45,6 @@ import {
 } from "../lib/notificationDisplay";
 
 type NotificationBellProps = {
-  isLightMode?: boolean;
 };
 
 function seenStorageKey(userId: number) {
@@ -72,7 +71,6 @@ function saveSeenKeys(userId: number, keys: Set<string>) {
 }
 
 export default function NotificationBell({
-  isLightMode = false,
 }: NotificationBellProps) {
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
@@ -106,14 +104,10 @@ export default function NotificationBell({
   const [teamOutcomes, setTeamOutcomes] = useState<TeamPlayerInvite[]>([]);
   const ref = useRef<HTMLDivElement>(null);
 
-  const iconButton = isLightMode
-    ? "text-slate-600 hover:text-slate-950 hover:bg-slate-900/5"
-    : "text-white/70 hover:text-white hover:bg-white/5";
-  const panel = isLightMode
-    ? "bg-white border-slate-900/10"
-    : "bg-[#12121a] border-white/10";
-  const strongText = isLightMode ? "text-slate-900" : "text-white";
-  const mutedText = isLightMode ? "text-slate-500" : "text-white/45";
+  const iconButton = "text-secondary hover:text-primary hover:bg-surface-2";
+  const panel = "bg-surface-2 border-default";
+  const strongText = "text-primary";
+  const mutedText = "text-secondary";
 
   const loadExtraNotifications = useCallback(async () => {
     try {
@@ -456,12 +450,12 @@ export default function NotificationBell({
             return !current;
           });
         }}
-        className={`relative p-2 rounded-lg transition-all ${iconButton}`}
+        className={`relative p-2 rounded-md transition-all ${iconButton}`}
         aria-label="Bildirişlər"
       >
         <Bell size={18} />
         {totalUnread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#c5f135] text-[#08080e] text-[10px] font-bold flex items-center justify-center">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-on-brand text-xs font-bold flex items-center justify-center">
             {totalUnread > 99 ? "99+" : totalUnread}
           </span>
         )}
@@ -469,12 +463,10 @@ export default function NotificationBell({
 
       {open && (
         <div
-          className={`absolute right-0 top-full mt-2 w-[360px] max-w-[calc(100vw-2rem)] rounded-2xl border shadow-2xl overflow-hidden z-50 ${panel}`}
+          className={`absolute right-0 top-full mt-2 w-[360px] max-w-[calc(100vw-2rem)] rounded-lg border shadow-overlay overflow-hidden z-50 ${panel}`}
         >
           <div
-            className={`flex items-center px-4 py-3 border-b ${
-              isLightMode ? "border-slate-900/10" : "border-white/8"
-            }`}
+            className="flex items-center px-4 py-3 border-b border-default"
           >
             <p className={`text-sm font-semibold ${strongText}`}>Bildirişlər</p>
           </div>
@@ -502,9 +494,7 @@ export default function NotificationBell({
                   return (
                     <div
                       key={entry.key}
-                      className={`px-4 py-3 border-b last:border-b-0 ${
-                        isLightMode ? "border-slate-900/8" : "border-white/6"
-                      } ${pending ? "" : "opacity-80"}`}
+                      className={`px-4 py-3 border-b last:border-b-0 border-default ${pending ? "" : "opacity-80"}`}
                     >
                       <div className="flex gap-3">
                         <Avatar
@@ -525,7 +515,6 @@ export default function NotificationBell({
                           </p>
                           <NotificationTime
                             value={request.createdAt}
-                            light={isLightMode}
                           />
                           {pending ? (
                             <div className="mt-2 flex gap-2">
@@ -535,7 +524,7 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handlePlayerRespond(request, "accept")
                                 }
-                                className="px-3 py-1.5 rounded-lg bg-[#c5f135] text-[#08080e] text-xs font-semibold disabled:opacity-50"
+                                className="px-3 py-1.5 rounded-md bg-brand text-on-brand text-xs font-semibold disabled:opacity-50"
                               >
                                 Qəbul et
                               </button>
@@ -545,24 +534,20 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handlePlayerRespond(request, "reject")
                                 }
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                  isLightMode
-                                    ? "border-slate-900/15 text-slate-700"
-                                    : "border-white/15 text-white/75"
-                                } disabled:opacity-50`}
+                                className="px-3 py-1.5 rounded-md text-xs font-semibold border border-strong text-primary disabled:opacity-50"
                               >
                                 Rədd et
                               </button>
                             </div>
                           ) : null}
                           {!pending && accepted ? (
-                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-500">
+                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
                               <CheckCircle2 size={13} />
                               Qəbul edildi
                             </p>
                           ) : null}
                           {!pending && rejected ? (
-                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-400">
+                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
                               <XCircle size={13} />
                               {request.status === "CANCELLED"
                                 ? "Bağlandı"
@@ -591,9 +576,7 @@ export default function NotificationBell({
                   return (
                     <div
                       key={entry.key}
-                      className={`px-4 py-3 border-b last:border-b-0 ${
-                        isLightMode ? "border-slate-900/8" : "border-white/6"
-                      } ${pending ? "" : "opacity-80"}`}
+                      className={`px-4 py-3 border-b last:border-b-0 border-default ${pending ? "" : "opacity-80"}`}
                     >
                       <div className="flex gap-3">
                         <Avatar
@@ -614,7 +597,6 @@ export default function NotificationBell({
                           </p>
                           <NotificationTime
                             value={request.createdAt}
-                            light={isLightMode}
                           />
                           {pending ? (
                             <div className="mt-2 flex gap-2">
@@ -624,7 +606,7 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handleChallengeRespond(request, "accept")
                                 }
-                                className="px-3 py-1.5 rounded-lg bg-[#c5f135] text-[#08080e] text-xs font-semibold disabled:opacity-50"
+                                className="px-3 py-1.5 rounded-md bg-brand text-on-brand text-xs font-semibold disabled:opacity-50"
                               >
                                 Qəbul et
                               </button>
@@ -634,24 +616,20 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handleChallengeRespond(request, "reject")
                                 }
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                  isLightMode
-                                    ? "border-slate-900/15 text-slate-700"
-                                    : "border-white/15 text-white/75"
-                                } disabled:opacity-50`}
+                                className="px-3 py-1.5 rounded-md text-xs font-semibold border border-strong text-primary disabled:opacity-50"
                               >
                                 Rədd et
                               </button>
                             </div>
                           ) : null}
                           {!pending && accepted ? (
-                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-500">
+                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
                               <CheckCircle2 size={13} />
                               Qəbul edildi
                             </p>
                           ) : null}
                           {!pending && rejected ? (
-                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-400">
+                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
                               <XCircle size={13} />
                               Rədd edildi
                             </p>
@@ -678,9 +656,7 @@ export default function NotificationBell({
                   return (
                     <div
                       key={entry.key}
-                      className={`px-4 py-3 border-b last:border-b-0 ${
-                        isLightMode ? "border-slate-900/8" : "border-white/6"
-                      } ${pending ? "" : "opacity-80"}`}
+                      className={`px-4 py-3 border-b last:border-b-0 border-default ${pending ? "" : "opacity-80"}`}
                     >
                       <div className="flex gap-3">
                         <Avatar
@@ -700,7 +676,6 @@ export default function NotificationBell({
                           </p>
                           <NotificationTime
                             value={invite.respondedAt || invite.createdAt}
-                            light={isLightMode}
                           />
                           {pending ? (
                             <div className="mt-2 flex gap-2">
@@ -710,7 +685,7 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handleTeamPlayerRespond(invite, "accept")
                                 }
-                                className="px-3 py-1.5 rounded-lg bg-[#c5f135] text-[#08080e] text-xs font-semibold disabled:opacity-50"
+                                className="px-3 py-1.5 rounded-md bg-brand text-on-brand text-xs font-semibold disabled:opacity-50"
                               >
                                 Qəbul et
                               </button>
@@ -720,24 +695,20 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handleTeamPlayerRespond(invite, "reject")
                                 }
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                  isLightMode
-                                    ? "border-slate-900/15 text-slate-700"
-                                    : "border-white/15 text-white/75"
-                                } disabled:opacity-50`}
+                                className="px-3 py-1.5 rounded-md text-xs font-semibold border border-strong text-primary disabled:opacity-50"
                               >
                                 Rədd et
                               </button>
                             </div>
                           ) : null}
                           {!pending && accepted ? (
-                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-500">
+                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
                               <CheckCircle2 size={13} />
                               Qəbul edildi
                             </p>
                           ) : null}
                           {!pending && rejected ? (
-                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-400">
+                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
                               <XCircle size={13} />
                               {invite.status === "CANCELLED"
                                 ? "Ləğv edildi"
@@ -779,9 +750,7 @@ export default function NotificationBell({
                 return (
                   <div
                     key={entry.key}
-                    className={`px-4 py-3 border-b last:border-b-0 ${
-                      isLightMode ? "border-slate-900/8" : "border-white/6"
-                    } ${notification.isRead ? "opacity-80" : ""}`}
+                    className={`px-4 py-3 border-b last:border-b-0 border-default ${notification.isRead ? "opacity-80" : ""}`}
                   >
                     <div className="flex gap-3">
                       <Avatar
@@ -798,7 +767,6 @@ export default function NotificationBell({
                         </p>
                         <NotificationTime
                           value={notification.createdAt}
-                          light={isLightMode}
                         />
 
                         {pending && notification.entityId ? (
@@ -829,7 +797,7 @@ export default function NotificationBell({
                                           )
                                       : handleAccept(notification)
                               }
-                              className="px-3 py-1.5 rounded-lg bg-[#c5f135] text-[#08080e] text-xs font-semibold disabled:opacity-50"
+                              className="px-3 py-1.5 rounded-md bg-brand text-on-brand text-xs font-semibold disabled:opacity-50"
                             >
                               Qəbul et
                             </button>
@@ -859,11 +827,7 @@ export default function NotificationBell({
                                           )
                                       : handleReject(notification)
                               }
-                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                isLightMode
-                                  ? "border-slate-900/15 text-slate-700"
-                                  : "border-white/15 text-white/75"
-                              } disabled:opacity-50`}
+                              className="px-3 py-1.5 rounded-md text-xs font-semibold border border-strong text-primary disabled:opacity-50"
                             >
                               Rədd et
                             </button>
@@ -871,14 +835,14 @@ export default function NotificationBell({
                         ) : null}
 
                         {accepted ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-500">
+                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
                             <CheckCircle2 size={13} />
                             Qəbul edildi
                           </p>
                         ) : null}
 
                         {rejected ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-rose-400">
+                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
                             <XCircle size={13} />
                             {notification.joinRequestStatus === "CANCELLED"
                               ? "Ləğv edildi"
@@ -895,7 +859,7 @@ export default function NotificationBell({
                               navigate(`/chat?user=${notification.actor!.id}`);
                               setOpen(false);
                             }}
-                            className="mt-2 text-xs font-semibold text-[#c5f135]"
+                            className="mt-2 text-xs font-semibold text-brand"
                           >
                             Mesaj yaz
                           </button>
@@ -912,7 +876,7 @@ export default function NotificationBell({
                               );
                               setOpen(false);
                             }}
-                            className="mt-2 text-xs font-semibold text-[#c5f135]"
+                            className="mt-2 text-xs font-semibold text-brand"
                           >
                             Mesaja keç
                           </button>
@@ -932,11 +896,7 @@ export default function NotificationBell({
                               );
                               setOpen(false);
                             }}
-                            className={`mt-2 w-full rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                              isLightMode
-                                ? "border-slate-900/15 text-slate-800 hover:bg-slate-900/5"
-                                : "border-white/15 text-white/80 hover:bg-white/5"
-                            }`}
+                            className="mt-2 w-full rounded-md border px-3 py-1.5 text-xs font-semibold border-strong text-primary hover:bg-surface-3"
                           >
                             Çempionata keç
                           </button>
@@ -957,11 +917,7 @@ export default function NotificationBell({
                               );
                               setOpen(false);
                             }}
-                            className={`mt-2 w-full rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                              isLightMode
-                                ? "border-slate-900/15 text-slate-800 hover:bg-slate-900/5"
-                                : "border-white/15 text-white/80 hover:bg-white/5"
-                            }`}
+                            className="mt-2 w-full rounded-md border px-3 py-1.5 text-xs font-semibold border-strong text-primary hover:bg-surface-3"
                           >
                             Çempionata keç
                           </button>
@@ -981,11 +937,7 @@ export default function NotificationBell({
                               );
                               setOpen(false);
                             }}
-                            className={`mt-2 w-full rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                              isLightMode
-                                ? "border-slate-900/15 text-slate-800 hover:bg-slate-900/5"
-                                : "border-white/15 text-white/80 hover:bg-white/5"
-                            }`}
+                            className="mt-2 w-full rounded-md border px-3 py-1.5 text-xs font-semibold border-strong text-primary hover:bg-surface-3"
                           >
                             Liqaya keç
                           </button>
@@ -1005,11 +957,7 @@ export default function NotificationBell({
                               );
                               setOpen(false);
                             }}
-                            className={`mt-2 w-full rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                              isLightMode
-                                ? "border-slate-900/15 text-slate-800 hover:bg-slate-900/5"
-                                : "border-white/15 text-white/80 hover:bg-white/5"
-                            }`}
+                            className="mt-2 w-full rounded-md border px-3 py-1.5 text-xs font-semibold border-strong text-primary hover:bg-surface-3"
                           >
                             Liqaya keç
                           </button>
@@ -1028,11 +976,7 @@ export default function NotificationBell({
               setOpen(false);
               navigate(isAdmin ? "/admin/notifications" : "/notifications");
             }}
-            className={`w-full px-4 py-3 text-xs font-medium border-t ${
-              isLightMode
-                ? "border-slate-900/10 text-slate-600 hover:bg-slate-900/5"
-                : "border-white/8 text-white/60 hover:bg-white/5"
-            }`}
+            className="w-full px-4 py-3 text-xs font-medium border-t border-default text-secondary hover:bg-surface-3"
           >
             Bütün bildirişlərə bax
           </button>

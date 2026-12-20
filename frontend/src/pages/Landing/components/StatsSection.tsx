@@ -2,18 +2,18 @@ import { STATS } from '../data'
 
 export function StatsSection() {
   return (
-    <section className="py-20 bg-[#0a0a11]">
+    <section className="py-20 bg-bg">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           {STATS.map((s) => (
             <div
               key={s.label}
-              className="bg-[#101017] card-border rounded-2xl p-6 text-center hover-card"
+              className="bg-surface-1 border border-default shadow-card rounded-lg p-6 text-center hover-card"
             >
-              <div className="font-display text-5xl font-800 text-[#c5f135] mb-2 glow-lime-text">
+              <div className="font-display text-h1 text-brand mb-2">
                 {s.value}
               </div>
-              <div className="text-white/50 text-sm">{s.label}</div>
+              <div className="text-secondary text-sm">{s.label}</div>
             </div>
           ))}
         </div>

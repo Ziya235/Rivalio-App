@@ -70,22 +70,21 @@ export function AdminChampionshipsPage() {
       </div>
 
       {loading ? (
-        <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>
+        <p className="py-16 text-center text-sm text-secondary"><BallLoader /></p>
       ) : error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-md border border-danger/30 bg-danger-muted px-4 py-3 text-sm text-danger">
           {error}
         </div>
       ) : rows.length === 0 ? (
-        <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-          <Medal className="mb-4 h-10 w-10 text-slate-300" />
-          <p className="text-lg font-extrabold text-ink">Çempionat yoxdur</p>
-          <p className="mt-2 max-w-sm text-sm text-slate-500">
+        <div className="flex min-h-[280px] flex-col items-center justify-center rounded-md border border-dashed border-default bg-surface-1 px-6 py-16 text-center shadow-card">
+          <Medal className="mb-4 h-10 w-10 text-tertiary" />
+          <p className="text-lg font-extrabold text-primary">Çempionat yoxdur</p>
+          <p className="mt-2 max-w-sm text-sm text-secondary">
             İlk çempionatı yaradıb komandaları və qrupları qurun.
           </p>
           <div className="mt-6">
             <CreateChampionshipButton
-              onClick={() => setModalOpen(true)}
-              className=""
+              onClick={() => setModalOpen(true)}
             />
           </div>
         </div>

@@ -32,7 +32,7 @@ export function FriendSidebar({
       className={`${hiddenOnMobile ? "hidden" : "flex"} md:flex flex-col w-full md:w-80 lg:w-96 border-r ${theme.sidebarBorder} flex-shrink-0 ${theme.panelBg}`}
     >
       <div className={`p-4 border-b ${theme.sidebarBorder}`}>
-        <h2 className={`font-display text-2xl font-700 ${theme.titleText} mb-1`}>
+        <h2 className={`font-display text-2xl font-bold ${theme.titleText} mb-1`}>
           Dostlar
         </h2>
         <p className={`text-xs ${theme.mutedText} mb-3`}>
@@ -48,7 +48,7 @@ export function FriendSidebar({
             placeholder="Dost axtar..."
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            className={`w-full border rounded-xl pl-9 pr-4 py-2 text-sm ${theme.inputBg}`}
+            className={`w-full border rounded-md pl-9 pr-4 py-2 text-sm ${theme.inputBg}`}
           />
         </div>
       </div>
@@ -113,7 +113,7 @@ export function FriendSidebar({
                     </span>
                     {item.conversation && item.conversation.unreadCount > 0 ? (
                       <span
-                        className={`ml-2 min-w-[18px] h-[18px] ${theme.unreadBadge} text-[10px] font-bold rounded-full flex items-center justify-center flex-shrink-0`}
+                        className={`ml-2 min-w-[18px] h-[18px] ${theme.unreadBadge} text-xs font-bold rounded-full flex items-center justify-center flex-shrink-0`}
                       >
                         {item.conversation.unreadCount}
                       </span>

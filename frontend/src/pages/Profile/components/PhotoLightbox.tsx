@@ -5,7 +5,6 @@ import { mediaUrl } from '../../../api/base'
 
 export function PhotoLightbox({
   open,
-  light,
   src,
   name,
   uploading = false,
@@ -13,7 +12,6 @@ export function PhotoLightbox({
   onChangePhoto,
 }: {
   open: boolean
-  light: boolean
   src?: string | null
   name: string
   uploading?: boolean
@@ -48,7 +46,7 @@ export function PhotoLightbox({
       <button
         type="button"
         aria-label="Bağla"
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-overlay backdrop-blur-sm"
         onClick={onClose}
       />
 
@@ -56,28 +54,27 @@ export function PhotoLightbox({
         <button
           type="button"
           onClick={onClose}
-          className="absolute -top-2 right-0 rounded-full bg-white/10 p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+          className="absolute -top-2 right-0 rounded-full bg-surface-2 p-2 text-primary transition-colors hover:bg-surface-3"
         >
           <X size={18} />
         </button>
 
         <div className="flex w-full flex-col items-center gap-5">
-          <div className="flex h-[min(72vw,420px)] w-[min(72vw,420px)] items-center justify-center overflow-hidden rounded-[2rem] bg-[#101017] shadow-2xl ring-1 ring-white/10">
+          <div className="flex h-[min(72vw,420px)] w-[min(72vw,420px)] items-center justify-center overflow-hidden rounded-[2rem] bg-surface-1 shadow-overlay ring-1 ring-default">
             {imageSrc ? (
               <img src={imageSrc} alt={name} className="h-full w-full object-cover" />
             ) : (
-              <span className="font-display text-6xl font-800 text-[#c5f135]">{initials}</span>
+              <span className="font-display text-6xl font-bold text-brand">{initials}</span>
             )}
           </div>
 
-          <p className="text-center text-base font-semibold text-white">{name}</p>
+          <p className="text-center text-base font-semibold text-primary">{name}</p>
 
           {onChangePhoto ? (
             <Button
               size="lg"
               onClick={onChangePhoto}
               disabled={uploading}
-              className={light ? '' : ''}
             >
               <Camera size={18} />
               {uploading ? 'Yüklənir...' : 'Şəkli dəyiş'}

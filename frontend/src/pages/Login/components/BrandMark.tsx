@@ -1,8 +1,6 @@
 export function BrandMark({
-  light,
   compact = false,
 }: {
-  light: boolean
   compact?: boolean
 }) {
   const box = compact ? 'w-9 h-9' : 'w-10 h-10'
@@ -11,21 +9,15 @@ export function BrandMark({
   return (
     <div className="flex items-center gap-2.5">
       <div
-        className={`${box} rounded-xl flex items-center justify-center font-display font-bold ${
-          light
-            ? 'bg-gradient-to-br from-sky-500 to-indigo-500 text-white shadow-lg shadow-sky-500/25'
-            : 'bg-[#c5f135] text-[#08080e]'
-        }`}
+        className={`${box} rounded-md flex items-center justify-center font-display font-bold bg-brand text-on-brand`}
       >
         R
       </div>
-      <span className={`font-display font-700 ${title} ${light ? 'text-gray-900' : 'text-white'}`}>
+      <span className={`font-display font-bold ${title} text-primary`}>
         Rival
         <span
           className={
-            light
-              ? 'text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-500'
-              : 'text-[#c5f135]'
+            'text-brand'
           }
         >
           io

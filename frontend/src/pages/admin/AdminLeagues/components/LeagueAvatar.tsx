@@ -13,7 +13,7 @@ export function LeagueAvatar({ league }: { league: League }) {
   }
 
   return (
-    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand">
+    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-muted text-sm font-bold text-brand">
       {league.name.slice(0, 1).toUpperCase()}
     </span>
   );

@@ -35,41 +35,31 @@ export function leagueStatusLabel(status: League["status"]): string {
 
 export function competitionPhaseClass(phase: CompetitionPhase): string {
   if (phase === "ONGOING") {
-    return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200";
+    return "bg-success-muted text-success ring-1 ring-success/30";
   }
   if (phase === "FINISHED") {
-    return "bg-sky-50 text-sky-700 ring-1 ring-sky-200";
+    return "bg-info-muted text-info ring-1 ring-info/30";
   }
-  return "bg-amber-50 text-amber-800 ring-1 ring-amber-200";
+  return "bg-warning-muted text-warning ring-1 ring-warning/30";
 }
 
-export function competitionPhaseBadgeClass(phase: CompetitionPhase, light: boolean): string {
+export function competitionPhaseBadgeClass(phase: CompetitionPhase): string {
   if (phase === "ONGOING") {
-    return light
-      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-      : "border-emerald-400/30 bg-emerald-500/15 text-emerald-300";
+    return "border-success/30 bg-success-muted text-success";
   }
   if (phase === "FINISHED") {
-    return light
-      ? "border-sky-200 bg-sky-50 text-sky-700"
-      : "border-sky-400/30 bg-sky-500/15 text-sky-300";
+    return "border-info/30 bg-info-muted text-info";
   }
-  return light
-    ? "border-amber-200 bg-amber-50 text-amber-800"
-    : "border-amber-300/30 bg-amber-400/15 text-amber-200";
+  return "border-warning/30 bg-warning-muted text-warning";
 }
 
 export function visibilityLabel(visibility: string | null | undefined): string {
   return visibility === "PUBLIC" ? "İctimai" : "Özəl";
 }
 
-export function visibilityBadgeClass(visibility: string | null | undefined, light: boolean): string {
+export function visibilityBadgeClass(visibility: string | null | undefined): string {
   if (visibility === "PUBLIC") {
-    return light
-      ? "border-sky-200 bg-sky-50 text-sky-700"
-      : "border-sky-400/30 bg-sky-500/15 text-sky-300";
+    return "border-info/30 bg-info-muted text-info";
   }
-  return light
-    ? "border-violet-200 bg-violet-50 text-violet-700"
-    : "border-violet-400/30 bg-violet-500/15 text-violet-300";
+  return "border-default bg-surface-2 text-secondary";
 }

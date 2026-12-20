@@ -7,11 +7,10 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
-import { Navigate, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Tabs } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
-import type { AppOutletContext } from "../../App";
 import {
   createTeam,
   fetchTeams,
@@ -62,8 +61,6 @@ export default function FootballPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isDarkMode } = useOutletContext<AppOutletContext>();
-  const light = !isDarkMode;
   const tabFromUrl = SLUG_TAB[searchParams.get("tab") ?? ""];
   const [tab, setTab] = useState<Tab>(tabFromUrl ?? "Komanda profilim");
   const [myTeams, setMyTeams] = useState<TeamSummary[]>([]);
@@ -489,34 +486,32 @@ export default function FootballPage() {
   const otherChallenges = challenges.filter((c) => !isOwnChallenge(c));
 
   return (
-    <div className={`min-h-screen pt-24 pb-20 ${light ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]" : "bg-[#08080e]"}`}>
+    <div className="min-h-screen pt-24 pb-20 bg-bg">
       <div className="max-w-[1100px] mx-auto px-4 sm:px-6">
         <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className={`font-display text-5xl font-bold ${light ? "text-gray-900" : "text-white"}`}>Futbol</h1>
-            <p className={`mt-1 ${light ? "text-gray-500" : "text-white/45"}`}>
+            <h1 className="font-display text-h1 text-primary">Futbol</h1>
+            <p className="mt-1 text-secondary">
               Komandanız, oyunçu axtarışı, oyun təklifləri, liqalar və çempionatlar
             </p>
           </div>
-          <UserSearch light={light} />
+          <UserSearch />
         </div>
 
         <Tabs
           tabs={[...TABS]}
           active={tab}
           onChange={(t) => setActiveTab(t as Tab)}
-          light={light}
         />
 
         {loading ? (
-          <p className={`text-center py-16 ${light ? "text-gray-400" : "text-white/40"}`}><BallLoader /></p>
+          <p className="text-center py-16 text-tertiary"><BallLoader /></p>
         ) : error ? (
-          <p className="text-rose-400 text-center py-16">{error}</p>
+          <p className="text-danger text-center py-16">{error}</p>
         ) : null}
 
         {!loading && !error && tab === "Komanda profilim" ? (
           <TeamTab
-            light={light}
             myTeams={myTeams}
             userId={user.id}
             onCreate={() => setModal("team")}
@@ -526,7 +521,6 @@ export default function FootballPage() {
 
         {!loading && !error && tab === "Oyunçu axtarışı" ? (
           <PlayerSearchTab
-            light={light}
             isCaptain={isCaptain}
             mySearches={mySearches}
             otherSearches={otherSearches}
@@ -545,7 +539,6 @@ export default function FootballPage() {
 
         {!loading && !error && tab === "Oyun təklifləri" ? (
           <ChallengeTab
-            light={light}
             isCaptain={isCaptain}
             captainTeams={captainTeams}
             myChallenges={myChallenges}
@@ -568,7 +561,6 @@ export default function FootballPage() {
 
         {!loading && !error && tab === "Liqalar" ? (
           <LeagueList
-            light={light}
             items={leagues}
             emptyText="Liqa yoxdur"
             hint="İctimai və özəl liqalar.  Özəl liqaya yalnız iştirakçılar baxa bilər"
@@ -585,7 +577,6 @@ export default function FootballPage() {
 
         {!loading && !error && tab === "Çempionatlar" ? (
           <ChampionshipList
-            light={light}
             items={championships}
             emptyText="Çempionat yoxdur"
             hint="İctimai və özəl çempionatlar. Özəl çempionata yalnız iştirakçılar baxa bilər"
@@ -602,7 +593,6 @@ export default function FootballPage() {
 
       <CreateTeamModal
         open={modal === "team"}
-        light={light}
         busy={busy}
         teamName={teamName}
         teamCity={teamCity}
@@ -623,7 +613,6 @@ export default function FootballPage() {
 
       <CreatePlayerSearchModal
         open={modal === "playerSearch"}
-        light={light}
         busy={busy}
         captainOptions={captainOptions}
         psTeamId={psTeamId}
@@ -642,7 +631,6 @@ export default function FootballPage() {
 
       <CreateChallengeModal
         open={modal === "challenge"}
-        light={light}
         busy={busy}
         captainOptions={captainOptions}
         chTeamId={chTeamId}

@@ -5,7 +5,6 @@ import { Modal } from "./Modal";
 
 export function CreateTeamModal({
   open,
-  light,
   busy,
   teamName,
   teamCity,
@@ -24,7 +23,6 @@ export function CreateTeamModal({
   onClearLogo,
 }: {
   open: boolean;
-  light: boolean;
   busy: boolean;
   teamName: string;
   teamCity: string;
@@ -52,7 +50,6 @@ export function CreateTeamModal({
       open={open}
       title="Komanda yarat"
       onClose={onClose}
-      light={light}
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
@@ -66,7 +63,7 @@ export function CreateTeamModal({
     >
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className={`text-sm font-medium ${light ? "text-gray-700" : "text-white/80"}`}>
+          <label className="text-sm font-medium text-primary">
             Komanda loqosu
           </label>
           <input
@@ -80,11 +77,7 @@ export function CreateTeamModal({
             <button
               type="button"
               onClick={() => teamLogoInputRef.current?.click()}
-              className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-dashed transition-colors ${
-                light
-                  ? "border-gray-200 bg-gray-50 text-gray-400 hover:border-emerald-400 hover:text-emerald-600"
-                  : "border-white/15 bg-[#18181f] text-white/40 hover:border-[#c5f135]/40 hover:text-[#c5f135]"
-              }`}
+              className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 border-dashed transition-colors border-strong bg-surface-2 text-tertiary hover:border-brand/30 hover:text-brand"
             >
               {teamLogoPreview ? (
                 <img
@@ -95,19 +88,19 @@ export function CreateTeamModal({
               ) : (
                 <span className="flex h-full flex-col items-center justify-center gap-1">
                   <ImagePlus size={18} />
-                  <span className="text-[10px]">Şəkil</span>
+                  <span className="text-xs">Şəkil</span>
                 </span>
               )}
             </button>
             <div className="min-w-0">
-              <p className={`text-sm ${light ? "text-gray-700" : "text-white/70"}`}>
+              <p className="text-sm text-secondary">
                 {teamLogoFile ? teamLogoFile.name : "jpg, png, webp (max 5MB)"}
               </p>
               <div className="mt-1.5 flex gap-2">
                 <button
                   type="button"
                   onClick={() => teamLogoInputRef.current?.click()}
-                  className={`text-xs font-medium ${light ? "text-emerald-600" : "text-[#c5f135]"}`}
+                  className="text-xs font-medium text-brand"
                 >
                   {teamLogoFile ? "Dəyiş" : "Şəkil seç"}
                 </button>
@@ -115,7 +108,7 @@ export function CreateTeamModal({
                   <button
                     type="button"
                     onClick={onClearLogo}
-                    className="text-xs font-medium text-rose-400"
+                    className="text-xs font-medium text-danger"
                   >
                     Sil
                   </button>
@@ -129,7 +122,6 @@ export function CreateTeamModal({
           value={teamName}
           onChange={onTeamNameChange}
           placeholder="Bakı Strikerlər"
-          light={light}
         />
         <div className="grid grid-cols-2 gap-3">
           <Input
@@ -137,14 +129,12 @@ export function CreateTeamModal({
             value={teamCity}
             onChange={onTeamCityChange}
             placeholder="Bakı"
-            light={light}
           />
           <Input
             label="Qısa ad"
             value={teamShort}
             onChange={onTeamShortChange}
             placeholder="BS"
-            light={light}
           />
         </div>
         <Input
@@ -152,7 +142,6 @@ export function CreateTeamModal({
           value={teamDesc}
           onChange={onTeamDescChange}
           placeholder="Qısa təsvir..."
-          light={light}
         />
       </form>
     </Modal>

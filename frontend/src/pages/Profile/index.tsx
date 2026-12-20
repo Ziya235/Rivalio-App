@@ -1,6 +1,6 @@
 import { BallLoader } from '../../components/BallLoader'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { Navigate, useNavigate, useOutletContext } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { Tabs } from '../../components/ui'
 import { fetchLeagues } from '../../api/leagues'
@@ -19,7 +19,6 @@ import { createDirectConversation } from '../../api/chat'
 import type { League } from '../../types/league'
 import type { ChampionshipListItem } from '../../types/championship'
 import { useAuth } from '../../context/AuthContext'
-import type { AppOutletContext } from '../../App'
 import {
   PROFILE_TABS,
   calcAge,
@@ -39,11 +38,7 @@ import {
 export default function MyProfilePage() {
   const navigate = useNavigate()
   const { user, isLoading, updateProfile, updateProfileImage } = useAuth()
-  const { isDarkMode } = useOutletContext<AppOutletContext>()
-  const light = !isDarkMode
-  const bg = light
-    ? '[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]'
-    : 'bg-[#08080e]'
+  const bg = 'bg-bg'
   const [photoOpen, setPhotoOpen] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [tab, setTab] = useState<ProfileTab>('Profil Məlumatları')
@@ -160,7 +155,7 @@ export default function MyProfilePage() {
   if (isLoading) {
     return (
       <div className={`min-h-screen pt-16 flex items-center justify-center ${bg}`}>
-        <p className={`text-sm ${light ? 'text-gray-500' : 'text-white/50'}`}><BallLoader /></p>
+        <p className="text-sm text-secondary"><BallLoader /></p>
       </div>
     )
   }
@@ -276,7 +271,6 @@ export default function MyProfilePage() {
     <div className={`min-h-screen pt-24 pb-20 ${bg}`}>
       <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
         <ProfileHeader
-          light={light}
           user={user}
           fullName={fullName}
           age={age}
@@ -294,12 +288,10 @@ export default function MyProfilePage() {
           active={tab}
           onChange={(next) => setTab(next as ProfileTab)}
           className="mb-8 overflow-x-auto"
-          light={light}
         />
 
         {tab === 'Profil Məlumatları' ? (
           <ProfileInfoTab
-            light={light}
             editing={editing}
             saving={saving}
             error={error}
@@ -314,7 +306,6 @@ export default function MyProfilePage() {
 
         {tab === 'Komandalar' ? (
           <TeamsTab
-            light={light}
             loading={listsLoading}
             error={listsError}
             captainTeams={captainTeams}
@@ -325,7 +316,6 @@ export default function MyProfilePage() {
 
         {tab === 'Liqalar' ? (
           <LeaguesTab
-            light={light}
             loading={listsLoading}
             error={listsError}
             publicLeagues={publicLeagues}
@@ -336,7 +326,6 @@ export default function MyProfilePage() {
 
         {tab === 'Çempionatlar' ? (
           <ChampionshipsTab
-            light={light}
             loading={listsLoading}
             error={listsError}
             items={myChampionships}
@@ -346,7 +335,6 @@ export default function MyProfilePage() {
 
         {tab === 'Dostlar' ? (
           <FriendsTab
-            light={light}
             loading={listsLoading}
             error={listsError}
             friends={friends}

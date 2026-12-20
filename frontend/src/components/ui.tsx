@@ -23,18 +23,18 @@ export function Button({
   fullWidth,
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 cursor-pointer select-none disabled:opacity-40 disabled:cursor-not-allowed'
+    'inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all duration-200 cursor-pointer select-none disabled:opacity-40 disabled:cursor-not-allowed'
 
   const variants = {
     primary:
-      'bg-[#c5f135] text-[#08080e] hover:bg-[#d4f55a] active:scale-[0.98] glow-lime',
+      'bg-brand text-on-brand hover:bg-brand-hover active:scale-[0.98]',
     secondary:
-      'bg-[#18181f] text-white border border-white/10 hover:bg-[#22222c] active:scale-[0.98]',
+      'bg-surface-2 text-primary border border-default hover:bg-surface-3 active:scale-[0.98]',
     outline:
-      'bg-transparent text-white border border-white/20 hover:border-[#c5f135] hover:text-[#c5f135] active:scale-[0.98]',
-    ghost: 'bg-transparent text-white/70 hover:text-white hover:bg-white/5 active:scale-[0.98]',
+      'bg-transparent text-primary border border-strong hover:border-brand hover:text-brand active:scale-[0.98]',
+    ghost: 'bg-transparent text-secondary hover:text-primary hover:bg-surface-2 active:scale-[0.98]',
     danger:
-      'bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 active:scale-[0.98]',
+      'bg-danger-muted text-danger border border-danger/30 hover:border-danger active:scale-[0.98]',
   }
 
   const sizes = {
@@ -63,15 +63,15 @@ interface BadgeProps {
 
 export function Badge({ children, variant = 'lime', className = '' }: BadgeProps) {
   const variants = {
-    public: 'badge-public',
-    private: 'badge-private',
-    pending: 'badge-pending',
-    accepted: 'badge-accepted',
-    rejected: 'bg-red-500/10 text-red-400 border border-red-500/20',
-    lime: 'bg-[#c5f135]/10 text-[#c5f135] border border-[#c5f135]/20',
-    purple: 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
-    blue: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
-    orange: 'bg-orange-500/10 text-orange-400 border border-orange-500/20',
+    public: 'bg-success-muted text-success border border-success/30',
+    private: 'bg-danger-muted text-danger border border-danger/30',
+    pending: 'bg-warning-muted text-warning border border-warning/30',
+    accepted: 'bg-success-muted text-success border border-success/30',
+    rejected: 'bg-danger-muted text-danger border border-danger/30',
+    lime: 'bg-brand-muted text-brand border border-brand/30',
+    purple: 'bg-surface-2 text-secondary border border-default',
+    blue: 'bg-info-muted text-info border border-info/30',
+    orange: 'bg-warning-muted text-warning border border-warning/30',
   }
   return (
     <span
@@ -89,15 +89,11 @@ interface CardProps {
   onClick?: () => void
 }
 
-export function Card({ children, className = '', hover, onClick, light }: CardProps & { light?: boolean }) {
+export function Card({ children, className = '', hover, onClick }: CardProps) {
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl ${
-        light
-          ? 'bg-white/70 backdrop-blur-sm border border-gray-200 shadow-sm'
-          : 'bg-[#101017] card-border'
-      } ${hover ? light ? 'hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer' : 'hover-card cursor-pointer' : ''} ${className}`}
+      className={`rounded-lg bg-surface-1 border border-default shadow-card ${hover ? 'hover-card cursor-pointer' : ''} ${className}`}
     >
       {children}
     </div>
@@ -132,7 +128,7 @@ export function Avatar({ src, name, size = 'md', className = '' }: AvatarProps) 
   }
   return (
     <div
-      className={`${sizes[size]} rounded-full bg-gradient-to-br from-[#c5f135]/30 to-[#7c3aed]/30 flex items-center justify-center font-bold text-[#c5f135] flex-shrink-0 ${className}`}
+      className={`${sizes[size]} rounded-full bg-gradient-to-br from-brand/30 to-glow-violet/30 flex items-center justify-center font-bold text-brand flex-shrink-0 ${className}`}
     >
       {initials}
     </div>
@@ -163,13 +159,12 @@ export function Input({
   error,
   readOnly,
   disabled,
-  light,
-}: InputProps & { light?: boolean }) {
+}: InputProps) {
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      {label && <label className={`text-sm font-medium ${light ? 'text-gray-700' : 'text-white/80'}`}>{label}</label>}
+      {label && <label className="text-sm font-medium text-primary">{label}</label>}
       <div className="relative">
-        {icon && <span className={`absolute left-3 top-1/2 -translate-y-1/2 ${light ? 'text-gray-400' : 'text-white/40'}`}>{icon}</span>}
+        {icon && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-tertiary">{icon}</span>}
         <input
           type={type}
           value={value}
@@ -177,20 +172,14 @@ export function Input({
           placeholder={placeholder}
           readOnly={readOnly}
           disabled={disabled}
-          className={`w-full rounded-xl px-4 py-2.5 text-sm transition-all ${
-            light
-              ? 'bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400'
-              : 'bg-[#18181f] border border-white/10 text-white placeholder-white/30'
-          } ${icon ? 'pl-10' : ''} ${error ? 'border-red-500/50' : ''} ${
+          className={`w-full rounded-md px-4 py-2.5 text-sm transition-all bg-surface-2 border border-default text-primary placeholder:text-tertiary ${icon ? 'pl-10' : ''} ${error ? 'border-danger/30' : ''} ${
             readOnly || disabled
               ? 'opacity-70 cursor-default focus:outline-none'
-              : light
-                ? 'focus:outline-none focus:border-emerald-500/50'
-                : 'focus:outline-none focus:border-[#c5f135]/50'
+              : 'focus:outline-none focus:border-brand/30'
           }`}
         />
       </div>
-      {error && <span className="text-xs text-red-400">{error}</span>}
+      {error && <span className="text-xs text-danger">{error}</span>}
     </div>
   )
 }
@@ -203,21 +192,17 @@ interface SelectFieldProps {
   className?: string
 }
 
-export function SelectField({ label, value, onChange, options, className = '', light }: SelectFieldProps & { light?: boolean }) {
+export function SelectField({ label, value, onChange, options, className = '' }: SelectFieldProps) {
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      {label && <label className={`text-sm font-medium ${light ? 'text-gray-700' : 'text-white/80'}`}>{label}</label>}
+      {label && <label className="text-sm font-medium text-primary">{label}</label>}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`w-full rounded-xl px-4 py-2.5 text-sm appearance-none cursor-pointer ${
-          light
-            ? 'bg-gray-50 border border-gray-200 text-gray-900'
-            : 'bg-[#18181f] border border-white/10 text-white'
-        }`}
+        className="w-full rounded-md px-4 py-2.5 text-sm appearance-none cursor-pointer bg-surface-2 border border-default text-primary"
       >
         {options.map((o) => (
-          <option key={o.value} value={o.value} className={light ? 'bg-white' : 'bg-[#18181f]'}>
+          <option key={o.value} value={o.value} className="bg-surface-2">
             {o.label}
           </option>
         ))}
@@ -236,17 +221,17 @@ interface StatItemProps {
 export function StatItem({ label, value, sublabel, accent }: StatItemProps) {
   return (
     <div className="flex flex-col items-center gap-0.5">
-      <span className={`text-2xl font-bold ${accent ? 'text-[#c5f135]' : 'text-white'} font-display`}>
+      <span className={`text-2xl font-bold ${accent ? 'text-brand' : 'text-primary'} font-display`}>
         {value}
       </span>
-      <span className="text-xs text-white/50 text-center">{label}</span>
-      {sublabel && <span className="text-xs text-white/30">{sublabel}</span>}
+      <span className="text-xs text-secondary text-center">{label}</span>
+      {sublabel && <span className="text-xs text-tertiary">{sublabel}</span>}
     </div>
   )
 }
 
 export function Divider({ className = '' }: { className?: string }) {
-  return <div className={`h-px bg-white/7 ${className}`} />
+  return <div className={`h-px bg-surface-3 ${className}`} />
 }
 
 interface TabsProps {
@@ -254,24 +239,19 @@ interface TabsProps {
   active: string
   onChange: (t: string) => void
   className?: string
-  light?: boolean
 }
 
-export function Tabs({ tabs, active, onChange, className = '', light = false }: TabsProps) {
+export function Tabs({ tabs, active, onChange, className = '' }: TabsProps) {
   return (
-    <div className={`flex gap-0 overflow-x-auto border-b ${light ? 'border-gray-200' : 'border-white/8'} ${className}`}>
+    <div className={`flex gap-0 overflow-x-auto border-b border-default ${className}`}>
       {tabs.map((tab) => (
         <button
           key={tab}
           onClick={() => onChange(tab)}
           className={`shrink-0 whitespace-nowrap px-5 py-3 text-sm font-semibold transition-all duration-200 border-b-2 ${
             active === tab
-              ? light
-                ? 'border-emerald-500 text-emerald-600'
-                : 'border-[#c5f135] text-[#c5f135]'
-              : light
-                ? 'border-transparent text-gray-400 hover:text-gray-700'
-                : 'border-transparent text-white/50 hover:text-white/80'
+              ? 'border-brand text-brand'
+              : 'border-transparent text-secondary hover:text-primary'
           }`}
         >
           {tab}
@@ -283,12 +263,12 @@ export function Tabs({ tabs, active, onChange, className = '', light = false }: 
 
 export function Toast({ message, type = 'success' }: { message: string; type?: 'success' | 'error' }) {
   const colors = {
-    success: 'bg-[#c5f135]/10 border-[#c5f135]/30 text-[#c5f135]',
-    error: 'bg-red-500/10 border-red-500/30 text-red-400',
+    success: 'bg-brand-muted border-brand/30 text-brand',
+    error: 'bg-danger-muted border-danger/30 text-danger',
   }
   return (
     <div
-      className={`fixed bottom-6 right-6 z-[999] px-5 py-3 rounded-xl border ${colors[type]} text-sm font-medium backdrop-blur-sm animate-count`}
+      className={`fixed bottom-6 right-6 z-[999] px-5 py-3 rounded-md border ${colors[type]} text-sm font-medium backdrop-blur-sm animate-count`}
     >
       {message}
     </div>

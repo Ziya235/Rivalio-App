@@ -65,13 +65,13 @@ export function LeagueMatches({
   const pillClass = (activePill: boolean) =>
     `inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
       activePill
-        ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
-        : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+        ? "bg-info-muted text-info ring-1 ring-info/30"
+        : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
     }`;
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section className="rounded-lg border border-default bg-surface-1 p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             <button
@@ -86,10 +86,10 @@ export function LeagueMatches({
               onClick={() => setMatchView("live")}
               className={pillClass(matchView === "live")}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+              <span className="h-1.5 w-1.5 rounded-full bg-danger" />
               Canlı
               {liveMatches.length > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-solid px-1.5 text-xs font-bold text-on-solid">
                   {liveMatches.length}
                 </span>
               ) : null}
@@ -104,20 +104,20 @@ export function LeagueMatches({
             </button>
           </div>
           {rounds.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-secondary">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="h-2 w-2 rounded-full bg-success" />
                 Tamamlanıb
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-sky-500" />
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-info" />
                 Cari
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[3px] border border-slate-300" />
+                <span className="h-2.5 w-2.5 rounded-[3px] border border-strong" />
                 Qarşıdadır
               </span>
-              <span className="text-slate-400">
+              <span className="text-tertiary">
                 {completedCount} / {rounds.length} tur
               </span>
             </div>

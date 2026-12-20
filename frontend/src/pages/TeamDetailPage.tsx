@@ -1,6 +1,6 @@
 import { BallLoader } from "../components/BallLoader";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useOutletContext, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { MapPin, Users, UserPlus, Trophy } from "lucide-react";
 import { Button, Input } from "../components/ui";
 import {
@@ -11,7 +11,6 @@ import {
 } from "../api/teams";
 import { mediaUrl } from "../api/base";
 import { useAuth } from "../context/AuthContext";
-import type { AppOutletContext } from "../App";
 import { userFacingChampLabel } from "../lib/championshipUi";
 
 export default function TeamDetailPage() {
@@ -19,8 +18,6 @@ export default function TeamDetailPage() {
   const { teamId: teamIdParam } = useParams<{ teamId: string }>();
   const teamId = Number(teamIdParam);
   const { user } = useAuth();
-  const { isDarkMode } = useOutletContext<AppOutletContext>();
-  const light = !isDarkMode;
 
   const [team, setTeam] = useState<TeamDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -95,8 +92,8 @@ export default function TeamDetailPage() {
 
   if (!user) {
     return (
-      <div className={`min-h-screen pt-24 text-center ${light ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]" : "bg-[#08080e]"}`}>
-        <p className={`mb-4 ${light ? "text-gray-500" : "text-white/50"}`}>Daxil olun</p>
+      <div className="min-h-screen pt-24 text-center bg-bg">
+        <p className="mb-4 text-secondary">Daxil olun</p>
         <Button onClick={() => navigate("/login")}>Giriş</Button>
       </div>
     );
@@ -104,7 +101,7 @@ export default function TeamDetailPage() {
 
   if (loading) {
     return (
-      <p className={`min-h-screen pt-24 text-center ${light ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)] text-gray-400" : "bg-[#08080e] text-white/40"}`}>
+      <p className="min-h-screen pt-24 text-center bg-bg text-tertiary">
         <BallLoader />
       </p>
     );
@@ -112,8 +109,8 @@ export default function TeamDetailPage() {
 
   if (error || !team) {
     return (
-      <div className={`min-h-screen pt-24 text-center ${light ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]" : "bg-[#08080e]"}`}>
-        <p className="text-rose-400 mb-4">{error || "Tapılmadı"}</p>
+      <div className="min-h-screen pt-24 text-center bg-bg">
+        <p className="text-danger mb-4">{error || "Tapılmadı"}</p>
         <Button onClick={() => navigate("/sports/football?tab=team")} variant="outline">
           Geri
         </Button>
@@ -122,25 +119,25 @@ export default function TeamDetailPage() {
   }
 
   return (
-    <div className={`min-h-screen pt-24 pb-20 ${light ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]" : "bg-[#08080e]"}`}>
+    <div className="min-h-screen pt-24 pb-20 bg-bg">
       <div className="max-w-[900px] mx-auto px-4 sm:px-6">
         <div className="flex items-start gap-4 mb-8">
           {team.logo ? (
             <img
               src={mediaUrl(team.logo)}
               alt=""
-              className="w-16 h-16 rounded-2xl object-cover"
+              className="w-16 h-16 rounded-lg object-cover"
             />
           ) : (
-            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold ${light ? "bg-emerald-500/15 text-emerald-600" : "bg-[#c5f135]/15 text-[#c5f135]"}`}>
+            <div className="w-16 h-16 rounded-lg flex items-center justify-center text-2xl font-bold bg-brand-muted text-brand">
               {team.name.slice(0, 1)}
             </div>
           )}
           <div className="flex-1">
-            <h1 className={`font-display text-4xl font-bold ${light ? "text-gray-900" : "text-white"}`}>
+            <h1 className="font-display text-h2 sm:text-h1 text-primary">
               {team.name}
             </h1>
-            <div className={`flex flex-wrap gap-3 text-sm mt-2 ${light ? "text-gray-400" : "text-white/45"}`}>
+            <div className="flex flex-wrap gap-3 text-sm mt-2 text-secondary">
               {team.city ? (
                 <span className="flex items-center gap-1">
                   <MapPin size={12} />
@@ -159,7 +156,7 @@ export default function TeamDetailPage() {
         </div>
 
         <div className="mb-8">
-          <p className={`mb-2 text-sm font-medium ${light ? "text-gray-500" : "text-white/60"}`}>
+          <p className="mb-2 text-sm font-medium text-secondary">
             Bütün liqalar və çempionatlar üzrə statistika
           </p>
           <div className="grid grid-cols-3 gap-3">
@@ -170,28 +167,28 @@ export default function TeamDetailPage() {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className={`rounded-2xl border px-4 py-4 text-center ${light ? "bg-white/70 backdrop-blur-sm border-gray-200" : "border-white/10 bg-[#101017]"}`}
+                className="rounded-lg border px-4 py-4 text-center border-default bg-surface-1"
               >
                 <div
-                  className={`font-display text-3xl font-bold ${
-                    stat.accent ? (light ? "text-emerald-600" : "text-[#c5f135]") : (light ? "text-gray-900" : "text-white")
+                  className={`font-display text-h2 ${
+                    stat.accent ? ("text-brand") : ("text-primary")
                   }`}
                 >
                   {stat.value}
                 </div>
-                <div className={`mt-1 text-xs ${light ? "text-gray-400" : "text-white/40"}`}>{stat.label}</div>
+                <div className="mt-1 text-xs text-tertiary">{stat.label}</div>
               </div>
             ))}
           </div>
-          <p className={`mt-2 text-xs ${light ? "text-gray-400" : "text-white/30"}`}>
+          <p className="mt-2 text-xs text-tertiary">
             Public və private liqalardakı, həmçinin çempionatlardakı bitmiş oyunlar
           </p>
         </div>
 
         {team.leagueMemberships.length > 0 ? (
-          <div className={`mb-8 rounded-2xl border p-4 ${light ? "bg-white/70 backdrop-blur-sm border-gray-200" : "border-white/10 bg-[#101017]"}`}>
-            <h2 className={`text-sm font-semibold mb-3 flex items-center gap-2 ${light ? "text-gray-600" : "text-white/70"}`}>
-              <Trophy size={14} className={light ? "text-emerald-500" : "text-[#c5f135]"} />
+          <div className="mb-8 rounded-lg border p-4 border-default bg-surface-1">
+            <h2 className="text-sm font-semibold mb-3 flex items-center gap-2 text-secondary">
+              <Trophy size={14} className="text-brand" />
               Liqalar
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -200,10 +197,10 @@ export default function TeamDetailPage() {
                   key={m.league.id}
                   type="button"
                   onClick={() => navigate(`/leagues/${m.league.id}`)}
-                  className={`rounded-xl border px-3 py-1.5 text-sm ${light ? "border-gray-200 text-gray-700 hover:border-emerald-500/40" : "border-white/10 text-white/80 hover:border-[#c5f135]/40"} cursor-pointer`}
+                  className="rounded-md border px-3 py-1.5 text-sm border-default text-primary hover:border-brand/30 cursor-pointer"
                 >
                   {m.league.name}
-                  <span className={`ml-2 text-xs ${light ? "text-gray-400" : "text-white/35"}`}>
+                  <span className="ml-2 text-xs text-tertiary">
                     {m.league.visibility}
                   </span>
                 </button>
@@ -213,9 +210,9 @@ export default function TeamDetailPage() {
         ) : null}
 
         {(team.championshipTeams ?? []).length > 0 ? (
-          <div className={`mb-8 rounded-2xl border p-4 ${light ? "bg-white/70 backdrop-blur-sm border-gray-200" : "border-white/10 bg-[#101017]"}`}>
-            <h2 className={`text-sm font-semibold mb-3 flex items-center gap-2 ${light ? "text-gray-600" : "text-white/70"}`}>
-              <Trophy size={14} className={light ? "text-emerald-500" : "text-[#c5f135]"} />
+          <div className="mb-8 rounded-lg border p-4 border-default bg-surface-1">
+            <h2 className="text-sm font-semibold mb-3 flex items-center gap-2 text-secondary">
+              <Trophy size={14} className="text-brand" />
               Çempionatlar
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -226,10 +223,10 @@ export default function TeamDetailPage() {
                   onClick={() =>
                     navigate(`/sports/football/championships/${entry.championship.id}`)
                   }
-                  className={`rounded-xl border px-3 py-1.5 text-sm ${light ? "border-gray-200 text-gray-700 hover:border-emerald-500/40" : "border-white/10 text-white/80 hover:border-[#c5f135]/40"} cursor-pointer`}
+                  className="rounded-md border px-3 py-1.5 text-sm border-default text-primary hover:border-brand/30 cursor-pointer"
                 >
                   {entry.championship.name}
-                  <span className={`ml-2 text-xs ${light ? "text-gray-400" : "text-white/35"}`}>
+                  <span className="ml-2 text-xs text-tertiary">
                     {userFacingChampLabel(entry.championship.status)}
                   </span>
                 </button>
@@ -241,9 +238,9 @@ export default function TeamDetailPage() {
         {isCaptain ? (
           <form
             onSubmit={(e) => void handleAdd(e)}
-            className={`mb-8 rounded-2xl border p-4 space-y-3 ${light ? "bg-white/70 backdrop-blur-sm border-gray-200" : "border-white/10 bg-[#101017]"}`}
+            className="mb-8 rounded-lg border p-4 space-y-3 border-default bg-surface-1"
           >
-            <h2 className={`text-sm font-semibold flex items-center gap-2 ${light ? "text-gray-900" : "text-white"}`}>
+            <h2 className="text-sm font-semibold flex items-center gap-2 text-primary">
               <UserPlus size={14} />
               Oyunçuya komanda dəvəti göndər
             </h2>
@@ -252,20 +249,18 @@ export default function TeamDetailPage() {
               placeholder="oyunçu_username"
               value={username}
               onChange={setUsername}
-              light={light}
             />
             <Input
               label="Dəvət mesajı"
               placeholder="Komandamıza qoşulmaq istəyirsən?"
               value={message}
               onChange={setMessage}
-              light={light}
             />
             {formError ? (
-              <p className="text-sm text-rose-400">{formError}</p>
+              <p className="text-sm text-danger">{formError}</p>
             ) : null}
             {formSuccess ? (
-              <p className="text-sm text-emerald-400">{formSuccess}</p>
+              <p className="text-sm text-success">{formSuccess}</p>
             ) : null}
             <Button type="submit" disabled={adding} size="sm">
               {adding ? "Göndərilir..." : "Dəvət göndər"}
@@ -273,31 +268,31 @@ export default function TeamDetailPage() {
           </form>
         ) : null}
 
-        <div className={`rounded-2xl border overflow-hidden ${light ? "bg-white/70 backdrop-blur-sm border-gray-200" : "border-white/10 bg-[#101017]"}`}>
-          <div className={`px-4 py-3 border-b ${light ? "border-gray-200" : "border-white/10"}`}>
-            <h2 className={`font-semibold ${light ? "text-gray-900" : "text-white"}`}>Heyət</h2>
+        <div className="rounded-lg border overflow-hidden border-default bg-surface-1">
+          <div className="px-4 py-3 border-b border-default">
+            <h2 className="font-semibold text-primary">Heyət</h2>
           </div>
-          <ul className={`divide-y ${light ? "divide-gray-100" : "divide-white/5"}`}>
+          <ul className="divide-y divide-default">
             {team.players.map((p) => (
               <li
                 key={p.id}
                 className="flex items-center justify-between gap-3 px-4 py-3"
               >
                 <div>
-                  <p className={`font-medium ${light ? "text-gray-900" : "text-white"}`}>
+                  <p className="font-medium text-primary">
                     <Link
                       to={`/players/${p.id}`}
-                      className={light ? "hover:text-emerald-600" : "hover:text-[#c5f135]"}
+                      className="hover:text-brand"
                     >
                     {p.firstName} {p.lastName}
                     </Link>
                     {p.userId === team.captainId ? (
-                      <span className={`ml-2 text-[10px]  tracking-wide ${light ? "text-emerald-600" : "text-[#c5f135]"}`}>
+                      <span className="ml-2 text-xs tracking-wide text-brand">
                         Kapitan
                       </span>
                     ) : null}
                   </p>
-                  <p className={`text-xs ${light ? "text-gray-400" : "text-white/40"}`}>
+                  <p className="text-xs text-tertiary">
                     {p.user?.username ? `@${p.user.username}` : "—"}
                     {/* {p.position ? ` · ${p.position}` : ""} */}
                   </p>
@@ -311,7 +306,7 @@ export default function TeamDetailPage() {
                         `${p.firstName} ${p.lastName}`,
                       )
                     }
-                    className="text-xs text-rose-400 hover:text-rose-300"
+                    className="text-xs text-danger hover:underline"
                   >
                     Sil
                   </button>

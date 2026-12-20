@@ -96,7 +96,7 @@ export function ChampionshipGroups({
 
   if (!activeGroup || activeId == null || !view) {
     return (
-      <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-12 text-center text-sm text-slate-500">
+      <p className="rounded-lg border border-dashed border-default bg-surface-1 px-4 py-12 text-center text-sm text-secondary">
         Qrup yoxdur.
       </p>
     );
@@ -108,8 +108,8 @@ export function ChampionshipGroups({
       onClick={() => setMatchView(id)}
       className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
         matchView === id
-          ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
-          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+          ? "bg-info-muted text-info ring-1 ring-info/30"
+          : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
       }`}
     >
       {extra}
@@ -131,7 +131,7 @@ export function ChampionshipGroups({
           <div className="flex flex-wrap gap-2">
             {pill("all", "Bütün turlar")}
             {pill("current", "Cari tur", <Crosshair className="h-3.5 w-3.5" />)}
-            {pill("live", "Canlı oyunlar", <Radio className="h-3.5 w-3.5 text-rose-500" />)}
+            {pill("live", "Canlı oyunlar", <Radio className="h-3.5 w-3.5 text-danger" />)}
           </div>
           {matchView === "all" ? (
             <RoundAccordion
@@ -139,7 +139,7 @@ export function ChampionshipGroups({
               rounds={view.rounds}
               openKey={view.current?.key ?? view.rounds.at(-1)?.key ?? null}
               renderRound={(round) => (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-default">
                   {round.matches.map((match) => (
                     <li key={match.id}>
                       <FixtureRow
@@ -157,12 +157,12 @@ export function ChampionshipGroups({
           ) : null}
           {matchView === "current" ? (
             view.current ? (
-              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-100 px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Cari tur</p>
-                  <h3 className="text-base font-extrabold text-ink">{view.current.label}</h3>
+              <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+                <div className="border-b border-default px-4 py-3">
+                  <p className="text-caption uppercase text-tertiary">Cari tur</p>
+                  <h3 className="text-base font-extrabold text-primary">{view.current.label}</h3>
                 </div>
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-default">
                   {view.current.matches.map((match) => (
                     <li key={match.id}>
                       <FixtureRow
@@ -177,19 +177,19 @@ export function ChampionshipGroups({
                 </ul>
               </section>
             ) : (
-              <p className="rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">
+              <p className="rounded-lg border border-default bg-surface-1 px-4 py-10 text-center text-sm text-secondary">
                 {view.complete ? "Bu qrupun qrup mərhələsi tamamlanıb." : "Bu qrupda oyun yoxdur."}
               </p>
             )
           ) : null}
           {matchView === "live" ? (
             liveMatches.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">
+              <p className="rounded-lg border border-dashed border-default bg-surface-1 px-4 py-10 text-center text-sm text-secondary">
                 Hazırda canlı oyun yoxdur.
               </p>
             ) : (
-              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <ul className="divide-y divide-slate-100">
+              <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+                <ul className="divide-y divide-default">
                   {liveMatches.map((match) => (
                     <li key={match.id}>
                       <FixtureRow

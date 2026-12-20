@@ -27,7 +27,6 @@ const STATUS_OPTIONS = [
 ];
 
 export function LeagueList({
-  light,
   items,
   emptyText,
   hint,
@@ -40,7 +39,6 @@ export function LeagueList({
   onJoin,
   onCancel,
 }: {
-  light: boolean;
   items: League[];
   emptyText: string;
   hint: string;
@@ -93,39 +91,37 @@ export function LeagueList({
 
   return (
     <div className="mt-6">
-      <p className={`mb-3 text-sm ${light ? "text-gray-500" : "text-white/45"}`}>{hint}</p>
+      <p className="mb-3 text-sm text-secondary">{hint}</p>
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SelectField
           label="Liqa növü"
           value={visibilityFilter}
           onChange={setVisibilityFilter}
           options={VISIBILITY_OPTIONS}
-          light={light}
         />
         <SelectField
           label="Status"
           value={statusFilter}
           onChange={setStatusFilter}
           options={STATUS_OPTIONS}
-          light={light}
         />
       </div>
 
-      <p className={`mb-4 text-sm ${light ? "text-gray-500" : "text-white/50"}`}>
+      <p className="mb-4 text-sm text-secondary">
         Liqada iştirak etmək üçün dəvət göndərin.
       </p>
       {!isCaptain ? (
-        <p className="mb-4 text-xs text-amber-400/80">
+        <p className="mb-4 text-xs text-warning">
           Liqaya dəvət göndərmək üçün komanda kapitanı olmalısınız
         </p>
       ) : null}
 
       {items.length === 0 ? (
-        <p className={`py-10 text-center ${light ? "text-gray-400" : "text-white/40"}`}>
+        <p className="py-10 text-center text-tertiary">
           {emptyText}
         </p>
       ) : filtered.length === 0 ? (
-        <p className={`py-10 text-center ${light ? "text-gray-400" : "text-white/40"}`}>
+        <p className="py-10 text-center text-tertiary">
           Filtrə uyğun liqa yoxdur
         </p>
       ) : (
@@ -150,7 +146,7 @@ export function LeagueList({
             return (
               <div
                 key={league.id}
-                className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-5 ${light ? "border-gray-200 bg-white/70 backdrop-blur-sm" : "border-white/10 bg-[#101017]"}`}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-5 border-default bg-surface-1"
               >
                 <button
                   type="button"
@@ -160,51 +156,47 @@ export function LeagueList({
                   <h3
                     className={`flex cursor-pointer items-center gap-2 font-semibold transition-colors ${
                       canView
-                        ? light
-                          ? "text-gray-900 hover:text-emerald-600"
-                          : "text-white hover:text-[#c5f135]"
-                        : light
-                          ? "text-gray-500"
-                          : "text-white/60"
+                        ? "text-primary hover:text-brand"
+                        : "text-secondary"
                     }`}
                   >
                     <Trophy
                       size={16}
-                      className={`shrink-0 ${light ? "text-emerald-500" : "text-[#c5f135]"}`}
+                      className="shrink-0 text-brand"
                     />
                     {league.name}
                     {!canView ? (
                       <Lock
                         size={13}
-                        className={light ? "text-gray-400" : "text-white/35"}
+                        className="text-tertiary"
                       />
                     ) : null}
                   </h3>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${visibilityBadgeClass(league.visibility, light)}`}
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${visibilityBadgeClass(league.visibility)}`}
                     >
                       {visibilityLabel(league.visibility)}
                     </span>
                     <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${competitionPhaseBadgeClass(leaguePhase(league.status), light)}`}
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${competitionPhaseBadgeClass(leaguePhase(league.status))}`}
                     >
                       {leagueStatusLabel(league.status)}
                     </span>
                     {league.season ? (
-                      <span className={`text-xs ${light ? "text-gray-400" : "text-white/45"}`}>
+                      <span className="text-xs text-secondary">
                         {league.season}
                       </span>
                     ) : null}
                     {league._count?.teams != null ? (
-                      <span className={`text-xs ${light ? "text-gray-400" : "text-white/45"}`}>
+                      <span className="text-xs text-secondary">
                         {league._count.teams} komanda
                       </span>
                     ) : null}
                   </div>
                   {league.description ? (
                     <p
-                      className={`mt-2 line-clamp-2 text-sm ${light ? "text-gray-500" : "text-white/50"}`}
+                      className="mt-2 line-clamp-2 text-sm text-secondary"
                     >
                       {league.description}
                     </p>
@@ -212,11 +204,7 @@ export function LeagueList({
                 </button>
                 {anyJoined ? (
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                      light
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-600"
-                        : "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
-                    }`}
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold border-success/30 bg-success-muted text-success"
                   >
                     <Check size={13} />
                     Qoşulub
@@ -225,11 +213,7 @@ export function LeagueList({
                   <div className="flex flex-wrap items-center gap-2">
                     {pendingRows.length > 0 ? (
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                          light
-                            ? "border-amber-200 bg-amber-50 text-amber-600"
-                            : "border-amber-400/25 bg-amber-400/10 text-amber-300"
-                        }`}
+                        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold border-warning/30 bg-warning-muted text-warning"
                       >
                         <Hourglass size={13} />
                         Gözləyir
@@ -269,7 +253,6 @@ export function LeagueList({
 
       <JoinTeamModal
         open={Boolean(pick)}
-        light={light}
         busy={busy && joiningLeagueId === pick?.league.id}
         targetName={pick?.league.name ?? ""}
         teams={pick?.teams ?? []}

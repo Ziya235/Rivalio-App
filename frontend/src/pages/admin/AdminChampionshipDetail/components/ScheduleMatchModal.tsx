@@ -50,7 +50,7 @@ export function ScheduleMatchModal({
     >
       <ModalForm id="schedule-match" onSubmit={onSubmit}>
         {match ? (
-          <p className="mb-3 text-sm font-semibold text-ink">
+          <p className="mb-3 text-sm font-semibold text-primary">
             {match.homeTeam.name} — {match.awayTeam.name}
           </p>
         ) : null}
@@ -73,7 +73,7 @@ export function ScheduleMatchModal({
             required
           />
         </Field>
-        {error ? <p className="text-sm font-medium text-rose-600">{error}</p> : null}
+        {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
       </ModalForm>
     </AdminModal>
   );

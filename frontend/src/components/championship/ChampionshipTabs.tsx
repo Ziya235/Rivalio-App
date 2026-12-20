@@ -16,8 +16,8 @@ export function ChampionshipTabs({
           key={tab.id}
           type="button"
           onClick={() => onChange(tab.id)}
-          className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-            active === tab.id ? "bg-ink text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+          className={`shrink-0 rounded-md px-3.5 py-2 text-sm font-semibold transition ${
+            active === tab.id ? "bg-inverse text-inverse" : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
           }`}
         >
           {tab.label}

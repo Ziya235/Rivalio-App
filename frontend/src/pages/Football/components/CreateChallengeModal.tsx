@@ -4,7 +4,6 @@ import { Modal } from "./Modal";
 
 export function CreateChallengeModal({
   open,
-  light,
   busy,
   captainOptions,
   chTeamId,
@@ -19,7 +18,6 @@ export function CreateChallengeModal({
   onNotesChange,
 }: {
   open: boolean;
-  light: boolean;
   busy: boolean;
   captainOptions: { label: string; value: string }[];
   chTeamId: string;
@@ -43,7 +41,6 @@ export function CreateChallengeModal({
       open={open}
       title="Oyun təklifi yarat"
       onClose={onClose}
-      light={light}
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
@@ -61,28 +58,24 @@ export function CreateChallengeModal({
           value={chTeamId}
           onChange={onTeamIdChange}
           options={captainOptions}
-          light={light}
         />
         <Input
           label="Yer *"
           value={chVenue}
           onChange={onVenueChange}
           placeholder="Azfar Arena"
-          light={light}
         />
         <Input
           label="Tarix / saat"
           type="datetime-local"
           value={chWhen}
           onChange={onWhenChange}
-          light={light}
         />
         <Input
           label="Qeyd"
           value={chNotes}
           onChange={onNotesChange}
           placeholder="5v5..."
-          light={light}
         />
       </form>
     </Modal>

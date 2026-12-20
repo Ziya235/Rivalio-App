@@ -1,91 +1,213 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap');
 @import 'tailwindcss';
 
-@theme {
-  --color-bg: #08080e;
-  --color-card: #101017;
-  --color-card2: #18181f;
-  --color-lime: #c5f135;
-  --color-lime-dim: #9bbf28;
-  --color-ink: #0f172a;
-  --color-brand: #c5f135;
-  --color-brand-dark: #9bbf28;
-  --color-brand-soft: #eef6c9;
-  --color-purple: #7c3aed;
-  --color-blue-accent: #3b82f6;
-  --color-muted: #6b7280;
+/* ---------------------------------------------------------------------------
+   Design tokens. Raw values live here, per theme; the @theme blocks below turn
+   them into Tailwind utilities (bg-surface-1, text-secondary, border-default).
+   data-theme is set on <html>, and can be set on any element to force a theme
+   locally (photo overlays use data-theme="dark").
+   --------------------------------------------------------------------------- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
 
+  --bg: #08080e;
+  --surface-1: #101017;
+  --surface-2: #17171f;
+  --surface-3: #1f1f29;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #8a8a94;
+
+  --brand: #c5f135;
+  --brand-hover: #d4f75e;
+  --brand-muted: rgba(197, 241, 53, 0.12);
+  --brand-text: #c5f135; /* lime as text, icon or outline */
+  --on-brand: #0a0a0f;
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #60a5fa;
+  --status-tint: 12%;
+
+  --glow-violet: #7c3aed;
+  --shadow-card-value: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-overlay-value: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --shadow-glow-value: 0 0 20px rgba(197, 241, 53, 0.25);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f6f7f9;
+  --surface-1: #ffffff;
+  --surface-2: #eef0f4;
+  --surface-3: #e3e7ed;
+  --overlay: rgba(15, 23, 42, 0.4);
+
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #5b6676;
+
+  /* Solid lime keeps dark text; as text it darkens to stay readable. */
+  --brand: #c5f135;
+  --brand-hover: #b6e12d;
+  --brand-muted: rgba(197, 241, 53, 0.12);
+  --brand-text: #4d7c0f;
+  --on-brand: #0a0a0f;
+
+  --success: #166534;
+  --warning: #92400e;
+  --danger: #b91c1c;
+  --info: #1d4ed8;
+  --status-tint: 10%;
+
+  --glow-violet: #7c3aed;
+  --shadow-card-value: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-overlay-value: 0 16px 48px rgba(15, 23, 42, 0.18);
+  --shadow-glow-value: 0 6px 18px rgba(77, 124, 15, 0.25);
+}
+
+@theme {
   --font-display: 'Barlow Condensed', sans-serif;
   --font-body: 'DM Sans', sans-serif;
 
-  --radius-card: 16px;
+  /* Type scale: one step per role. */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 20px;
+  --text-base: 15px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 28px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--letter-spacing: 0.06em;
+  --text-caption--font-weight: 600;
+  --text-h3: 18px;
+  --text-h3--line-height: 26px;
+  --text-h3--font-weight: 600;
+  --text-h2: 32px;
+  --text-h2--line-height: 36px;
+  --text-h2--font-weight: 700;
+  --text-h1: 48px;
+  --text-h1--line-height: 52px;
+  --text-h1--font-weight: 700;
+  --text-display: clamp(56px, 7vw, 96px);
+  --text-display--line-height: 0.95;
+  --text-display--font-weight: 700;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Fallback team avatars: each passes 4.5:1 with white initials. */
+  --color-avatar-1: #047857;
+  --color-avatar-2: #0369a1;
+  --color-avatar-3: #7c3aed;
+  --color-avatar-4: #b45309;
+  --color-avatar-5: #be123c;
+  --color-avatar-6: #0f766e;
+  --color-avatar-7: #4f46e5;
+  --color-avatar-8: #0e7490;
+
+  /* Referee cards keep their real colours in both themes. */
+  --color-card-yellow: #fbbf24;
+  --color-card-red: #dc2626;
+
+  /* Solid status fills, always with white text. */
+  --color-success-solid: #15803d;
+  --color-warning-solid: #b45309;
+  --color-danger-solid: #dc2626;
+  --color-info-solid: #1d4ed8;
+}
+
+/* inline: utilities point at the raw variable, so a nested data-theme works. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-overlay: var(--overlay);
+  --color-inverse: var(--text-primary);
+  --color-brand: var(--brand-text);
+  --color-glow-violet: var(--glow-violet);
+
+  --background-color-brand: var(--brand);
+  --background-color-brand-hover: var(--brand-hover);
+  --background-color-brand-muted: var(--brand-muted);
+
+  --text-color-primary: var(--text-primary);
+  --text-color-secondary: var(--text-secondary);
+  --text-color-tertiary: var(--text-tertiary);
+  --text-color-inverse: var(--bg);
+  --text-color-on-brand: var(--on-brand);
+  --text-color-on-solid: #ffffff;
+
+  --border-color-default: var(--border);
+  --border-color-strong: var(--border-strong);
+  --divide-color-default: var(--border);
+  --ring-color-default: var(--border);
+  --ring-color-strong: var(--border-strong);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-success-muted: color-mix(in srgb, var(--success) var(--status-tint), transparent);
+  --color-warning-muted: color-mix(in srgb, var(--warning) var(--status-tint), transparent);
+  --color-danger-muted: color-mix(in srgb, var(--danger) var(--status-tint), transparent);
+  --color-info-muted: color-mix(in srgb, var(--info) var(--status-tint), transparent);
+
+  --shadow-card: var(--shadow-card-value);
+  --shadow-overlay: var(--shadow-overlay-value);
+  --shadow-glow: var(--shadow-glow-value);
 }
 
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
-  font-family: 'DM Sans', sans-serif;
-  background-color: #08080e;
-  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 24px;
+  background-color: var(--bg);
+  color: var(--text-primary);
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-body.admin-light {
-  background-color: #f3f4f6;
-  color: #0f172a;
-}
-
-body.admin-light button,
-body.admin-light a,
-body.admin-light [type="button"],
-body.admin-light [type="submit"] {
-  -webkit-tap-highlight-color: transparent;
-}
-
-body.admin-light button:focus-visible,
-body.admin-light a:focus-visible {
-  outline: 2px solid #c5f135;
+:is(a, button, [role='button'], summary):focus-visible {
+  outline: 2px solid var(--brand-text);
   outline-offset: 2px;
 }
 
-/* Lime is too light for white labels — keep dark text on brand fills. */
-body.admin-light .text-brand {
-  color: #3f5808;
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-brand,
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-brand:hover,
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-brand:focus,
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-brand:active {
-  background-color: #c5f135;
-  color: #08080e;
-}
-
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-brand:hover,
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-brand:focus,
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-brand:active {
-  background-color: #b6e12d;
-  color: #08080e;
-}
-
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-ink,
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-ink:hover,
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-ink:focus,
-body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-ink:active {
-  background-color: #0f172a;
-  color: #ffffff;
-}
-
-/* Hide scrollbars by default, show on hover */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -94,58 +216,36 @@ body.admin-light :is(a, button, [type="button"], [type="submit"]).bg-ink:active 
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.12);
+  background: var(--border-strong);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,0.25);
+  background: var(--text-tertiary);
 }
 
 /* Custom utilities */
-.font-display {
-  font-family: 'Barlow Condensed', sans-serif;
-}
-
 .text-gradient-lime {
-  background: linear-gradient(135deg, #c5f135, #86ef35);
+  background: linear-gradient(135deg, var(--gradient-from, #c5f135), var(--gradient-to, #86ef35));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-
-.glow-lime {
-  box-shadow: 0 0 20px rgba(197, 241, 53, 0.25);
-}
-
-.glow-lime-text {
-  text-shadow: 0 0 20px rgba(197, 241, 53, 0.4);
-}
-
-.card-border {
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.card-border-lime {
-  border: 1px solid rgba(197, 241, 53, 0.3);
+[data-theme='light'] .text-gradient-lime {
+  --gradient-from: #4d7c0f;
+  --gradient-to: #2f7a3d;
 }
 
 .hover-card {
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 150ms var(--ease-standard);
 }
 .hover-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(197, 241, 53, 0.25);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  border-color: var(--border-strong);
 }
 
-.tab-active {
-  border-bottom: 2px solid #c5f135;
-  color: #c5f135;
-}
-
-.tab-inactive {
-  border-bottom: 2px solid transparent;
-  color: rgba(255,255,255,0.5);
+/* Scores, standings and counters line up digit by digit. */
+table,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 input, textarea, select {
@@ -153,47 +253,24 @@ input, textarea, select {
 }
 
 input:focus, textarea:focus, select:focus {
-  border-color: rgba(197, 241, 53, 0.5) !important;
-  box-shadow: 0 0 0 2px rgba(197, 241, 53, 0.1);
+  border-color: var(--brand-text) !important;
+  box-shadow: 0 0 0 2px var(--brand-muted);
 }
 
 .accordion-content {
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.3s ease, padding 0.3s ease;
+  transition: max-height 200ms var(--ease-standard), padding 200ms var(--ease-standard);
 }
 .accordion-content.open {
   max-height: 500px;
 }
 
-.badge-public {
-  background: rgba(52, 211, 153, 0.15);
-  color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.3);
-}
-
-.badge-private {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.badge-pending {
-  background: rgba(251, 191, 36, 0.15);
-  color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.3);
-}
-
-.badge-accepted {
-  background: rgba(52, 211, 153, 0.15);
-  color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.3);
-}
-
 .stat-card {
-  background: linear-gradient(135deg, #101017, #16161f);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 16px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card-value);
 }
 
 .hero-glow {
@@ -203,140 +280,12 @@ input:focus, textarea:focus, select:focus {
   pointer-events: none;
 }
 
-/* Header on a light background: shared UI components ship dark-mode colors. */
-.header--light [class~="text-white"],
-.header--light [class*="text-white/"] {
-  color: #334155;
-}
-
-.header--light [class*="border-white/"] {
-  border-color: rgba(15, 23, 42, 0.18);
-}
-
-.header--light [class~="text-[#c5f135]"] {
-  color: #4d6b0b;
-}
-
-.header--light [class~="hover:text-[#c5f135]"]:hover {
-  color: #3f5808;
-}
-
-/* Landing page color modes */
-.landing-page {
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.landing-page--dark {
-  background-color: #08080e;
-}
-
-.landing-page--light {
-  background: linear-gradient(135deg, #e8fff3 0%, #eaf8ff 48%, #f2edff 100%);
-  background-attachment: fixed;
-  color: #0f172a;
-}
-
-.landing-page--light [class~="bg-[#0a0a11]"] {
-  background-color: rgba(255, 255, 255, 0.45);
-}
-
-.landing-page--light [class~="bg-[#101017]"] {
-  background-color: #ffffff;
-}
-
-.landing-page--light [class~="text-white"] {
-  color: #0f172a;
-}
-
-.landing-page--light [class*="text-white/"] {
-  color: #52606f;
-}
-
-.landing-page--light [class*="bg-white/"] {
-  background-color: rgba(15, 23, 42, 0.06);
-}
-
-.landing-page--light [class*="border-white/"] {
-  border-color: rgba(15, 23, 42, 0.12);
-}
-
-.landing-page--light .card-border {
-  border-color: rgba(15, 23, 42, 0.1);
-}
-
-.landing-page--light .hover-card:hover {
-  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.12);
-}
-
-/* Lime accent is unreadable on the light background, so it darkens to olive. */
-.landing-page--light [class~="text-[#c5f135]"] {
-  color: #4d6b0b;
-}
-
-.landing-page--light [class~="text-[#c5f135]/50"] {
-  color: rgba(77, 107, 11, 0.55);
-}
-
-.landing-page--light [class~="hover:text-[#c5f135]"]:hover {
-  color: #3f5808;
-}
-
-.landing-page--light .text-gradient-lime {
-  background-image: linear-gradient(135deg, #4d6b0b, #2f7a3d);
-}
-
-.landing-page--light .glow-lime-text {
-  text-shadow: none;
-}
-
-.landing-page--light .glow-lime {
-  box-shadow: 0 6px 18px rgba(77, 107, 11, 0.25);
-}
-
-.landing-page--light .card-border-lime {
-  border-color: rgba(77, 107, 11, 0.35);
-}
-
-/* Only the translucent lime tints change; solid lime keeps its dark-on-lime contrast. */
-.landing-page--light [class*="bg-[#c5f135]/"] {
-  background-color: rgba(77, 107, 11, 0.12);
-}
-
-.landing-page--light [class*="border-[#c5f135]/"] {
-  border-color: rgba(77, 107, 11, 0.3);
-}
-
-/* The product mockup and photo overlays intentionally keep their dark UI. */
-.landing-page--light .landing-dark-preview [class~="bg-[#101017]"] {
-  background-color: #101017;
-}
-
-.landing-page--light .landing-dark-preview [class~="text-white"] {
-  color: #ffffff;
-}
-
-.landing-page--light .landing-dark-preview [class*="text-white/"] {
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.landing-page--light .landing-dark-preview [class*="bg-white/"] {
-  background-color: rgba(255, 255, 255, 0.08);
-}
-
-.landing-page--light .landing-dark-preview [class*="border-white/"] {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.landing-page--light .landing-dark-preview [class~="text-[#c5f135]"] {
-  color: #c5f135;
-}
-
-.landing-page--light .landing-dark-preview [class*="bg-[#c5f135]/"] {
-  background-color: rgba(197, 241, 53, 0.15);
-}
-
-.landing-page--light .landing-dark-preview [class*="border-[#c5f135]/"] {
-  border-color: rgba(197, 241, 53, 0.2);
+.hero-grid {
+  background-image:
+    linear-gradient(var(--text-primary) 1px, transparent 1px),
+    linear-gradient(90deg, var(--text-primary) 1px, transparent 1px);
+  background-size: 60px 60px;
+  opacity: 0.02;
 }
 
 @keyframes float {
@@ -408,4 +357,14 @@ input:focus, textarea:focus, select:focus {
 @media (prefers-reduced-motion: reduce) {
   .ball-loader-bounce, .ball-loader-shadow { animation: none; }
   .ball-loader-ball { animation-duration: 4s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-float, .animate-pulse-glow, .animate-count, .animate-pulse {
+    animation: none;
+  }
 }
