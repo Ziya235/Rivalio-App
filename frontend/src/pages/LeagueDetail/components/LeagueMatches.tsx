@@ -156,7 +156,7 @@ function MatchRow({
           </span>
           <span className="truncate">{match.venue || "Meydan yoxdur"}</span>
         </div>
-        <div className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div className="match-teams grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-3">
           <TeamSide name={match.homeTeam.name} logo={match.homeTeam.logo} align="right" />
           <div className="min-w-[4.5rem] text-center">
             {pending ? (
@@ -211,7 +211,7 @@ function TeamSide({
   return (
     <div className={`flex min-w-0 items-center gap-2 ${align === "right" ? "flex-row-reverse text-right" : ""}`}>
       {mark}
-      <span className="truncate font-semibold text-primary">{name}</span>
+      <span className="line-clamp-2 leading-snug break-words font-semibold text-primary">{name}</span>
     </div>
   );
 }

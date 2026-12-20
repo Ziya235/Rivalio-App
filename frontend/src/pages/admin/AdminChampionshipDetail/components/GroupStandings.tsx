@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchGroupStandings } from "../../../../api/championships";
 import type { StandingRow } from "../../../../types/championship";
 import type { Match } from "../../../../types/match";
+import { SkeletonRows } from "../../../../components/Skeleton";
 import { StandingsTable, type FormMark } from "./StandingsTable";
 
 function playedAt(match: Match): number {
@@ -83,21 +84,21 @@ export function GroupStandings({
   }, [groupId, refreshKey]);
 
   return (
-    <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+    <section className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
       <div className="flex items-center justify-between gap-3 border-b border-default px-4 py-3">
-        <h3 className="text-base font-extrabold text-primary">{groupName} — Cədvəl</h3>
+        <h3 className="font-display text-xl font-bold text-primary">{groupName} — Cədvəl</h3>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary">
           <span className="h-2 w-2 rounded-full bg-brand" />
           Pley-offa vəsiqə
         </span>
       </div>
       {loading ? (
-        <p className="px-4 py-8 text-center text-sm text-secondary">Cədvəl yüklənir...</p>
+        <SkeletonRows rows={4} />
       ) : (
         <StandingsTable rows={rows} formByTeam={formByTeam} qualifyCount={qualifyCount} />
       )}
       <p className="border-t border-default px-4 py-2.5 text-xs text-tertiary">
-        O — oyun · Q — qələbə · H — heç-heçə · M — məğlubiyyət · Hər qrupdan ilk {qualifyCount}{" "}
+        Hər qrupdan ilk {qualifyCount}{" "}
         komanda pley-offa keçir
       </p>
     </section>

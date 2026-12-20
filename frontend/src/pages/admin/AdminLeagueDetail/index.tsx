@@ -579,7 +579,7 @@ export function AdminLeagueDetailPage() {
       {pendingJoins.length > 0 && league.status === "DRAFT" ? (
         <div className="mb-6 overflow-hidden rounded-md border border-warning/30 bg-warning-muted shadow-card">
           <div className="border-b border-warning/30 px-4 py-3">
-            <h2 className="text-base font-bold text-primary">
+            <h2 className="font-display text-xl font-bold text-primary">
               Qoşulma sorğuları ({pendingJoins.length})
             </h2>
             <p className="text-xs text-secondary">
@@ -627,7 +627,7 @@ export function AdminLeagueDetailPage() {
       {pendingInvites.length > 0 && league.status === "DRAFT" ? (
         <div className="mb-6 overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
           <div className="border-b border-default px-4 py-3">
-            <h2 className="text-base font-bold text-primary">
+            <h2 className="font-display text-xl font-bold text-primary">
               Gözləyən dəvətlər ({pendingInvites.length})
             </h2>
             <p className="text-xs text-secondary">

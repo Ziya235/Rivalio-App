@@ -64,7 +64,7 @@ export function ChampionshipPlayerStatTable({
     <section className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
       <div className="flex items-center gap-2 border-b border-default px-4 py-3">
         {icon}
-        <h3 className="text-sm font-bold text-primary">{title}</h3>
+        <h3 className="font-display text-lg font-bold text-primary">{title}</h3>
       </div>
       {rows.length === 0 ? (
         <EmptyState icon={<Target />} title={empty} text="Oyunlar başlayandan sonra cədvəl dolacaq." />

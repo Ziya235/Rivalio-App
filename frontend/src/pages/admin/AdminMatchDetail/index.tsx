@@ -2,7 +2,7 @@ import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { ArrowLeftRight, ChevronRight, CircleDot, NotebookPen, Pencil, Play, Square, Trophy, RectangleVertical } from "lucide-react";
-import { AdminPageShell } from "../../../components/admin/AdminLayout";
+import { AdminPageShell, useMatchSection } from "../../../components/admin/AdminLayout";
 import { AdminModal, ModalCancelButton } from "../../../components/admin/AdminModal";
 import {
   addMatchEvent,
@@ -28,6 +28,7 @@ export function AdminMatchDetailPage() {
   const matchId = Number(matchIdParam);
 
   const [match, setMatch] = useState<Match | null>(null);
+  useMatchSection(match ? (match.leagueId ? "leagues" : "championships") : null);
   const [homePlayers, setHomePlayers] = useState<TeamPlayer[]>([]);
   const [awayPlayers, setAwayPlayers] = useState<TeamPlayer[]>([]);
   const [loading, setLoading] = useState(true);

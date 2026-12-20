@@ -20,6 +20,7 @@ import { leaguePhase } from "../../lib/competitionStatus";
 import { LeagueMatches } from "./components/LeagueMatches";
 import { PhaseBadge, VisibilityBadge } from "../../components/CompetitionBadges";
 import { SkeletonPage } from "../../components/Skeleton";
+import { StandingsCells, StandingsHeadCells } from "../../components/Standings";
 
 type TabId = "standings" | "matches" | "goals" | "assists" | "ga";
 
@@ -30,11 +31,6 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "assists", label: "Asistlər" },
   { id: "ga", label: "Qol + Asist" },
 ];
-
-function formatDiff(value: number): string {
-  if (value > 0) return `+${value}`;
-  return String(value);
-}
 
 function playerName(row: LeaguePlayerRow): string {
   return `${row.firstName} ${row.lastName}`.trim();
@@ -300,18 +296,7 @@ export default function LeagueDetailPage() {
                     <tr>
                       <th className="rank">#</th>
                       <th className="lead">Komanda</th>
-                      <th className="num">O</th>
-                      <th className="num hidden sm:table-cell">Q</th>
-                      <th className="num hidden sm:table-cell">H</th>
-                      <th className="num hidden sm:table-cell">M</th>
-                      <th className="num hidden sm:table-cell" title="Vurulan qollar">
-                        V
-                      </th>
-                      <th className="num hidden sm:table-cell" title="Buraxılan qollar">
-                        B
-                      </th>
-                      <th className="num">TF</th>
-                      <th className="num">X</th>
+                      <StandingsHeadCells />
                     </tr>
                   </thead>
                   <tbody>
@@ -358,30 +343,18 @@ export default function LeagueDetailPage() {
                             </span>
                           </span>
                         </td>
-                        <td className={`num ${soft}`}>
-                          {row.played}
-                        </td>
-                        <td className={`num hidden sm:table-cell ${soft}`}>
-                          {row.wins}
-                        </td>
-                        <td className={`num hidden sm:table-cell ${soft}`}>
-                          {row.draws}
-                        </td>
-                        <td className={`num hidden sm:table-cell ${soft}`}>
-                          {row.losses}
-                        </td>
-                        <td className={`num hidden sm:table-cell ${soft}`}>
-                          {row.goalsFor}
-                        </td>
-                        <td className={`num hidden sm:table-cell ${soft}`}>
-                          {row.goalsAgainst}
-                        </td>
-                        <td className={`num ${soft}`}>
-                          {formatDiff(row.goalDifference)}
-                        </td>
-                        <td className={`num font-bold ${ink}`}>
-                          {row.points}
-                        </td>
+                        <StandingsCells
+                          row={{
+                            played: row.played,
+                            won: row.wins,
+                            drawn: row.draws,
+                            lost: row.losses,
+                            goalsFor: row.goalsFor,
+                            goalsAgainst: row.goalsAgainst,
+                            diff: row.goalDifference,
+                            points: row.points,
+                          }}
+                        />
                       </tr>
                     ))}
                   </tbody>

@@ -104,7 +104,7 @@ function EventColumn({
 
   return (
     <section className={away ? "" : "border-r border-default"}>
-      <h3 className={`border-b border-default px-3 py-2.5 text-sm font-bold text-primary ${away ? "text-right" : "text-left"}`}>
+      <h3 className={`border-b border-default px-3 py-2.5 font-display text-lg font-bold text-primary ${away ? "text-right" : "text-left"}`}>
         {name}
       </h3>
       {events.length === 0 ? (
@@ -155,7 +155,7 @@ export function MatchEventList({
   return (
     <div className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
       <div className="border-b border-default px-4 py-3">
-        <h2 className="text-base font-bold text-primary">Hadisələr</h2>
+        <h2 className="font-display text-xl font-bold text-primary">Hadisələr</h2>
       </div>
       {ordered.length === 0 ? (
         <EmptyState icon={<ListPlus />} title="Hələ hadisə yoxdur" text="Qol və ya kart əlavə edərək başla." />

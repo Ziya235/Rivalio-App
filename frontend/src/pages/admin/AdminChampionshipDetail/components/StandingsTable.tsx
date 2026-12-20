@@ -1,5 +1,5 @@
 import type { StandingRow } from "../../../../types/championship";
-import { formatDiff } from "../helpers";
+import { RankMark, StandingsCells, StandingsHeadCells } from "../../../../components/Standings";
 import { TeamMark } from "./TeamMark";
 import { EmptyState } from "../../../../components/ui";
 import { Table2 } from "lucide-react";
@@ -32,48 +32,23 @@ export function StandingsTable({
           <tr>
             <th className="rank">#</th>
             <th className="lead">Komanda</th>
-            <th className="num">O</th>
-            <th className="num hidden sm:table-cell">Q</th>
-            <th className="num hidden sm:table-cell">H</th>
-            <th className="num hidden sm:table-cell">M</th>
-            <th className="num hidden sm:table-cell">Qol</th>
-            <th className="num">+/-</th>
-            <th className="num">Xal</th>
-            <th className="hidden md:table-cell">Forma</th>
+            <StandingsHeadCells />
+            <th className="hidden text-center! md:table-cell">Forma</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => {
             const qualifies = row.rank <= qualifyCount;
-            const diff = row.goalDiff;
             const form = formByTeam[row.teamId] ?? [];
             return (
               <tr key={row.teamId} className={qualifies ? "is-qualified" : undefined}>
                 <td className="rank">
-                  <span
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-sm text-xs font-black ${
-                      qualifies ? "bg-brand text-on-brand" : "bg-surface-2 text-secondary"
-                    }`}
-                  >
-                    {row.rank}
-                  </span>
+                  <RankMark rank={row.rank} qualifies={qualifies} />
                 </td>
                 <td className="lead">
                   <TeamMark name={row.team.name} logo={row.team.logo} size="sm" />
                 </td>
-                <td className="num text-secondary">{row.played}</td>
-                <td className="num hidden sm:table-cell text-secondary">{row.won}</td>
-                <td className="num hidden sm:table-cell text-secondary">{row.drawn}</td>
-                <td className="num hidden sm:table-cell text-secondary">{row.lost}</td>
-                <td className="num hidden sm:table-cell text-secondary">
-                  {row.goalsFor}:{row.goalsAgainst}
-                </td>
-                <td className={`num text-xs font-bold ${ diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-tertiary" }`}>
-                  {formatDiff(diff)}
-                </td>
-                <td className="num text-base font-black text-primary">
-                  {row.points}
-                </td>
+                <StandingsCells row={{ ...row, diff: row.goalDiff }} />
                 <td className="hidden md:table-cell">
                   <div className="flex items-center justify-center gap-1">
                     {Array.from({ length: 5 }, (_, index) => {

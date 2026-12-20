@@ -8,6 +8,7 @@ import { PublicMatchLine } from "./PublicMatchLine";
 import { RoundAccordion } from "./RoundAccordion";
 import { useLiveClock } from "./useLiveClock";
 import { SegmentedControl, EmptyState } from "../ui";
+import { RankMark, StandingsCells, StandingsHeadCells } from "../Standings";
 
 type FormMark = "Q" | "H" | "M";
 type MatchView = "all" | "current" | "live";
@@ -39,10 +40,6 @@ function recentForm(matches: Match[], teamId: number): FormMark[] {
       if (scored < conceded) return "M";
       return "H";
     });
-}
-
-function diffLabel(value: number): string {
-  return value > 0 ? `+${value}` : String(value);
 }
 
 export function ChampionshipGroups({
@@ -138,14 +135,8 @@ export function ChampionshipGroups({
                 <tr>
                   <th className="rank">#</th>
                   <th className="lead">Komanda</th>
-                  <th className="num">O</th>
-                  <th className="num hidden sm:table-cell">Q</th>
-                  <th className="num hidden sm:table-cell">H</th>
-                  <th className="num hidden sm:table-cell">M</th>
-                  <th className="num hidden sm:table-cell">Qol</th>
-                  <th className="num">+/-</th>
-                  <th className="num">Xal</th>
-                  <th className="hidden md:table-cell">Forma</th>
+                  <StandingsHeadCells />
+                  <th className="hidden text-center! md:table-cell">Forma</th>
                 </tr>
               </thead>
               <tbody>
@@ -156,9 +147,7 @@ export function ChampionshipGroups({
                   return (
                     <tr key={row.teamId} className={mine ? "is-mine" : qualifies ? "is-qualified" : undefined}>
                       <td className="rank">
-                        <span className={`inline-flex h-6 w-6 items-center justify-center rounded-sm text-xs font-black ${qualifies ? "bg-brand text-on-brand" : "bg-surface-2 text-secondary"}`}>
-                          {row.rank}
-                        </span>
+                        <RankMark rank={row.rank} qualifies={qualifies} />
                       </td>
                       <td className="lead">
                         <span className="flex items-center gap-2">
@@ -166,15 +155,7 @@ export function ChampionshipGroups({
                           <span className="truncate font-semibold text-primary">{row.team.name}</span>
                         </span>
                       </td>
-                      <td className="num text-secondary">{row.played}</td>
-                      <td className="num hidden sm:table-cell text-secondary">{row.won}</td>
-                      <td className="num hidden sm:table-cell text-secondary">{row.drawn}</td>
-                      <td className="num hidden sm:table-cell text-secondary">{row.lost}</td>
-                      <td className="num hidden sm:table-cell text-secondary">{row.goalsFor}:{row.goalsAgainst}</td>
-                      <td className={`num text-xs font-bold ${row.goalDiff > 0 ? "text-success" : row.goalDiff < 0 ? "text-danger" : "text-tertiary"}`}>
-                        {diffLabel(row.goalDiff)}
-                      </td>
-                      <td className="num text-base font-black text-primary">{row.points}</td>
+                      <StandingsCells row={{ ...row, diff: row.goalDiff }} />
                       <td className="hidden md:table-cell">
                         <div className="flex items-center justify-center gap-1">
                           {Array.from({ length: 5 }, (_, index) => {
@@ -196,7 +177,7 @@ export function ChampionshipGroups({
           </div>
         )}
         <p className="border-t border-default px-4 py-2.5 text-xs text-tertiary">
-          O — oyun · Q — qələbə · H — heç-heçə · M — məğlubiyyət · Hər qrupdan ilk {qualify} komanda pley-offa keçir
+          Hər qrupdan ilk {qualify} komanda pley-offa keçir
         </p>
       </section>
 

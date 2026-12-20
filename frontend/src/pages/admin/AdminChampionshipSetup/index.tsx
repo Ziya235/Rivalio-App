@@ -618,7 +618,7 @@ export function AdminChampionshipSetupPage() {
       {pendingJoins.length > 0 && championship.status === "DRAFT" ? (
         <div className="mb-6 overflow-hidden rounded-md border border-warning/30 bg-warning-muted shadow-card">
           <div className="border-b border-warning/30 px-4 py-3">
-            <h2 className="text-base font-bold text-primary">
+            <h2 className="font-display text-xl font-bold text-primary">
               Qoşulma sorğuları ({pendingJoins.length})
             </h2>
             <p className="text-xs text-secondary">
@@ -674,7 +674,7 @@ export function AdminChampionshipSetupPage() {
             <div className="flex items-center justify-between border-b border-default px-4 py-3">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-brand" />
-                <h2 className="text-sm font-bold text-primary">Komandalar</h2>
+                <h2 className="font-display text-lg font-bold text-primary">Komandalar</h2>
                 <span className="text-xs text-tertiary">
                   {championship.teams.length}
                   {pendingInvites.length > 0
@@ -792,7 +792,7 @@ export function AdminChampionshipSetupPage() {
               <div className="flex items-center justify-between border-b border-default px-4 py-3">
                 <div className="flex items-center gap-2">
                   <Trophy className="h-4 w-4 text-brand" />
-                  <h2 className="text-sm font-bold text-primary">Qruplar</h2>
+                  <h2 className="font-display text-lg font-bold text-primary">Qruplar</h2>
                   <span className="text-xs text-tertiary">
                     {championship.groups.length}
                   </span>

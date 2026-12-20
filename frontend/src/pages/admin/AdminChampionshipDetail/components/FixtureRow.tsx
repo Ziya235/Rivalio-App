@@ -36,7 +36,7 @@ export function FixtureRow({
       <button
         type="button"
         onClick={() => (ready || !editable ? onEnter(match) : onSelect(match))}
-        className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2 text-left"
+        className="match-teams grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2 text-left"
       >
         <TeamMark name={match.homeTeam.name} logo={match.homeTeam.logo} align="right" size="sm" />
         <span

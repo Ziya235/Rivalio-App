@@ -287,7 +287,7 @@ export function ChampionshipMatchDetail({
             <ChevronRight className="h-3.5 w-3.5" />
             <span className="font-medium text-primary">Oyun idarəetməsi</span>
           </nav>
-          <h2 className="text-xl font-extrabold text-primary">
+          <h2 className="font-display text-2xl font-bold text-primary">
             {homeTeam.name} — {awayTeam.name}
           </h2>
           <p className="mt-0.5 text-sm text-secondary">
@@ -427,7 +427,7 @@ export function ChampionshipMatchDetail({
 
       <div className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
         <div className="border-b border-default px-4 py-3">
-          <h3 className="text-base font-bold text-primary">Hadisələr</h3>
+          <h3 className="font-display text-xl font-bold text-primary">Hadisələr</h3>
         </div>
         {match.events.length === 0 ? (
           <p className="px-4 py-10 text-center text-sm text-secondary">

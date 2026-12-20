@@ -39,7 +39,7 @@ function MatchRow({
               {match.venue || "Məkan təyin edilməyib"}
             </span>
           </div>
-          <div className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <div className="match-teams grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-3">
             <TeamMark name={match.homeTeam.name} logo={match.homeTeam.logo} align="right" />
             <div className="min-w-[4.5rem] text-center">
               {match.status === "SCHEDULED" || match.status === "POSTPONED" ? (
@@ -111,7 +111,7 @@ export function RoundMatches({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-default px-4 py-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-bold text-primary">{round.label}</h3>
+            <h3 className="font-display text-xl font-bold text-primary">{round.label}</h3>
             <Badge variant={ROUND_STATUS_VARIANT[round.status]}>{ROUND_STATUS_LABEL[round.status]}</Badge>
           </div>
           {round.dateLabel ? (

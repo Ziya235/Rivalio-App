@@ -166,7 +166,7 @@ export function ChampionshipGroups({
               <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
                 <div className="border-b border-default px-4 py-3">
                   <p className="text-caption uppercase text-tertiary">Cari tur</p>
-                  <h3 className="text-base font-extrabold text-primary">{view.current.label}</h3>
+                  <h3 className="font-display text-xl font-bold text-primary">{view.current.label}</h3>
                 </div>
                 <ul className="divide-y divide-default">
                   {view.current.matches.map((match) => (

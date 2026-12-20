@@ -37,7 +37,7 @@ export function TeamMark({
           {badge}
         </span>
       ) : null}
-      <span className="truncate font-semibold text-primary">{name}</span>
+      <span className="line-clamp-2 leading-snug break-words font-semibold text-primary">{name}</span>
     </div>
   );
 }

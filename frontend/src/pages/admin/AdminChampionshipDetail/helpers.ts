@@ -118,11 +118,6 @@ export function canEditSchedule(match: Match): boolean {
   return match.status !== "LIVE" && match.status !== "FINISHED";
 }
 
-export function formatDiff(value: number): string {
-  if (value > 0) return `+${value}`;
-  return String(value);
-}
-
 export function isSetupStatus(status: ChampionshipStatus): boolean {
   return status === "DRAFT" || status === "REGISTRATION";
 }

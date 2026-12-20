@@ -14,6 +14,7 @@ import type { Match } from "../../types/match";
 import { TeamCrest } from "./ChampShared";
 import { useLiveClock } from "./useLiveClock";
 import { Badge } from "../ui";
+import { RankMark, StandingsCells, StandingsHeadCells } from "../Standings";
 import { buttonClass } from "../controls";
 
 function pad(value: number): string {
@@ -72,10 +73,6 @@ function championName(matches: Match[]): string | null {
   if (final.homeScore > final.awayScore) return final.homeTeam.name;
   if (final.awayScore > final.homeScore) return final.awayTeam.name;
   return null;
-}
-
-function diffLabel(value: number): string {
-  return value > 0 ? `+${value}` : String(value);
 }
 
 export function ChampionshipOverview({
@@ -304,34 +301,41 @@ export function ChampionshipOverview({
             {standings.map((block) => {
               const qualify = block.qualifyCount ?? championship.defaultQualifyCount ?? 2;
               return (
-                <article key={block.groupId} className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
-                  <div className="flex items-center justify-between border-b border-default px-3 py-2.5">
-                    <h3 className="text-sm font-extrabold text-primary">{block.groupName}</h3>
-                    <div className="flex gap-3 text-caption uppercase text-tertiary">
-                      <span className="w-6 text-center">O</span>
-                      <span className="w-8 text-center">+/-</span>
-                      <span className="w-8 text-center">Xal</span>
-                    </div>
+                <article
+                  key={block.groupId}
+                  className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card"
+                >
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th className="lead" colSpan={2}>
+                            <h3 className="text-sm font-bold tracking-normal text-primary normal-case">{block.groupName}</h3>
+                          </th>
+                          <StandingsHeadCells compact />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {block.standings.map((row) => {
+                          const qualifies = qualify > 0 && row.rank <= qualify;
+                          return (
+                            <tr key={row.teamId} className={qualifies ? "is-qualified" : undefined}>
+                              <td className="rank">
+                                <RankMark rank={row.rank} qualifies={qualifies} />
+                              </td>
+                              <td className="lead">
+                                <span className="flex items-center gap-2">
+                                  <TeamCrest name={row.team.name} logo={row.team.logo} size="sm" />
+                                  <span className="font-semibold text-primary">{row.team.name}</span>
+                                </span>
+                              </td>
+                              <StandingsCells compact row={{ ...row, diff: row.goalDiff }} />
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
-                  <ul>
-                    {block.standings.map((row) => {
-                      const qualifies = qualify > 0 && row.rank <= qualify;
-                      return (
-                        <li key={row.teamId} className={`flex items-center gap-2 px-3 py-2 ${qualifies ? "bg-brand-muted" : "bg-surface-1"}`}>
-                          <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm text-xs font-black ${qualifies ? "bg-brand text-on-brand" : "bg-surface-2 text-secondary"}`}>
-                            {row.rank}
-                          </span>
-                          <TeamCrest name={row.team.name} logo={row.team.logo} size="sm" />
-                          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-primary">{row.team.name}</span>
-                          <span className="w-6 text-center text-xs tabular-nums text-secondary">{row.played}</span>
-                          <span className={`w-8 text-center text-xs font-bold tabular-nums ${row.goalDiff > 0 ? "text-success" : row.goalDiff < 0 ? "text-danger" : "text-tertiary"}`}>
-                            {diffLabel(row.goalDiff)}
-                          </span>
-                          <span className="w-8 text-center text-sm font-black tabular-nums text-primary">{row.points}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
                 </article>
               );
             })}

@@ -172,7 +172,7 @@ export function PlayoffStage({
       <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
         <div className="border-b border-default px-4 py-3">
           <p className="text-caption uppercase text-tertiary">Pley-off</p>
-          <h2 className="text-lg font-extrabold text-primary">
+          <h2 className="font-display text-2xl font-bold text-primary">
             {active ? STAGE_LABEL[active] : "Pley-off"}
           </h2>
         </div>
@@ -218,7 +218,7 @@ export function PlayoffStage({
       {seeds.length > 0 ? (
         <section className="rounded-lg border border-default bg-surface-1 px-4 py-3 shadow-card">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-primary">Püşk yerləri (#)</h3>
+            <h3 className="font-display text-lg font-bold text-primary">Püşk yerləri (#)</h3>
             {championship.groups.length > 0 ? (
               <p className="text-xs text-tertiary">
                 Qrup nəticələrinə görə · #{qualifyCount === 1 ? "1" : `1 və #${qualifyCount}`}{" "}

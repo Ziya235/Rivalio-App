@@ -6,11 +6,6 @@ export { buildLeagueRounds, getCurrentRound } from "../../../lib/leagueRounds";
 
 export const MIN_KICKOFF_MS = 60 * 60 * 1000;
 
-export function formatDiff(value: number): string {
-  if (value > 0) return `+${value}`;
-  return String(value);
-}
-
 export function formatWhen(iso: string | null | undefined): string {
   if (!iso) return "Vaxt təyin edilməyib";
   const date = new Date(iso);

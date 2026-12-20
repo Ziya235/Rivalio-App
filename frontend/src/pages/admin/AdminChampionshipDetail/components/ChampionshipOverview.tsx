@@ -204,7 +204,7 @@ export function ChampionshipOverview({
     <div className="space-y-4">
       <section className="rounded-lg border border-default bg-surface-1 px-4 py-4 shadow-card">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-extrabold text-primary">Turnir yolu</h2>
+          <h2 className="font-display text-lg font-bold text-primary">Turnir yolu</h2>
           <p className="text-xs font-semibold text-tertiary">
             {played} / {total} oyun oynanılıb
           </p>
@@ -265,7 +265,7 @@ export function ChampionshipOverview({
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_17.5rem]">
         <section className="rounded-lg border border-default bg-surface-1 p-4 shadow-card">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-extrabold text-primary">{focus ? stepLabel(focus) : "Cari mərhələ"}</h2>
+            <h2 className="font-display text-xl font-bold text-primary">{focus ? stepLabel(focus) : "Cari mərhələ"}</h2>
             {focus?.status === "current" ? (
               <span className="rounded-full bg-brand px-2 py-0.5 text-caption uppercase text-on-brand">
                 Cari
@@ -342,7 +342,7 @@ export function ChampionshipOverview({
           
           <section className="rounded-lg border border-default bg-surface-1 p-3 shadow-card">
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-primary">Son nəticələr</h3>
+              <h3 className="font-display text-lg font-bold text-primary">Son nəticələr</h3>
               <button
                 type="button"
                 onClick={() => onOpenTab("matches")}

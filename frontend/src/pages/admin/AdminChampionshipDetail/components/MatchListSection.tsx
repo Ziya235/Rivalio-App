@@ -34,7 +34,7 @@ export function MatchListSection({
     >
       {!hideHeader ? (
         <div className="flex items-center justify-between border-b border-default px-4 py-3">
-          <h3 className="text-sm font-bold text-primary">{title}</h3>
+          <h3 className="font-display text-lg font-bold text-primary">{title}</h3>
           <span className="text-xs font-semibold text-tertiary">
             {matches.length}
           </span>
@@ -99,7 +99,7 @@ export function MatchListSection({
                       {match.venue || "Məkan təyin edilməyib"}
                     </span>
                   </div>
-                  <div className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+                  <div className="match-teams grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
                     <TeamMark
                       name={match.homeTeam.name}
                       logo={match.homeTeam.logo}

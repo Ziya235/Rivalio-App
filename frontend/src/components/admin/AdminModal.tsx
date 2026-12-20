@@ -60,7 +60,7 @@ export function StatCard({
         {loading ? (
           <Skeleton className="h-7 w-10 sm:w-12" />
         ) : (
-          <p className="text-xl font-extrabold tabular-nums text-primary sm:text-2xl">{value}</p>
+          <p className="font-display text-2xl font-bold tabular-nums text-primary sm:text-h2">{value}</p>
         )}
       </div>
       <p className="mt-1 text-xs font-medium text-secondary sm:mt-0.5 sm:text-sm">{label}</p>

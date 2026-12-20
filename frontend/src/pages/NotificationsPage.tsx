@@ -326,7 +326,7 @@ export default function NotificationsPage() {
           <h1
             className={
               isAdminView
-                ? "text-2xl font-extrabold tracking-tight text-primary"
+                ? "font-display text-h2 text-primary"
                 : `font-display text-h1 ${title}`
             }
           >

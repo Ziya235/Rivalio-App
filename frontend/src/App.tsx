@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, type ReactNode } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
 import {
   BrowserRouter,
   Routes,
@@ -13,6 +13,7 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import { AdminLayout } from './components/admin/AdminLayout'
 import { useAuth } from './context/AuthContext'
+import { useTheme } from './lib/useTheme'
 import LandingPage from './pages/Landing'
 import SportsPage from './pages/Sports'
 import FootballPage from './pages/Football'
@@ -56,7 +57,7 @@ function AppLayout() {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
-  const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('rivalio-theme') !== 'light')
+  const { isDarkMode, toggleTheme } = useTheme()
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -96,18 +97,6 @@ function AppLayout() {
     location.pathname === '/about-us' ||
     location.pathname === '/faq'
   const isLightMode = !isDarkMode
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = isDarkMode ? 'dark' : 'light'
-  }, [isDarkMode])
-
-  const toggleTheme = () => {
-    setIsDarkMode((current) => {
-      const next = !current
-      localStorage.setItem('rivalio-theme', next ? 'dark' : 'light')
-      return next
-    })
-  }
 
   return (
     <div

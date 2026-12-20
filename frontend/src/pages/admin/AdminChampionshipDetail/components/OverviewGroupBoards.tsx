@@ -1,4 +1,4 @@
-import { formatDiff } from "../helpers";
+import { RankMark, StandingsCells, StandingsHeadCells } from "../../../../components/Standings";
 import type { ChampionshipGroup } from "../../../../types/championship";
 import type { Match } from "../../../../types/match";
 import { mediaUrl } from "../../../../api/base";
@@ -97,7 +97,7 @@ export function OverviewGroupBoards({
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 className="text-base font-extrabold text-primary">Qrup mərhələsi</h2>
+        <h2 className="font-display text-xl font-bold text-primary">Qrup mərhələsi</h2>
         <Badge variant={complete ? "neutral" : "success"}>
           {complete ? "Tamamlandı" : "Davam edir"}
         </Badge>
@@ -120,59 +120,44 @@ export function OverviewGroupBoards({
           return (
             <article
               key={group.id}
-              className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card"
+              className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card"
             >
-              <div className="flex items-center justify-between border-b border-default px-3 py-2.5">
-                <h3 className="text-sm font-extrabold text-primary">{group.name}</h3>
-                <div className="flex gap-3 text-caption uppercase text-tertiary">
-                  <span className="w-6 text-center">O</span>
-                  <span className="w-8 text-center">+/-</span>
-                  <span className="w-8 text-center">Xal</span>
-                </div>
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th className="lead" colSpan={2}>
+                        <h3 className="font-display text-lg font-bold tracking-normal text-primary normal-case">{group.name}</h3>
+                      </th>
+                      <StandingsHeadCells compact />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="text-center text-tertiary">Komanda yoxdur</td>
+                      </tr>
+                    ) : null}
+                    {rows.map((row, index) => {
+                      const qualifies = index < qualifyCount;
+                      return (
+                        <tr key={row.teamId} className={qualifies ? "is-qualified" : undefined}>
+                          <td className="rank">
+                            <RankMark rank={index + 1} qualifies={qualifies} />
+                          </td>
+                          <td className="lead">
+                            <span className="flex items-center gap-2">
+                              <Mark name={row.name} logo={row.logo} />
+                              <span className="font-semibold text-primary">{row.name}</span>
+                            </span>
+                          </td>
+                          <StandingsCells compact row={row} />
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-              <ul>
-                {rows.length === 0 ? (
-                  <li className="px-3 py-6 text-center text-sm text-tertiary">Komanda yoxdur</li>
-                ) : (
-                  rows.map((row, index) => {
-                    const rank = index + 1;
-                    const qualifies = rank <= qualifyCount;
-                    return (
-                      <li
-                        key={row.teamId}
-                        className={`flex items-center gap-2 px-3 py-2 ${
-                          qualifies ? "bg-brand-muted" : "bg-surface-1"
-                        }`}
-                      >
-                        <span
-                          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm text-xs font-black ${
-                            qualifies ? "bg-brand text-on-brand" : "bg-surface-2 text-secondary"
-                          }`}
-                        >
-                          {rank}
-                        </span>
-                        <Mark name={row.name} logo={row.logo} />
-                        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-primary">
-                          {row.name}
-                        </span>
-                        <span className="w-6 text-center text-xs tabular-nums text-secondary">
-                          {row.played}
-                        </span>
-                        <span
-                          className={`w-8 text-center text-xs font-bold tabular-nums ${
-                            row.diff > 0 ? "text-success" : row.diff < 0 ? "text-danger" : "text-tertiary"
-                          }`}
-                        >
-                          {formatDiff(row.diff)}
-                        </span>
-                        <span className="w-8 text-center text-sm font-black tabular-nums text-primary">
-                          {row.points}
-                        </span>
-                      </li>
-                    );
-                  })
-                )}
-              </ul>
             </article>
           );
         })}

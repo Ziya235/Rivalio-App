@@ -481,7 +481,7 @@ export function AdminMatchesPage() {
         <div className="space-y-6">
           <section className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
             <div className="flex items-center justify-between border-b border-default px-4 py-3">
-              <h2 className="text-sm font-bold text-primary">Keçiriləcək oyunlar</h2>
+              <h2 className="font-display text-lg font-bold text-primary">Keçiriləcək oyunlar</h2>
               <span className="text-xs font-semibold text-tertiary">
                 {upcoming.length}
               </span>
@@ -501,7 +501,7 @@ export function AdminMatchesPage() {
 
           <section className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
             <div className="flex items-center justify-between border-b border-default px-4 py-3">
-              <h2 className="text-sm font-bold text-primary">Keçirilmiş oyunlar</h2>
+              <h2 className="font-display text-lg font-bold text-primary">Keçirilmiş oyunlar</h2>
               <span className="text-xs font-semibold text-tertiary">
                 {past.length}
               </span>

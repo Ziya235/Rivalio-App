@@ -38,9 +38,9 @@ export function PublicMatchLine({
     <button
       type="button"
       onClick={() => onOpen(match)}
-      className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2"
+      className="flex w-full flex-col gap-2 px-4 py-3 text-left hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-3"
     >
-      <span className="w-[8.5rem] shrink-0 sm:w-40">
+      <span className="shrink-0 sm:w-40">
         <span className="block text-xs font-semibold leading-snug text-secondary">
           {kickoffLabel(match.scheduledAt)}
         </span>
@@ -48,11 +48,11 @@ export function PublicMatchLine({
           <span className="mt-0.5 block truncate text-xs text-tertiary">{place}</span>
         ) : null}
       </span>
-      <span className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <span className="match-teams grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2">
         <span className="flex min-w-0 flex-row-reverse items-center gap-2">
           <TeamCrest name={match.homeTeam.name} logo={match.homeTeam.logo} size="sm" />
           <span className="min-w-0 text-right">
-            <span className="block truncate text-sm font-semibold text-primary">{match.homeTeam.name}</span>
+            <span className="line-clamp-2 leading-snug break-words text-sm font-semibold text-primary">{match.homeTeam.name}</span>
             {meta?.homeLabel ? (
               <span className="block truncate text-xs font-semibold text-tertiary">{meta.homeLabel}</span>
             ) : null}
@@ -77,7 +77,7 @@ export function PublicMatchLine({
         <span className="flex min-w-0 items-center gap-2">
           <TeamCrest name={match.awayTeam.name} logo={match.awayTeam.logo} size="sm" />
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold text-primary">{match.awayTeam.name}</span>
+            <span className="line-clamp-2 leading-snug break-words text-sm font-semibold text-primary">{match.awayTeam.name}</span>
             {meta?.awayLabel ? (
               <span className="block truncate text-xs font-semibold text-tertiary">{meta.awayLabel}</span>
             ) : null}

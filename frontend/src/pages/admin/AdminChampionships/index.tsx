@@ -11,8 +11,6 @@ import {
   CreateChampionshipButton,
   CreateChampionshipModal,
 } from "./components";
-import { EmptyState } from "../../../components/ui";
-import { SkeletonTable } from "../../../components/Skeleton";
 
 export function AdminChampionshipsPage() {
   const navigate = useNavigate();
@@ -72,24 +70,12 @@ export function AdminChampionshipsPage() {
         />
       </div>
 
-      {loading ? (
-        <SkeletonTable />
-      ) : error ? (
-        <div className="rounded-md border border-danger/30 bg-danger-muted px-4 py-3 text-sm text-danger">
-          {error}
-        </div>
-      ) : rows.length === 0 ? (
-        <div className="rounded-lg border border-default bg-surface-1 shadow-card">
-          <EmptyState
-            icon={<Medal />}
-            title="Hələ çempionat yoxdur"
-            text="İlk çempionatı yarat, sonra komandaları və qrupları qur."
-            action={<CreateChampionshipButton onClick={() => setModalOpen(true)} />}
-          />
-        </div>
-      ) : (
-        <ChampionshipList rows={rows} />
-      )}
+      <ChampionshipList
+        rows={rows}
+        loading={loading}
+        error={error}
+        onCreate={() => setModalOpen(true)}
+      />
 
       <CreateChampionshipModal
         open={modalOpen}

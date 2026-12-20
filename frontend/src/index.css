@@ -299,6 +299,47 @@ input:focus, textarea:focus {
     text-transform: uppercase;
     white-space: nowrap;
   }
+  /* Phones: crest above the name on both sides of a score, so names are not cut. */
+  @media (width < 640px) {
+    .match-teams > .flex {
+      flex-direction: column !important;
+      gap: 4px;
+      font-size: var(--text-sm);
+      text-align: center !important;
+    }
+    .match-teams > .flex > span { text-align: center; }
+  }
+
+  /* Short column names explain themselves on hover or tap. */
+  .hint {
+    position: relative;
+    cursor: help;
+  }
+  .hint::after {
+    content: attr(data-hint);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: -4px;
+    z-index: 2;
+    padding: 4px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-3);
+    color: var(--text-primary);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 150ms var(--ease-standard);
+  }
+  .hint:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+
   .data-table .rank {
     width: 48px;
     color: var(--text-tertiary);
@@ -311,8 +352,15 @@ input:focus, textarea:focus {
   /* Names wrap instead of being cut off. */
   .data-table .lead,
   .data-table .lead .truncate {
-    white-space: normal;
+    white-space: normal !important;
     overflow-wrap: break-word;
+  }
+  @media (width < 640px) {
+    .data-table th,
+    .data-table td { padding-inline: 4px; }
+    .data-table :is(th, td):first-child { padding-left: 12px; }
+    .data-table :is(th, td):last-child { padding-right: 12px; }
+    .data-table .rank { width: 36px; }
   }
   .data-table tbody tr { transition: background-color 150ms var(--ease-standard); }
   .data-table tbody tr.is-qualified { background: var(--brand-muted); }

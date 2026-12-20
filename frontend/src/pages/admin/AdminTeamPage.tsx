@@ -133,7 +133,7 @@ export function AdminTeamPage() {
       <div className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
         <div className="flex items-center gap-2 border-b border-default px-4 py-3">
           <Users className="h-4 w-4 text-brand" />
-          <h2 className="text-base font-bold text-primary">Oyunçular</h2>
+          <h2 className="font-display text-xl font-bold text-primary">Oyunçular</h2>
         </div>
         {team.players.length === 0 ? (
           <EmptyState icon={<Users />} title="Hələ oyunçu yoxdur" text="Kapitan oyunçuları dəvət edəndən sonra heyət burada görünəcək." />
