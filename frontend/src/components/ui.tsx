@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { mediaUrl } from '../api/base'
 import { buttonClass, controlClass, type ButtonSize, type ButtonVariant } from './controls'
 import { DateInput } from './DateInput'
@@ -93,12 +93,15 @@ export function Avatar({ src, name, size = 'md', className = '' }: AvatarProps) 
     .slice(0, 2)
     .toUpperCase()
 
+  // A photo that fails to load falls back to the initials instead of a cropped alt text.
+  const [brokenSrc, setBrokenSrc] = useState<string>()
   const imageSrc = mediaUrl(src)
-  if (imageSrc) {
+  if (imageSrc && imageSrc !== brokenSrc) {
     return (
       <img
         src={imageSrc}
         alt={name}
+        onError={() => setBrokenSrc(imageSrc)}
         className={`${sizes[size]} rounded-full object-cover flex-shrink-0 ${className}`}
       />
     )

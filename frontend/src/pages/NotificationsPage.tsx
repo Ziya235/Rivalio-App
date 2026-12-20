@@ -1,19 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Bell,
-  Check,
-  CheckCircle2,
-  Clock,
-  MapPin,
-  MessageCircle,
-  Swords,
-  UserPlus,
-  X,
-  XCircle,
-} from "lucide-react";
-import { Avatar, Button, EmptyState } from "../components/ui";
-import { NotificationMessage } from "../components/NotificationMessage";
-import { NotificationTime } from "../components/NotificationTime";
+import { Bell, Clock, MapPin } from "lucide-react";
+import { Button, EmptyState } from "../components/ui";
+import { NotificationRow } from "../components/NotificationRow";
 import {
   respondChampionshipInvite,
   respondChampionshipJoinRequest,
@@ -46,50 +34,14 @@ import { useSocket } from "../context/SocketContext";
 import { subscribeSocketEvent } from "../services/socket";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  challengeParts,
-  isAcceptedNotification,
   isPendingChampionshipInvite,
   isPendingChampionshipJoinRequest,
-  isPendingFriendRequest,
   isPendingJoinRequest,
   isPendingLeagueInvite,
-  isRejectedNotification,
-  notificationParts,
-  personName,
-  playerSearchParts,
-  teamPlayerInviteParts,
 } from "../lib/notificationDisplay";
-import { buttonClass } from "../components/controls";
+import { describeNotification, type NotificationEntry } from "../lib/notificationRow";
+import { loadSeenKeys } from "../lib/notificationSeen";
 import { SkeletonTable } from "../components/Skeleton";
-
-type FeedEntry =
-  | {
-      key: string;
-      at: number;
-      kind: "social";
-      notification: AppNotification;
-    }
-  | {
-      key: string;
-      at: number;
-      kind: "player";
-      request: PlayerSearchNotificationRequest;
-      incoming: boolean;
-    }
-  | {
-      key: string;
-      at: number;
-      kind: "challenge";
-      request: ChallengeNotificationRequest;
-      incoming: boolean;
-    }
-  | {
-      key: string;
-      at: number;
-      kind: "team-player";
-      invite: TeamPlayerInvite;
-      incoming: boolean;
-    };
 
 export default function NotificationsPage() {
   const { user, isAdmin } = useAuth();
@@ -97,12 +49,8 @@ export default function NotificationsPage() {
   const location = useLocation();
   const isAdminView = location.pathname.startsWith("/admin");
   const bg = "bg-bg";
-  const card = "bg-surface-1 border-default";
   const title = "text-primary";
   const muted = "text-secondary";
-  const soft = "text-tertiary";
-  const body = "text-secondary";
-  const pendingBorder = "border-brand/30";
   const [incoming, setIncoming] = useState<PlayerSearchNotificationRequest[]>(
     [],
   );
@@ -174,7 +122,7 @@ export default function NotificationsPage() {
     });
   }, [user, isConnected, loadExtras]);
 
-  const entries = useMemo<FeedEntry[]>(() => {
+  const entries = useMemo<NotificationEntry[]>(() => {
     return [
       ...notifications.map((notification) => ({
         key: `social-${notification.id}`,
@@ -211,16 +159,16 @@ export default function NotificationsPage() {
         incoming: false,
       })),
       ...teamPlayerIncoming.map((invite) => ({
-        key: `team-player-in-${invite.id}`,
+        key: `team-in-${invite.id}`,
         at: Date.parse(invite.createdAt) || 0,
-        kind: "team-player" as const,
+        kind: "team" as const,
         invite,
         incoming: true,
       })),
       ...teamPlayerOutcomes.map((invite) => ({
-        key: `team-player-out-${invite.id}`,
+        key: `team-out-${invite.id}`,
         at: Date.parse(invite.respondedAt || invite.createdAt) || 0,
-        kind: "team-player" as const,
+        kind: "team" as const,
         invite,
         incoming: false,
       })),
@@ -235,6 +183,37 @@ export default function NotificationsPage() {
     teamPlayerOutcomes,
   ]);
 
+  // Read again whenever the lists change: the bell menu marks entries as seen.
+  const seenKeys = useMemo(
+    () => (entries.length > 0 && user ? loadSeenKeys(user.id) : new Set<string>()),
+    [entries, user],
+  );
+
+  const openEntry = (entry: NotificationEntry) => {
+    if (entry.kind !== "social" || entry.notification.isRead) return;
+    markLocalNotificationRead(entry.notification.id);
+    void markNotificationRead(entry.notification.id).catch(() => {});
+  };
+
+  const respondExtra = (key: string, request: () => Promise<unknown>) => {
+    setBusyKey(key);
+    void request()
+      .then(() => loadExtras())
+      .catch((err) => alert(err instanceof Error ? err.message : "Əməliyyat alınmadı"))
+      .finally(() => setBusyKey(null));
+  };
+
+  const respond = (entry: NotificationEntry, action: "accept" | "reject") => {
+    if (entry.kind === "social") return void respondSocial(entry.notification, action);
+    respondExtra(entry.key, () =>
+      entry.kind === "player"
+        ? respondPlayerSearchRequest(entry.request.id, action)
+        : entry.kind === "challenge"
+          ? respondChallengeRequest(entry.request.id, action)
+          : respondTeamPlayerInvite(entry.invite.id, action),
+    );
+  };
+
   const respondSocial = async (
     notification: AppNotification,
     action: "accept" | "reject",
@@ -245,17 +224,7 @@ export default function NotificationsPage() {
     const joinPending = isPendingJoinRequest(notification) && isAdmin;
     const champJoinPending =
       isPendingChampionshipJoinRequest(notification) && isAdmin;
-    setBusyKey(
-      champPending
-        ? `champ-${notification.id}`
-        : leaguePending
-          ? `league-${notification.id}`
-          : joinPending
-            ? `join-${notification.id}`
-            : champJoinPending
-              ? `cjoin-${notification.id}`
-            : `friend-${notification.id}`,
-    );
+    setBusyKey(`social-${notification.id}`);
     try {
       if (champPending) {
         await respondChampionshipInvite(Number(notification.entityId), action);
@@ -342,434 +311,38 @@ export default function NotificationsPage() {
         ) : error ? (
           <p className="text-danger text-center py-12">{error}</p>
         ) : entries.length === 0 ? (
-          <div className={`rounded-lg border ${card}`}>
+          <div className={"rounded-lg border border-default bg-surface-1"}>
             <EmptyState icon={<Bell />} title="Bildiriş yoxdur" text="Dəvət, sorğu və mesajların burada görünəcək." />
           </div>
         ) : (
           <div className="space-y-3">
             {entries.map((entry) => {
-              if (entry.kind === "player") {
-                const request = entry.request;
-                const pending = entry.incoming && request.status === "PENDING";
-                const accepted = request.status === "ACCEPTED";
-                const rejected =
-                  request.status === "REJECTED" || request.status === "CANCELLED";
-                return (
-                  <div
-                    key={entry.key}
-                    className={`rounded-lg border p-4 ${card} ${pending ? pendingBorder : ""}`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="mt-0.5 rounded-md p-2 bg-brand-muted text-brand">
-                        <UserPlus size={16} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className={`text-sm ${title}`}>
-                          <NotificationMessage
-                            parts={playerSearchParts(request, entry.incoming)}
-                            mutedClass={body}
-                          />
-                        </p>
-                        <NotificationTime value={request.createdAt} />
-                        {request.playerSearch.venue ? (
-                          <p className={`mt-2 flex flex-wrap gap-3 text-xs ${soft}`}>
-                            <span className="inline-flex items-center gap-1">
-                              <MapPin size={12} />
-                              {request.playerSearch.venue}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <Clock size={12} />
-                              {new Date(request.playerSearch.scheduledAt).toLocaleString()}
-                            </span>
-                          </p>
-                        ) : null}
-                        {pending ? (
-                          <div className="mt-3 flex gap-2">
-                            <button
-                              type="button"
-                              disabled={busyKey === `player-${request.id}`}
-                              onClick={() => {
-                                setBusyKey(`player-${request.id}`);
-                                void respondPlayerSearchRequest(request.id, "accept")
-                                  .then(() => loadExtras())
-                                  .catch((err) =>
-                                    alert(err instanceof Error ? err.message : "Əməliyyat alınmadı"),
-                                  )
-                                  .finally(() => setBusyKey(null));
-                              }}
-                              className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
-                            >
-                              <Check size={14} />
-                              Qəbul et
-                            </button>
-                            <button
-                              type="button"
-                              disabled={busyKey === `player-${request.id}`}
-                              onClick={() => {
-                                setBusyKey(`player-${request.id}`);
-                                void respondPlayerSearchRequest(request.id, "reject")
-                                  .then(() => loadExtras())
-                                  .catch((err) =>
-                                    alert(err instanceof Error ? err.message : "Əməliyyat alınmadı"),
-                                  )
-                                  .finally(() => setBusyKey(null));
-                              }}
-                              className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
-                            >
-                              <X size={14} />
-                              Rədd et
-                            </button>
-                          </div>
-                        ) : null}
-                        {!pending && accepted ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
-                            <CheckCircle2 size={13} />
-                            Qəbul edildi
-                          </p>
-                        ) : null}
-                        {!pending && rejected ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
-                            <XCircle size={13} />
-                            {request.status === "CANCELLED" ? "Bağlandı" : "Rədd edildi"}
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                );
-              }
-
-              if (entry.kind === "challenge") {
-                const request = entry.request;
-                const pending = entry.incoming && request.status === "PENDING";
-                const accepted = request.status === "ACCEPTED";
-                const rejected =
-                  request.status === "REJECTED" || request.status === "CANCELLED";
-                return (
-                  <div
-                    key={entry.key}
-                    className={`rounded-lg border p-4 ${card} ${pending ? pendingBorder : ""}`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="mt-0.5 rounded-md p-2 bg-brand-muted text-brand">
-                        <Swords size={16} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className={`text-sm ${title}`}>
-                          <NotificationMessage
-                            parts={challengeParts(request, entry.incoming)}
-                            mutedClass={body}
-                          />
-                        </p>
-                        <NotificationTime value={request.createdAt} />
-                        {pending ? (
-                          <div className="mt-3 flex gap-2">
-                            <button
-                              type="button"
-                              disabled={busyKey === `challenge-${request.id}`}
-                              onClick={() => {
-                                setBusyKey(`challenge-${request.id}`);
-                                void respondChallengeRequest(request.id, "accept")
-                                  .then(() => loadExtras())
-                                  .catch((err) =>
-                                    alert(err instanceof Error ? err.message : "Əməliyyat alınmadı"),
-                                  )
-                                  .finally(() => setBusyKey(null));
-                              }}
-                              className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
-                            >
-                              <Check size={14} />
-                              Qəbul et
-                            </button>
-                            <button
-                              type="button"
-                              disabled={busyKey === `challenge-${request.id}`}
-                              onClick={() => {
-                                setBusyKey(`challenge-${request.id}`);
-                                void respondChallengeRequest(request.id, "reject")
-                                  .then(() => loadExtras())
-                                  .catch((err) =>
-                                    alert(err instanceof Error ? err.message : "Əməliyyat alınmadı"),
-                                  )
-                                  .finally(() => setBusyKey(null));
-                              }}
-                              className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
-                            >
-                              <X size={14} />
-                              Rədd et
-                            </button>
-                          </div>
-                        ) : null}
-                        {!pending && accepted ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
-                            <CheckCircle2 size={13} />
-                            Qəbul edildi
-                          </p>
-                        ) : null}
-                        {!pending && rejected ? (
-                          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
-                            <XCircle size={13} />
-                            Rədd edildi
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                );
-              }
-
-              if (entry.kind === "team-player") {
-                const invite = entry.invite;
-                const pending = entry.incoming && invite.status === "PENDING";
-                return (
-                  <div
-                    key={entry.key}
-                    className={`rounded-lg border p-4 ${card} ${pending ? pendingBorder : ""}`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="mt-0.5 rounded-md p-2 bg-brand-muted text-brand">
-                        <UserPlus size={16} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className={`text-sm ${title}`}>
-                          <NotificationMessage
-                            parts={teamPlayerInviteParts(invite, entry.incoming)}
-                            mutedClass={body}
-                          />
-                        </p>
-                        <NotificationTime
-                          value={invite.respondedAt || invite.createdAt}
-                        />
-                        {pending ? (
-                          <div className="mt-3 flex gap-2">
-                            <button
-                              type="button"
-                              disabled={busyKey === `team-player-${invite.id}`}
-                              onClick={() => {
-                                setBusyKey(`team-player-${invite.id}`);
-                                void respondTeamPlayerInvite(invite.id, "accept")
-                                  .then(() => loadExtras())
-                                  .catch((err) =>
-                                    alert(err instanceof Error ? err.message : "Əməliyyat alınmadı"),
-                                  )
-                                  .finally(() => setBusyKey(null));
-                              }}
-                              className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
-                            >
-                              <Check size={14} />
-                              Qəbul et
-                            </button>
-                            <button
-                              type="button"
-                              disabled={busyKey === `team-player-${invite.id}`}
-                              onClick={() => {
-                                setBusyKey(`team-player-${invite.id}`);
-                                void respondTeamPlayerInvite(invite.id, "reject")
-                                  .then(() => loadExtras())
-                                  .catch((err) =>
-                                    alert(err instanceof Error ? err.message : "Əməliyyat alınmadı"),
-                                  )
-                                  .finally(() => setBusyKey(null));
-                              }}
-                              className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
-                            >
-                              <X size={14} />
-                              Rədd et
-                            </button>
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                );
-              }
-
-              const notification = entry.notification;
-              const actorName = personName(notification.actor);
-              const champPending = isPendingChampionshipInvite(notification);
-              const leaguePending = isPendingLeagueInvite(notification);
-              const joinPending = isPendingJoinRequest(notification) && isAdmin;
-              const champJoinPending =
-                isPendingChampionshipJoinRequest(notification) && isAdmin;
-              const pending =
-                isPendingFriendRequest(notification) ||
-                champPending ||
-                leaguePending ||
-                joinPending ||
-                champJoinPending;
-              const accepted = isAcceptedNotification(notification);
-              const rejected = isRejectedNotification(notification);
-              const busy =
-                busyKey === `champ-${notification.id}` ||
-                busyKey === `league-${notification.id}` ||
-                busyKey === `join-${notification.id}` ||
-                busyKey === `cjoin-${notification.id}` ||
-                busyKey === `friend-${notification.id}`;
-
+              const row = describeNotification(entry, isAdmin);
+              const search = entry.kind === "player" ? entry.request.playerSearch : null;
               return (
-                <div
+                <NotificationRow
                   key={entry.key}
-                  className={`rounded-lg border p-4 ${card} ${pending ? pendingBorder : ""}`}
-                >
-                  <div className="flex items-start gap-3">
-                    <Avatar
-                      name={actorName}
-                      src={notification.actor?.image || undefined}
-                      size="md"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className={`text-sm ${title}`}>
-                        <NotificationMessage
-                          parts={notificationParts(notification)}
-                          mutedClass={body}
-                        />
+                  row={row}
+                  unread={entry.kind === "social" ? !entry.notification.isRead : !seenKeys.has(entry.key)}
+                  busy={busyKey === entry.key}
+                  onOpen={() => openEntry(entry)}
+                  onRespond={(action) => respond(entry, action)}
+                  className={`rounded-lg border bg-surface-1 p-4 ${row.pending ? "border-brand/30" : "border-default"} ${row.link ? "hover-card" : ""}`}
+                  meta={
+                    search?.venue ? (
+                      <p className="mt-2 flex flex-wrap gap-3 text-xs text-tertiary">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin size={12} />
+                          {search.venue}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock size={12} />
+                          {new Date(search.scheduledAt).toLocaleString()}
+                        </span>
                       </p>
-                      <NotificationTime
-                        value={notification.createdAt}
-                      />
-
-                      {pending && notification.entityId ? (
-                        <div className="mt-3 flex gap-2">
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void respondSocial(notification, "accept")}
-                            className={buttonClass("primary", "sm")}
-                          >
-                            <Check size={14} />
-                            Qəbul et
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void respondSocial(notification, "reject")}
-                            className={buttonClass("danger", "sm")}
-                          >
-                            <X size={14} />
-                            Rədd et
-                          </button>
-                        </div>
-                      ) : null}
-
-                      {accepted ? (
-                        <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-success">
-                          <CheckCircle2 size={13} />
-                          Qəbul edildi
-                        </p>
-                      ) : null}
-
-                      {rejected ? (
-                        <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-danger">
-                          <XCircle size={13} />
-                          {notification.joinRequestStatus === "CANCELLED"
-                            ? "Ləğv edildi"
-                            : "Rədd edildi"}
-                        </p>
-                      ) : null}
-
-                      {notification.type === "FRIEND_ACCEPTED" &&
-                      notification.actor ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`/chat?user=${notification.actor!.id}`)
-                          }
-                          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-success"
-                        >
-                          <MessageCircle size={13} />
-                          Mesaj yaz
-                        </button>
-                      ) : null}
-
-                      {notification.type === "NEW_MESSAGE" &&
-                      notification.entityId ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void markNotificationRead(notification.id);
-                            navigate(`/chat?conversation=${notification.entityId}`);
-                          }}
-                          className="mt-3 text-xs font-semibold text-success"
-                        >
-                          Mesaja keç
-                        </button>
-                      ) : null}
-
-                      {notification.type === "CHAMPIONSHIP_INVITE" &&
-                      notification.championshipInvite?.championship.id &&
-                      notification.championshipInviteStatus === "ACCEPTED" ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(
-                              isAdmin
-                                ? `/admin/football/championships/${notification.championshipInvite!.championship.id}`
-                                : `/sports/football/championships/${notification.championshipInvite!.championship.id}`,
-                            )
-                          }
-                          className={`${buttonClass("primary", "sm")} mt-3 w-full`}
-                        >
-                          Çempionata keç
-                        </button>
-                      ) : null}
-
-                      {notification.type === "CHAMPIONSHIP_JOIN_REQUEST" &&
-                      notification.championshipJoinRequest?.championship.id &&
-                      notification.championshipJoinRequestStatus ===
-                        "ACCEPTED" ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(
-                              isAdmin
-                                ? `/admin/football/championships/${notification.championshipJoinRequest!.championship.id}`
-                                : `/sports/football/championships/${notification.championshipJoinRequest!.championship.id}`,
-                            )
-                          }
-                          className={`${buttonClass("primary", "sm")} mt-3 w-full`}
-                        >
-                          Çempionata keç
-                        </button>
-                      ) : null}
-
-                      {notification.type === "LEAGUE_INVITE" &&
-                      notification.leagueInvite?.league.id &&
-                      notification.leagueInviteStatus === "ACCEPTED" ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(
-                              isAdmin
-                                ? `/admin/football/leagues/${notification.leagueInvite!.league.id}`
-                                : `/leagues/${notification.leagueInvite!.league.id}`,
-                            )
-                          }
-                          className={`${buttonClass("primary", "sm")} mt-3 w-full`}
-                        >
-                          Liqaya keç
-                        </button>
-                      ) : null}
-
-                      {notification.type === "JOIN_REQUEST" &&
-                      notification.joinRequest?.league.id &&
-                      notification.joinRequestStatus === "ACCEPTED" ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(
-                              isAdmin
-                                ? `/admin/football/leagues/${notification.joinRequest!.league.id}`
-                                : `/leagues/${notification.joinRequest!.league.id}`,
-                            )
-                          }
-                          className={`${buttonClass("primary", "sm")} mt-3 w-full`}
-                        >
-                          Liqaya keç
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
+                    ) : null
+                  }
+                />
               );
             })}
           </div>

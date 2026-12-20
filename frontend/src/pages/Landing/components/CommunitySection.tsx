@@ -7,9 +7,9 @@ export function CommunitySection() {
   const navigate = useNavigate()
 
   return (
-    <section className="py-24">
+    <section className="py-12">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           {/* Left: Text */}
           <div>
             <h2 className="font-display text-h2 sm:text-h1 text-primary mb-4">

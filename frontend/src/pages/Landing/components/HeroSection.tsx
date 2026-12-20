@@ -48,7 +48,7 @@ export function HeroSection() {
               Öz komandanı yarat, oyun təşkil et və yerli yarışlara qoşul.
             </p>
 
-            <div className="flex flex-wrap gap-3 mb-10">
+            <div className="mb-10 grid gap-3 sm:flex sm:flex-wrap">
               <Button onClick={handleStart} size="lg" className="shadow-glow">
                 İndi Başla
                 <ArrowRight size={18} />

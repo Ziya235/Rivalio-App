@@ -82,7 +82,7 @@ export function PlayerHeader({
               <div className="font-display text-2xl font-bold text-brand">
                 {stat.value}
               </div>
-              <div className="text-xs mt-0.5 text-tertiary">
+              <div className="text-sm mt-0.5 text-secondary">
                 {stat.label}
               </div>
             </div>

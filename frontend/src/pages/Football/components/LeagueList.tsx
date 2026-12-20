@@ -1,24 +1,12 @@
 import { useMemo, useState } from "react";
 import { Check, Hourglass, Lock, Send, Trophy, X, SearchX } from "lucide-react";
-import { Button, SelectField, Badge, EmptyState } from "../../../components/ui";
+import { Button, Badge, EmptyState } from "../../../components/ui";
 import type { TeamSummary } from "../../../api/teams";
 import type { League } from "../../../types/league";
 import { leaguePhase, type CompetitionPhase } from "../../../lib/competitionStatus";
+import { CompetitionFilters } from "./CompetitionFilters";
 import { JoinTeamModal } from "./JoinTeamModal";
 import { PhaseBadge, VisibilityBadge } from "../../../components/CompetitionBadges";
-
-const VISIBILITY_OPTIONS = [
-  { label: "Hamısı", value: "" },
-  { label: "İctimai", value: "PUBLIC" },
-  { label: "Özəl", value: "PRIVATE" },
-];
-
-const STATUS_OPTIONS = [
-  { label: "Hamısı", value: "" },
-  { label: "Planlaşdırılır", value: "PLANNED" },
-  { label: "Davam edir", value: "ONGOING" },
-  { label: "Başa çatıb", value: "FINISHED" },
-];
 
 export function LeagueList({
   items,
@@ -86,20 +74,13 @@ export function LeagueList({
   return (
     <div className="mt-6">
       <p className="mb-3 text-sm text-secondary">{hint}</p>
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <SelectField
-          label="Liqa növü"
-          value={visibilityFilter}
-          onChange={setVisibilityFilter}
-          options={VISIBILITY_OPTIONS}
-        />
-        <SelectField
-          label="Status"
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={STATUS_OPTIONS}
-        />
-      </div>
+      <CompetitionFilters
+        typeLabel="Liqa növü"
+        visibility={visibilityFilter}
+        status={statusFilter}
+        onVisibilityChange={setVisibilityFilter}
+        onStatusChange={setStatusFilter}
+      />
 
       <p className="mb-4 text-sm text-secondary">
         Liqada iştirak etmək üçün dəvət göndərin.

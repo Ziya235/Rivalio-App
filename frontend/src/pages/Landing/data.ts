@@ -107,12 +107,8 @@ export const TESTIMONIALS = [
 
 export const FAQS = [
   {
-    q: 'Rivalio nədir?',
-    a: 'Rivalio, oyunçuların müxtəlif idman növləri üzrə rəqib, komanda yoldaşı və idman partnyoru tapmasına kömək edən sosial idman platformasıdır.',
-  },
-  {
     q: 'Rivalio nədir və necə istifadə edə bilərəm?',
-    a: 'Rivalio həvəskar futbolçuları, komandaları və liqaları bir araya gətirən idman platformasıdır. Platformada komanda yarada, oyunçular tapa, liqalara qoşula, çempionatları izləyə və digər komandalarla rəqabət apara bilərsən. Məqsədimiz hər oyunu yeni bir fürsətə çevirməkdir — Play. Compete. Become a Rival.',
+    a: 'Rivalio müxtəlif idman növləri üzrə rəqib, komanda yoldaşı və idman partnyoru tapmağa kömək edən sosial idman platformasıdır: həvəskar oyunçuları, komandaları və liqaları bir araya gətirir. Platformada komanda yarada, oyunçular tapa, liqalara qoşula, çempionatları izləyə və digər komandalarla rəqabət apara bilərsən. Məqsədimiz hər oyunu yeni bir fürsətə çevirməkdir — Play. Compete. Become a Rival.',
   },
   {
     q: 'Platformada necə komanda yarada bilərəm?',

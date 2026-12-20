@@ -1,6 +1,6 @@
 import { MapPin, Plus, Users } from "lucide-react";
 import { Button, Card, Badge, EmptyState } from "../../../components/ui";
-import { mediaUrl } from "../../../api/base";
+import { TeamCrest } from "../../../components/TeamCrest";
 import type { TeamSummary } from "../../../api/teams";
 
 export function TeamTab({
@@ -45,17 +45,7 @@ export function TeamTab({
                 onClick={() => onOpenTeam(team.id)}
               >
                 <div className="flex items-start gap-3">
-                  {team.logo ? (
-                    <img
-                      src={mediaUrl(team.logo)}
-                      alt=""
-                      className="w-12 h-12 rounded-md object-cover"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-md flex items-center justify-center font-bold shrink-0 bg-brand-muted text-brand">
-                      {team.name.slice(0, 1)}
-                    </div>
-                  )}
+                  <TeamCrest name={team.name} logo={team.logo} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-primary">

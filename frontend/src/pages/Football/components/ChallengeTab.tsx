@@ -12,7 +12,8 @@ import {
   X,
 } from "lucide-react";
 import { Button, SelectField, Badge, EmptyState } from "../../../components/ui";
-import { mediaUrl } from "../../../api/base";
+import { ActionMenu } from "../../../components/ActionMenu";
+import { TeamCrest } from "../../../components/TeamCrest";
 import type { TeamSummary } from "../../../api/teams";
 import type { Challenge } from "../../../api/social";
 import { formatMatchDateTime } from "../helpers";
@@ -134,7 +135,7 @@ export function ChallengeTab({
                     key={c.id}
                     className="rounded-lg border p-5 border-default bg-surface-1"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className={`flex items-start justify-between gap-3 ${isHost ? "" : "flex-wrap"}`}>
                       <div className="min-w-0">
                         <h3 className="font-semibold flex items-center gap-2 text-primary">
                           <Swords size={16} className="shrink-0 text-brand" />
@@ -162,15 +163,17 @@ export function ChallengeTab({
                         ) : null}
                       </div>
                       {isHost && c.status === "OPEN" ? (
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          disabled={busy}
-                          onClick={() => onClose(c.id)}
-                        >
-                          <Trash2 size={14} />
-                          Elanı sil
-                        </Button>
+                        <ActionMenu
+                          items={[
+                            {
+                              label: "Elanı sil",
+                              icon: <Trash2 />,
+                              danger: true,
+                              disabled: busy,
+                              onClick: () => onClose(c.id),
+                            },
+                          ]}
+                        />
                       ) : null}
                       {!isHost ? (
                         c.myRequest?.status === "PENDING" && c.myRequest.id ? (
@@ -260,25 +263,7 @@ export function ChallengeTab({
                                     key={r.id}
                                     className="flex flex-wrap items-center gap-2.5 px-3 py-2"
                                   >
-                                    {r.team.logo ? (
-                                      <img
-                                        src={mediaUrl(r.team.logo)}
-                                        alt=""
-                                        className="h-8 w-8 shrink-0 rounded-md object-cover"
-                                      />
-                                    ) : requester?.image ? (
-                                      <img
-                                        src={mediaUrl(requester.image)}
-                                        alt=""
-                                        className="h-8 w-8 shrink-0 rounded-full object-cover"
-                                      />
-                                    ) : (
-                                      <div
-                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs font-semibold bg-brand-muted text-brand"
-                                      >
-                                        {r.team.name.slice(0, 1).toUpperCase()}
-                                      </div>
-                                    )}
+                                    <TeamCrest name={r.team.name} logo={r.team.logo || requester?.image} size="sm" />
                                     <div className="min-w-32 flex-1">
                                       <p
                                         className="truncate text-sm font-medium text-primary"

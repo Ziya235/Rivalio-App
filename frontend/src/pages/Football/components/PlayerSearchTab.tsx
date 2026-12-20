@@ -10,8 +10,8 @@ import {
   Trash2,
   UserPlus,
   X, UserSearch } from "lucide-react";
-import { Button, Badge, EmptyState } from "../../../components/ui";
-import { mediaUrl } from "../../../api/base";
+import { Avatar, Button, Badge, EmptyState } from "../../../components/ui";
+import { ActionMenu } from "../../../components/ActionMenu";
 import type { PlayerSearch } from "../../../api/social";
 import { formatMatchDateTime } from "../helpers";
 import { MetaChip } from "./MetaChip";
@@ -120,7 +120,7 @@ export function PlayerSearchTab({
                     className="rounded-lg border p-5 border-default bg-surface-1"
                   >
                   <div className="flex flex-col gap-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className={`flex items-start justify-between gap-3 ${section.mine ? "" : "flex-wrap"}`}>
                       <div className="min-w-0">
                         <h3 className="font-semibold text-lg text-primary">
                           <button
@@ -151,15 +151,17 @@ export function PlayerSearchTab({
                       {(s.hostTeam.captainId === userId ||
                         s.createdById === userId) &&
                       s.status === "OPEN" ? (
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          disabled={busy}
-                          onClick={() => onClose(s.id)}
-                        >
-                          <Trash2 size={14} />
-                          Elanı sil
-                        </Button>
+                        <ActionMenu
+                          items={[
+                            {
+                              label: "Elanı sil",
+                              icon: <Trash2 />,
+                              danger: true,
+                              disabled: busy,
+                              onClick: () => onClose(s.id),
+                            },
+                          ]}
+                        />
                       ) : null}
                       {!(
                         s.hostTeam.captainId === userId ||
@@ -243,21 +245,7 @@ export function PlayerSearchTab({
                                           key={r.id}
                                           className="flex flex-wrap items-center gap-2.5 px-3 py-2"
                                         >
-                                          {r.user.image ? (
-                                            <img
-                                              src={mediaUrl(r.user.image)}
-                                              alt=""
-                                              className="h-8 w-8 shrink-0 rounded-full object-cover"
-                                            />
-                                          ) : (
-                                            <div
-                                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-brand-muted text-brand"
-                                            >
-                                              {(r.user.firstName || r.user.username)
-                                                .slice(0, 1)
-                                                .toUpperCase()}
-                                            </div>
-                                          )}
+                                          <Avatar name={fullName || r.user.username} src={r.user.image || undefined} size="sm" />
                                           <div className="min-w-32 flex-1">
                                             <p
                                               className="truncate text-sm font-medium text-primary"

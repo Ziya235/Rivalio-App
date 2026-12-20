@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { MapPin, Users, UserPlus, Trophy } from "lucide-react";
-import { Button, Input } from "../components/ui";
+import { Avatar, Badge, Button, Input } from "../components/ui";
+import { Breadcrumbs } from "../components/Breadcrumbs";
+import { TeamCrest } from "../components/TeamCrest";
 import {
   fetchTeam,
   invitePlayerToTeam,
   removeTeamPlayer,
   type TeamDetail,
 } from "../api/teams";
-import { mediaUrl } from "../api/base";
 import { useAuth } from "../context/AuthContext";
 import { userFacingChampLabel } from "../lib/championshipUi";
 import { SkeletonPage } from "../components/Skeleton";
@@ -124,20 +125,18 @@ export default function TeamDetailPage() {
   return (
     <div className="min-h-screen pt-24 pb-20 bg-bg">
       <div className="max-w-[900px] mx-auto px-4 sm:px-6">
+        <Breadcrumbs
+          className="mb-6"
+          items={[
+            { label: "Futbol", to: "/sports/football" },
+            { label: "Komandalar", to: "/sports/football?tab=team" },
+            { label: team.name },
+          ]}
+        />
         <div className="flex items-start gap-4 mb-8">
-          {team.logo ? (
-            <img
-              src={mediaUrl(team.logo)}
-              alt=""
-              className="w-16 h-16 rounded-lg object-cover"
-            />
-          ) : (
-            <div className="w-16 h-16 rounded-lg flex items-center justify-center text-2xl font-bold bg-brand-muted text-brand">
-              {team.name.slice(0, 1)}
-            </div>
-          )}
-          <div className="flex-1">
-            <h1 className="font-display text-h2 sm:text-h1 text-primary">
+          <TeamCrest name={team.name} logo={team.logo} size="lg" />
+          <div className="min-w-0 flex-1">
+            <h1 className="[overflow-wrap:anywhere] font-display text-h2 sm:text-h1 text-primary">
               {team.name}
             </h1>
             <div className="flex flex-wrap gap-3 text-sm mt-2 text-secondary">
@@ -179,7 +178,7 @@ export default function TeamDetailPage() {
                 >
                   {stat.value}
                 </div>
-                <div className="mt-1 text-xs text-tertiary">{stat.label}</div>
+                <div className="mt-1 text-sm text-secondary">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -187,6 +186,86 @@ export default function TeamDetailPage() {
             Public və private liqalardakı, həmçinin çempionatlardakı bitmiş oyunlar
           </p>
         </div>
+
+        <div className="mb-8 rounded-lg border overflow-hidden border-default bg-surface-1">
+          <div className="px-4 py-3 border-b border-default">
+            <h2 className="font-semibold text-primary">Heyət</h2>
+          </div>
+          <ul className="divide-y divide-default">
+            {team.players.map((p) => (
+              <li
+                key={p.id}
+                className="flex items-center gap-3 px-4 py-3"
+              >
+                <Avatar name={`${p.firstName} ${p.lastName}`.trim()} src={p.photo || undefined} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-primary">
+                    <Link
+                      to={`/players/${p.id}`}
+                      className="hover:text-brand"
+                    >
+                    {p.firstName} {p.lastName}
+                    </Link>
+                    {p.userId === team.captainId ? (
+                      <Badge className="ml-2">Kapitan</Badge>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-tertiary">
+                    {p.user?.username ? `@${p.user.username}` : "—"}
+                    {/* {p.position ? ` · ${p.position}` : ""} */}
+                  </p>
+                </div>
+                {isCaptain && p.userId !== team.captainId ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleRemove(
+                        p.id,
+                        `${p.firstName} ${p.lastName}`,
+                      )
+                    }
+                    className="text-xs text-danger hover:underline"
+                  >
+                    Sil
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {isCaptain ? (
+          <form
+            onSubmit={(e) => void handleAdd(e)}
+            className="mb-8 rounded-lg border p-4 space-y-3 border-default bg-surface-1"
+          >
+            <h2 className="text-sm font-semibold flex items-center gap-2 text-primary">
+              <UserPlus size={14} />
+              Oyunçuya komanda dəvəti göndər
+            </h2>
+            <Input
+              label="Username"
+              placeholder="oyunçu_username"
+              value={username}
+              onChange={setUsername}
+            />
+            <Input
+              label="Dəvət mesajı"
+              placeholder="Komandamıza qoşulmaq istəyirsən?"
+              value={message}
+              onChange={setMessage}
+            />
+            {formError ? (
+              <p className="text-sm text-danger">{formError}</p>
+            ) : null}
+            {formSuccess ? (
+              <p className="text-sm text-success">{formSuccess}</p>
+            ) : null}
+            <Button type="submit" disabled={adding} size="sm">
+              {adding ? "Göndərilir..." : "Dəvət göndər"}
+            </Button>
+          </form>
+        ) : null}
 
         {team.leagueMemberships.length > 0 ? (
           <div className="mb-8 rounded-lg border p-4 border-default bg-surface-1">
@@ -236,86 +315,6 @@ export default function TeamDetailPage() {
           </div>
         ) : null}
 
-        {isCaptain ? (
-          <form
-            onSubmit={(e) => void handleAdd(e)}
-            className="mb-8 rounded-lg border p-4 space-y-3 border-default bg-surface-1"
-          >
-            <h2 className="text-sm font-semibold flex items-center gap-2 text-primary">
-              <UserPlus size={14} />
-              Oyunçuya komanda dəvəti göndər
-            </h2>
-            <Input
-              label="Username"
-              placeholder="oyunçu_username"
-              value={username}
-              onChange={setUsername}
-            />
-            <Input
-              label="Dəvət mesajı"
-              placeholder="Komandamıza qoşulmaq istəyirsən?"
-              value={message}
-              onChange={setMessage}
-            />
-            {formError ? (
-              <p className="text-sm text-danger">{formError}</p>
-            ) : null}
-            {formSuccess ? (
-              <p className="text-sm text-success">{formSuccess}</p>
-            ) : null}
-            <Button type="submit" disabled={adding} size="sm">
-              {adding ? "Göndərilir..." : "Dəvət göndər"}
-            </Button>
-          </form>
-        ) : null}
-
-        <div className="rounded-lg border overflow-hidden border-default bg-surface-1">
-          <div className="px-4 py-3 border-b border-default">
-            <h2 className="font-semibold text-primary">Heyət</h2>
-          </div>
-          <ul className="divide-y divide-default">
-            {team.players.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-center justify-between gap-3 px-4 py-3"
-              >
-                <div>
-                  <p className="font-medium text-primary">
-                    <Link
-                      to={`/players/${p.id}`}
-                      className="hover:text-brand"
-                    >
-                    {p.firstName} {p.lastName}
-                    </Link>
-                    {p.userId === team.captainId ? (
-                      <span className="ml-2 text-xs tracking-wide text-brand">
-                        Kapitan
-                      </span>
-                    ) : null}
-                  </p>
-                  <p className="text-xs text-tertiary">
-                    {p.user?.username ? `@${p.user.username}` : "—"}
-                    {/* {p.position ? ` · ${p.position}` : ""} */}
-                  </p>
-                </div>
-                {isCaptain && p.userId !== team.captainId ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void handleRemove(
-                        p.id,
-                        `${p.firstName} ${p.lastName}`,
-                      )
-                    }
-                    className="text-xs text-danger hover:underline"
-                  >
-                    Sil
-                  </button>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </div>
   );

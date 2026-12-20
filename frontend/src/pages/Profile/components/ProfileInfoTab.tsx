@@ -1,5 +1,7 @@
 import { Check, Pencil, X } from 'lucide-react'
 import { Button, Input } from '../../../components/ui'
+import { InfoList } from '../../../components/InfoList'
+import { formatDate } from '../../PlayerProfile/helpers'
 import type { ProfileForm } from '../helpers'
 
 export function ProfileInfoTab({
@@ -49,100 +51,108 @@ export function ProfileInfoTab({
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-3 px-5 pb-5 sm:px-6">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Input
-            className={field}
-            label="İstifadəçi adı"
-            value={profileForm.username}
-            onChange={(v) => onUpdate('username', v.replace(/^@/, '').replace(/\s/g, '').toLowerCase())}
-            readOnly={!editing}
-          />
-          <Input
-            className={field}
-            label="Email"
-            type="email"
-            value={profileForm.email}
-            onChange={(v) => onUpdate('email', v)}
-            readOnly={!editing}
+      {!editing ? (
+        <div className="px-5 pb-2 sm:px-6">
+          <InfoList
+            items={[
+              { label: 'İstifadəçi adı', value: profileForm.username && `@${profileForm.username}` },
+              { label: 'Email', value: profileForm.email },
+              { label: 'Ad', value: profileForm.firstName },
+              { label: 'Soyad', value: profileForm.lastName },
+              { label: 'Doğum tarixi', value: formatDate(profileForm.dateOfBirth) },
+              { label: 'Yaş', value: age !== null ? String(age) : null },
+              { label: 'İş yeri', value: profileForm.workplace },
+              { label: 'Oxuduğunuz yer', value: profileForm.school },
+              { label: 'Bio', value: profileForm.bio, wide: true },
+            ]}
           />
         </div>
+      ) : (
+        <div className="flex flex-col gap-3 px-5 pb-5 sm:px-6">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Input
+              className={field}
+              label="İstifadəçi adı"
+              value={profileForm.username}
+              onChange={(v) => onUpdate('username', v.replace(/^@/, '').replace(/\s/g, '').toLowerCase())}
+            />
+            <Input
+              className={field}
+              label="Email"
+              type="email"
+              value={profileForm.email}
+              onChange={(v) => onUpdate('email', v)}
+            />
+          </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Input
-            className={field}
-            label="Ad"
-            value={profileForm.firstName}
-            onChange={(v) => onUpdate('firstName', v)}
-            readOnly={!editing}
-          />
-          <Input
-            className={field}
-            label="Soyad"
-            value={profileForm.lastName}
-            onChange={(v) => onUpdate('lastName', v)}
-            readOnly={!editing}
-          />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Input
+              className={field}
+              label="Ad"
+              value={profileForm.firstName}
+              onChange={(v) => onUpdate('firstName', v)}
+            />
+            <Input
+              className={field}
+              label="Soyad"
+              value={profileForm.lastName}
+              onChange={(v) => onUpdate('lastName', v)}
+            />
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Input
+              className={field}
+              label="Doğum tarixi"
+              type="date"
+              value={profileForm.dateOfBirth}
+              onChange={(v) => onUpdate('dateOfBirth', v)}
+            />
+            <Input
+              className={field}
+              label="Yaş"
+              value={age !== null ? String(age) : '—'}
+              onChange={() => {}}
+              readOnly
+            />
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Input
+              className={field}
+              label="İş yeri"
+              placeholder="Şirkət adı"
+              value={profileForm.workplace}
+              onChange={(v) => onUpdate('workplace', v)}
+            />
+            <Input
+              className={field}
+              label="Oxuduğunuz yer"
+              placeholder="Universitet"
+              value={profileForm.school}
+              onChange={(v) => onUpdate('school', v)}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="profile-bio" className="text-sm font-medium text-primary">Bio</label>
+            <textarea
+              id="profile-bio"
+              value={profileForm.bio}
+              onChange={(e) => onUpdate('bio', e.target.value)}
+              rows={2}
+              placeholder="Özünüz haqqında qısa məlumat..."
+              className="w-full rounded-md px-4 py-2 text-sm resize-none bg-surface-2 border border-default text-primary placeholder:text-tertiary"
+            />
+          </div>
+
+          {error ? (
+            <p className="text-sm text-danger bg-danger-muted border border-danger/30 rounded-md px-4 py-2.5">
+              {error}
+            </p>
+          ) : null}
         </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Input
-            className={field}
-            label="Doğum tarixi"
-            type="date"
-            value={profileForm.dateOfBirth}
-            onChange={(v) => onUpdate('dateOfBirth', v)}
-            readOnly={!editing}
-          />
-          <Input
-            className={field}
-            label="Yaş"
-            value={age !== null ? String(age) : '—'}
-            onChange={() => {}}
-            readOnly
-          />
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Input
-            className={field}
-            label="İş yeri"
-            placeholder="Şirkət adı"
-            value={profileForm.workplace}
-            onChange={(v) => onUpdate('workplace', v)}
-            readOnly={!editing}
-          />
-          <Input
-            className={field}
-            label="Oxuduğunuz yer"
-            placeholder="Universitet"
-            value={profileForm.school}
-            onChange={(v) => onUpdate('school', v)}
-            readOnly={!editing}
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="profile-bio" className="text-sm font-medium text-primary">Bio</label>
-          <textarea
-            id="profile-bio"
-            value={profileForm.bio}
-            onChange={(e) => onUpdate('bio', e.target.value)}
-            readOnly={!editing}
-            rows={2}
-            placeholder="Özünüz haqqında qısa məlumat..."
-            className={`w-full rounded-md px-4 py-2 text-sm resize-none ${
-              `bg-surface-2 border border-default text-primary placeholder:text-tertiary ${editing ? 'focus:outline-none focus:border-brand/30' : 'opacity-70 cursor-default'}`
-            }`}
-          />
-        </div>
-
-        {error ? (
-          <p className="text-sm text-danger bg-danger-muted border border-danger/30 rounded-md px-4 py-2.5">
-            {error}
-          </p>
-        ) : null}
-      </div>
+      )}
 
       {editing ? (
         <div

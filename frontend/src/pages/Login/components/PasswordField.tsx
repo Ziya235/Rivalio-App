@@ -13,9 +13,15 @@ export function PasswordField({
 }) {
   return (
     <div>
-      <label htmlFor="login-password" className="text-sm font-medium block mb-1.5 text-primary">
-        Şifrə
-      </label>
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <label htmlFor="login-password" className="text-sm font-medium text-primary">
+          Şifrə
+        </label>
+        {/* There is no password reset page yet. */}
+        <button type="button" disabled title="Tezliklə" className="cursor-not-allowed text-sm text-tertiary">
+          Şifrəni unutdum
+        </button>
+      </div>
       <div className="relative">
         <input
           id="login-password"
