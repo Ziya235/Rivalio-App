@@ -51,17 +51,20 @@ export function StatCard({
   loading?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-default bg-surface-1 p-4 shadow-card">
-      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-brand-muted text-brand">
-        {icon}
+    <div className="rounded-lg border border-default bg-surface-1 p-3 shadow-card sm:p-4">
+      {/* Narrow screens: icon beside the number, so the cards stay one short row. */}
+      <div className="flex items-center gap-2 sm:block">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-brand-muted text-brand sm:mb-3 sm:h-9 sm:w-9 sm:rounded-md">
+          {icon}
+        </div>
+        {loading ? (
+          <Skeleton className="h-7 w-10 sm:w-12" />
+        ) : (
+          <p className="text-xl font-extrabold tabular-nums text-primary sm:text-2xl">{value}</p>
+        )}
       </div>
-      {loading ? (
-        <Skeleton className="h-7 w-12" />
-      ) : (
-        <p className="text-2xl font-extrabold text-primary">{value}</p>
-      )}
-      <p className="mt-0.5 text-sm font-medium text-secondary">{label}</p>
-      {sub && !loading ? <p className="mt-0.5 text-xs text-tertiary">{sub}</p> : null}
+      <p className="mt-1 text-xs font-medium text-secondary sm:mt-0.5 sm:text-sm">{label}</p>
+      {sub && !loading ? <p className="mt-0.5 hidden text-xs text-tertiary sm:block">{sub}</p> : null}
     </div>
   );
 }

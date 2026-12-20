@@ -25,7 +25,7 @@ export function LeagueStats({ leagues, loading }: { leagues: League[]; loading: 
   const teams = leagues.reduce((sum, league) => sum + league._count.teams, 0);
 
   return (
-    <div className="mb-6 grid gap-4 sm:grid-cols-3">
+    <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
       <StatCard
         loading={loading}
         label="İctimai liqalar"

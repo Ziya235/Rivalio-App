@@ -451,7 +451,8 @@ export default function NotificationBell({
             return !current;
           });
         }}
-        className={`relative p-2 rounded-md transition-all ${iconButton}`}
+        className={`relative flex h-9 w-9 items-center justify-center rounded-md transition-colors ${iconButton}`}
+        aria-expanded={open}
         aria-label="Bildirişlər"
       >
         <Bell size={18} />
@@ -464,7 +465,7 @@ export default function NotificationBell({
 
       {open && (
         <div
-          className={`absolute right-0 top-full mt-2 w-[360px] max-w-[calc(100vw-2rem)] rounded-lg border shadow-overlay overflow-hidden z-50 ${panel}`}
+          className={`fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px] rounded-lg border shadow-overlay overflow-hidden z-50 ${panel}`}
         >
           <div
             className="flex items-center px-4 py-3 border-b border-default"

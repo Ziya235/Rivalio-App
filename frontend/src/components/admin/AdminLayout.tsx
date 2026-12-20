@@ -220,18 +220,28 @@ export function AdminLayout() {
           >
             <Menu className="h-5 w-5" />
           </button>
+          <Link to="/admin/football/leagues" className="ml-2 flex items-center gap-2 lg:hidden">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand text-sm font-black text-on-brand">
+              R
+            </span>
+            <span className="text-lg font-extrabold tracking-tight text-primary">
+              Rival<span className="text-brand">io</span>
+            </span>
+          </Link>
           <div className="hidden items-center gap-6 text-sm font-medium text-secondary lg:flex">
             <span className="text-primary">Admin paneli</span>
           </div>
           <div className="ml-auto flex items-center gap-3">
             <NotificationBell />
-            <div className="text-right">
+            <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold text-primary">
                 {user.firstName} {user.lastName}
               </p>
               <p className="text-xs text-secondary">Admin</p>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-muted text-sm font-bold text-brand">
+            <span
+              title={`${user.firstName} ${user.lastName}`.trim()}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-muted sm:h-10 sm:w-10 text-sm font-bold text-brand">
               {user.firstName.slice(0, 1).toUpperCase()}
             </span>
           </div>

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 /** Placeholder shapes shown while data loads, sized like the content they stand for. */
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <span aria-hidden="true" className={`block animate-pulse rounded-sm bg-surface-3 ${className}`} />
+  return <span aria-hidden="true" className={`block animate-pulse bg-surface-3 ${className.includes('rounded-') ? '' : 'rounded-sm'} ${className}`} />
 }
 
 function Loading({ children, className = '' }: { children: ReactNode; className?: string }) {

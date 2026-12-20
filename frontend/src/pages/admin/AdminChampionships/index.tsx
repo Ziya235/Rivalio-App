@@ -57,7 +57,7 @@ export function AdminChampionshipsPage() {
       subtitle="Futbol çempionatlarını yaradın və qrup/playoff mərhələlərini idarə edin."
       action={<CreateChampionshipButton onClick={() => setModalOpen(true)} />}
     >
-      <div className="mb-6 grid gap-4 sm:grid-cols-2">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4">
         <StatCard
           loading={loading}
           label="Cəmi"
