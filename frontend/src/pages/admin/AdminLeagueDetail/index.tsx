@@ -159,7 +159,7 @@ export function AdminLeagueDetailPage() {
           ]);
         const found = leagues.find((item) => item.id === leagueId) || null;
         if (!found) {
-          setError("Liqa tapılmadı və ya giriş icazəniz yoxdur");
+          setError("Liqa tapılmadı və ya giriş icazən yoxdur");
           setLeague(null);
           setStandings([]);
           setMatches([]);
@@ -308,7 +308,7 @@ export function AdminLeagueDetailPage() {
   const handleInvite = async (event: FormEvent) => {
     event.preventDefault();
     if (!pickerTeamId) {
-      setFormError("Komanda seçin");
+      setFormError("Komanda seç");
       return;
     }
     setSubmitting(true);
@@ -405,7 +405,7 @@ export function AdminLeagueDetailPage() {
       return;
     }
     if (isKickoffTooSoon(scheduleAt)) {
-      setScheduleError("Oyun vaxtı keçmişdə ola bilməz. Ən azı 1 saat sonra seçin.");
+      setScheduleError("Oyun vaxtı keçmişdə ola bilməz. Ən azı 1 saat sonra seç.");
       return;
     }
     setScheduleSubmitting(true);
@@ -631,7 +631,7 @@ export function AdminLeagueDetailPage() {
               Gözləyən dəvətlər ({pendingInvites.length})
             </h2>
             <p className="text-xs text-secondary">
-              Kapitanın təsdiqini gözləyən dəvətlər. Ləğv etsəniz, komanda artıq qəbul edə
+              Kapitanın təsdiqini gözləyən dəvətlər. Ləğv etsən, komanda artıq qəbul edə
               bilməz. Liqa bu dəvətlər qəbul olunmadan və ya ləğv edilmədən başladılmır.
             </p>
           </div>
@@ -742,7 +742,7 @@ export function AdminLeagueDetailPage() {
                   setPickerTeamId("");
                   setFormError(null);
                 }}
-                placeholder="Komanda adını yazın..."
+                placeholder="Komanda adını yaz..."
                 autoComplete="off"
                 autoFocus
               />
@@ -863,7 +863,7 @@ export function AdminLeagueDetailPage() {
               className={inputClass}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              placeholder="Liqamıza qoşulun..."
+              placeholder="Liqamıza qoşul..."
             />
           </Field>
           {formError ? <p className="mb-2 text-sm text-danger">{formError}</p> : null}
@@ -883,14 +883,14 @@ export function AdminLeagueDetailPage() {
               onClick={() => void handleDelete()}
               className={buttonClass("danger", "md")}
             >
-              {deletingId != null ? "Gözləyin..." : "Sil"}
+              {deletingId != null ? "Gözlə..." : "Sil"}
             </button>
           </>
         }
       >
         <p className="text-sm leading-relaxed text-secondary">
           <span className="font-semibold text-primary">{deleteTarget?.name}</span> komandasını
-          silməyə əminsiniz?
+          silməyə əminsən?
         </p>
         <p className="mt-2 text-xs text-secondary">
           Komanda liqadan çıxarılacaq, sistemdən silinməyəcək.

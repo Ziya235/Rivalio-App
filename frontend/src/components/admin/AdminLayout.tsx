@@ -262,7 +262,7 @@ export function AdminLayout() {
             </span>
           </Link>
           <div className="hidden items-center gap-6 text-sm font-medium text-secondary lg:flex">
-            <span className="text-primary">Admin paneli</span>
+            <span className="text-primary">Admin panel</span>
           </div>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <button

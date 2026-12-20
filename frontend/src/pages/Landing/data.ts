@@ -23,22 +23,22 @@ export const FEATURES = [
   {
     icon: UserPlus,
     title: 'Komandaya qoşul',
-    desc: 'Public komandaları kəşf et və həmin komandada oynamaq üçün request göndər.',
+    desc: 'İctimai komandaları kəşf et və həmin komandada oynamaq üçün sorğu göndər.',
   },
   {
     icon: Swords,
     title: 'Rəqib tap',
-    desc: 'Komandan üçün digər komandaları tap və oyun keçirmək üçün challenge request göndər.',
+    desc: 'Komandan üçün digər komandaları tap və oyun keçirmək üçün çağırış göndər.',
   },
   {
     icon: Trophy,
     title: 'Liqalara qoşul',
-    desc: 'Public liqaları kəşf et, qoşulduğun private liqaları gör və standings məlumatlarını izlə.',
+    desc: 'İctimai liqaları kəşf et, qoşulduğun özəl liqaları gör və turnir cədvəlini izlə.',
   },
   {
     icon: BarChart2,
     title: 'Statistikaları izlə',
-    desc: 'Komandaların xallarını, oyun nəticələrini, qələbə, məğlubiyyət, qol və assist məlumatlarını izlə.',
+    desc: 'Komandaların xallarını, oyun nəticələrini, qələbə, məğlubiyyət, qol və asist məlumatlarını izlə.',
   },
   {
     icon: MessageCircle,
@@ -88,7 +88,7 @@ export const TESTIMONIALS = [
     rating: 5,
   },
   {
-    text: 'Bir gündə rəqib komanda tapıb oyun təşkil edə bildik. Platform çox rahat işləyir.',
+    text: 'Bir gündə rəqib komanda tapıb oyun təşkil edə bildik. Platforma çox rahat işləyir.',
     name: 'Tural Həsənov',
     city: 'Gəncə',
     sport: 'Futbol',
@@ -112,19 +112,19 @@ export const FAQS = [
   },
   {
     q: 'Platformada necə komanda yarada bilərəm?',
-    a: 'Qeydiyyatdan keçdikdən sonra "Komanda Yarat" düyməsinə klikləyin, idman növünü, komanda adını və digər məlumatları doldurun.',
+    a: 'Qeydiyyatdan keçdikdən sonra "Komanda Yarat" düyməsinə kliklə, idman növünü, komanda adını və digər məlumatları doldur.',
   },
   {
     q: 'Komandaya necə qoşula bilərəm?',
-    a: 'Komandalar bölməsindən istədiyiniz komandanı tapın və "Qoşulmaq üçün request göndər" düyməsinə klikləyin. Komanda kapitanı sorğunuzu qəbul edəcək.',
+    a: 'Komandalar bölməsindən istədiyin komandanı tap və "Qoşulmaq üçün sorğu göndər" düyməsinə kliklə. Komanda kapitanı sorğunu qəbul edəcək.',
   },
   {
-    q: 'Private liqaları kim görə bilər?',
-    a: 'Private liqalar yalnız həmin liqaya üzv olan istifadəçilərə görünür. Üzv olmayanlar yalnız liqanın adını görə bilər.',
+    q: 'Özəl liqaları kim görə bilər?',
+    a: 'Özəl liqalar yalnız həmin liqaya üzv olan istifadəçilərə görünür. Üzv olmayanlar yalnız liqanın adını görə bilər.',
   },
   {
     q: 'Digər istifadəçilərlə necə mesajlaşa bilərəm?',
-    a: 'Dostluğunuzda olan şəxslərlə birbaşa chat əlaqəsi qura bilərsiniz. Komanda üzvləri üçün ayrıca qrup chat yaradılır.',
+    a: 'Dostlarınla birbaşa yazışa bilərsən. Komanda üzvləri üçün ayrıca qrup chat yaradılır.',
   },
   {
     q: 'Rivalio bütün idman növlərini dəstəkləyir?',

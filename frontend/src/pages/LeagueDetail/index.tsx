@@ -269,9 +269,9 @@ export default function LeagueDetailPage() {
             <PhaseBadge phase={leaguePhase(league.status)} />
             <VisibilityBadge visibility={league.visibility} />
           </div>
-          <p className={`text-sm ${muted}`}>
-            {league.description ? ` · ${league.description}` : ""}
-          </p>
+          {league.description ? (
+            <p className={`text-sm ${muted}`}>{league.description}</p>
+          ) : null}
         </div>
 
         <Tabs tabs={TABS} active={activeTab} onChange={setTab} className="mb-5" />

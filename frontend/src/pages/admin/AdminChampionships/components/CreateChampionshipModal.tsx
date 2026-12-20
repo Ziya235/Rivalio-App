@@ -157,14 +157,14 @@ export function CreateChampionshipModal({
                 handleFormatChange(event.target.value as ChampionshipFormat)
               }
             >
-              <option value="GROUP_AND_PLAYOFF">Qrup + Playoff</option>
-              <option value="PLAYOFF_ONLY">Yalnız Playoff</option>
+              <option value="GROUP_AND_PLAYOFF">Qrup + Pley-off</option>
+              <option value="PLAYOFF_ONLY">Yalnız Pley-off</option>
             </Select>
           </Field>
           <p className="col-span-2 -mt-1 mb-3 text-xs leading-snug text-secondary">
             {format === "PLAYOFF_ONLY"
               ? "Yalnız 4, 8 və ya 16 komanda. Başladıqda mərhələlər komanda sayına görə yaranır."
-              : "Əvvəl qrup mərhələsi, sonra playoff. Komandalar 6–20 aralığında əlavə olunur."}
+              : "Əvvəl qrup mərhələsi, sonra pley-off. Komandalar 6–20 aralığında əlavə olunur."}
           </p>
           {format === "PLAYOFF_ONLY" ? (
             <Field label="Komanda sayı" required>

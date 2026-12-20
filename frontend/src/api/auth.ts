@@ -25,7 +25,7 @@ async function parseJson<T>(res: Response): Promise<T> {
   const data = await res.json();
   if (!res.ok) {
     throw new Error(
-      (data as { message?: string }).message || "Something went wrong",
+      (data as { message?: string }).message || "Xəta baş verdi. Yenidən cəhd et.",
     );
   }
   return data as T;

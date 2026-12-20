@@ -52,7 +52,7 @@ export function AdminChampionshipsPage() {
   return (
     <AdminPageShell
       title="Çempionatlar"
-      subtitle="Futbol çempionatlarını yaradın və qrup/playoff mərhələlərini idarə edin."
+      subtitle="Futbol çempionatlarını yarat və qrup/pley-off mərhələlərini idarə et."
       action={<CreateChampionshipButton onClick={() => setModalOpen(true)} />}
     >
       <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4">

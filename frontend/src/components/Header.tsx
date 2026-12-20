@@ -189,12 +189,12 @@ export default function Header({
                   onClick={() => navigate('/admin')}
                   size="sm"
                   variant="secondary"
-                  aria-label="Admin Panel"
-                  title="Admin Panel"
+                  aria-label="Admin panel"
+                  title="Admin panel"
                   className="max-lg:hidden max-xl:w-9 max-xl:px-0"
                 >
                   <Shield size={15} />
-                  <span className="hidden xl:inline">Admin Panel</span>
+                  <span className="hidden xl:inline">Admin panel</span>
                 </Button>
               ) : null}
 
@@ -292,7 +292,7 @@ export default function Header({
                               className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-md transition-all text-primary hover:bg-surface-3"
                             >
                               <Shield size={15} />
-                              Admin Panel
+                              Admin panel
                             </button>
                           )}
                           <button
@@ -412,7 +412,7 @@ export default function Header({
                         className={`${MENU_ROW} ${MENU_ROW_IDLE}`}
                       >
                         <Shield />
-                        Admin Panel
+                        Admin panel
                       </button>
                     ) : null}
                     <button

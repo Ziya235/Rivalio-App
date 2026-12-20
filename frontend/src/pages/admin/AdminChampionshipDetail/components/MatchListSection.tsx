@@ -151,7 +151,7 @@ export function MatchListSection({
                     title={
                       isFixtureReady(match)
                         ? "Oyuna gir"
-                        : "Əvvəlcə vaxt və məkan seçin"
+                        : "Əvvəlcə vaxt və məkan seç"
                     }
                   >
                     Oyuna gir

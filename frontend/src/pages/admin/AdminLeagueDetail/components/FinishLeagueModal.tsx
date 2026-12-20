@@ -58,7 +58,7 @@ export function FinishLeagueModal({
       ) : (
         <div className="space-y-2 text-sm leading-relaxed text-secondary">
           <p className="font-semibold text-primary">
-            Liqanı bitirmək istədiyinizə əminsinizmi?
+            Liqanı bitirmək istədiyinə əminsən?
           </p>
           <p>Bu əməliyyatdan sonra liqa tamamlanmış kimi işarələnəcək.</p>
         </div>

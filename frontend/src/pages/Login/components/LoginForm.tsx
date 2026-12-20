@@ -33,9 +33,9 @@ export function LoginForm() {
   return (
     <>
       <h1 className="font-display text-h2 mb-1 text-primary">
-        Xoş gəldiniz!
+        Xoş gəldin!
       </h1>
-      <p className="text-sm mb-8 text-secondary">Hesabınıza daxil olun</p>
+      <p className="text-sm mb-8 text-secondary">Hesabına daxil ol</p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input

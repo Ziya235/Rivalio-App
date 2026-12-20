@@ -66,7 +66,7 @@ export function ChallengeTab({
           </Button>
         ) : (
           <p className="text-xs text-tertiary">
-            Oyun təklifi yaratmaq üçün komanda kapitanı olmalısınız
+            Oyun təklifi yaratmaq üçün komanda kapitanı olmalısan
           </p>
         )}
       </div>
@@ -205,7 +205,7 @@ export function ChallengeTab({
                                 value={pickedTeamId}
                                 onChange={(value) => onPickTeam(c.id, value)}
                                 options={[
-                                  { label: "Komanda seçin", value: "" },
+                                  { label: "Komanda seç", value: "" },
                                   ...eligibleTeams.map((t) => ({
                                     label: t.name,
                                     value: String(t.id),

@@ -40,14 +40,14 @@ function inviteParts(
   [inKind, toKind]: [string, string],
 ): MessagePart[] {
   if (!team) {
-    return [strong(actor), plain(" sizi "), strong(competition), plain(` ${inKind} iştirak etməyə dəvət etdi.`)];
+    return [strong(actor), plain(" səni "), strong(competition), plain(` ${inKind} iştirak etməyə dəvət etdi.`)];
   }
   const forCaptain = viewerId === team.captainId;
   if (status === "ACCEPTED" || status === "REJECTED") {
     const verb = status === "ACCEPTED" ? "qəbul" : "rədd";
     return forCaptain
-      ? [strong(team.name), plain(" komandanız üçün "), strong(competition), plain(` ${toKind} dəvəti ${verb} etdiniz.`)]
-      : [strong(team.name), plain(" komandası "), strong(competition), plain(` ${inKind} iştirak dəvətinizi ${verb} etdi.`)];
+      ? [strong(team.name), plain(" komandan üçün "), strong(competition), plain(` ${toKind} dəvəti ${verb} etdin.`)]
+      : [strong(team.name), plain(" komandası "), strong(competition), plain(` ${inKind} iştirak dəvətini ${verb} etdi.`)];
   }
   if (status === "CANCELLED") {
     return [strong(team.name), plain(" komandasının "), strong(competition), plain(` ${toKind} dəvəti ləğv edildi.`)];
@@ -56,7 +56,7 @@ function inviteParts(
     strong(actor),
     plain(" "),
     strong(team.name),
-    plain(" komandanızı "),
+    plain(" komandanı "),
     strong(competition),
     plain(` ${inKind} iştirak etməyə dəvət etdi.`),
   ];
@@ -69,13 +69,13 @@ export function notificationParts(notification: AppNotification): MessagePart[] 
     notification.type === "FRIEND_REQUEST" &&
     notification.friendRequestStatus === "ACCEPTED"
   ) {
-    return [strong(actor), plain(" dostluq sorğusunu qəbul etdiniz")];
+    return [strong(actor), plain(" dostluq sorğusunu qəbul etdin")];
   }
   if (
     notification.type === "FRIEND_REQUEST" &&
     notification.friendRequestStatus === "REJECTED"
   ) {
-    return [strong(actor), plain(" dostluq sorğusunu rədd etdiniz")];
+    return [strong(actor), plain(" dostluq sorğusunu rədd etdin")];
   }
 
   const champName =
@@ -168,9 +168,9 @@ export function notificationParts(notification: AppNotification): MessagePart[] 
 
   switch (notification.type) {
     case "FRIEND_REQUEST":
-      return [strong(actor), plain(" sizə dostluq sorğusu göndərdi")];
+      return [strong(actor), plain(" sənə dostluq sorğusu göndərdi")];
     case "FRIEND_ACCEPTED":
-      return [strong(actor), plain(" dostluq sorğunuzu qəbul etdi")];
+      return [strong(actor), plain(" dostluq sorğunu qəbul etdi")];
     case "NEW_MESSAGE":
       return [strong(actor), plain(" yeni mesaj göndərdi")];
     default:
@@ -186,23 +186,23 @@ export function playerSearchParts(
   if (incoming) {
     const user = personName(request.user);
     if (request.status === "ACCEPTED") {
-      return [strong(user), plain(" oyunçu axtarışı sorğusunu qəbul etdiniz")];
+      return [strong(user), plain(" oyunçu axtarışı sorğusunu qəbul etdin")];
     }
     if (request.status === "REJECTED") {
-      return [strong(user), plain(" oyunçu axtarışı sorğusunu rədd etdiniz")];
+      return [strong(user), plain(" oyunçu axtarışı sorğusunu rədd etdin")];
     }
     return [
       strong(user),
-      plain(` sizin ${team} komandanızın oyunçu axtarışına qoşulmaq istəyir`),
+      plain(` sənin ${team} komandanın oyunçu axtarışına qoşulmaq istəyir`),
     ];
   }
   if (request.status === "ACCEPTED") {
-    return [strong(team), plain(" oynamaq təklifinizi qəbul etdi.")];
+    return [strong(team), plain(" oynamaq təklifini qəbul etdi.")];
   }
   if (request.status === "CANCELLED") {
     return [strong(team), plain(" oyunçu axtarışını bağladı")];
   }
-  return [strong(team), plain(" oynamaq təklifinizi qəbul etmədi.")];
+  return [strong(team), plain(" oynamaq təklifini qəbul etmədi.")];
 }
 
 export function challengeParts(
@@ -214,22 +214,22 @@ export function challengeParts(
     if (request.status === "PENDING") {
       return [
         strong(team),
-        plain(" komandası sizinlə oynamaq üçün dəvət göndərdi."),
+        plain(" komandası səninlə oynamaq üçün dəvət göndərdi."),
       ];
     }
     if (request.status === "ACCEPTED") {
-      return [strong(team), plain(" challenge sorğusunu qəbul etdiniz")];
+      return [strong(team), plain(" çağırış sorğusunu qəbul etdin")];
     }
     if (request.status === "REJECTED") {
-      return [strong(team), plain(" challenge sorğusunu rədd etdiniz")];
+      return [strong(team), plain(" çağırış sorğusunu rədd etdin")];
     }
     return [strong(team), plain(" üçün başqa rəqib seçildi")];
   }
   if (request.status === "ACCEPTED") {
-    return [strong(team), plain(" komandası oyun təklifinizi qəbul etdi.")];
+    return [strong(team), plain(" komandası oyun təklifini qəbul etdi.")];
   }
   if (request.status === "REJECTED") {
-    return [strong(team), plain(" komandası oyun təklifinizi qəbul etmədi.")];
+    return [strong(team), plain(" komandası oyun təklifini qəbul etmədi.")];
   }
   return [strong(team), plain(" başqa rəqib seçdi")];
 }
@@ -242,19 +242,19 @@ export function teamPlayerInviteParts(
   if (incoming) {
     return [
       strong(personName(invite.invitedBy)),
-      plain(` sizi ${team} komandasına dəvət etdi`),
+      plain(` səni ${team} komandasına dəvət etdi`),
     ];
   }
   const player = personName(invite.invitedUser);
   if (invite.status === "ACCEPTED") {
     return [
       strong(player),
-      plain(` sizin ${team} komandasına dəvətinizi qəbul etdi`),
+      plain(` sənin ${team} komandasına dəvətini qəbul etdi`),
     ];
   }
   return [
     strong(player),
-    plain(` sizin ${team} komandasına dəvətinizi qəbul etmədi`),
+    plain(` sənin ${team} komandasına dəvətini qəbul etmədi`),
   ];
 }
 

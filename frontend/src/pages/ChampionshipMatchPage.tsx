@@ -233,7 +233,7 @@ export default function ChampionshipMatchPage() {
             {match.status === "LIVE" ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-solid px-2.5 py-1 text-xs font-bold text-on-solid">
                 <Radio size={12} className="animate-pulse" />
-                LIVE {clock ? clock.label : ""}
+                CANLI {clock ? clock.label : ""}
               </span>
             ) : (
               <Badge variant={MATCH_STATUS_VARIANT[match.status]}>{MATCH_STATUS_LABEL[match.status]}</Badge>

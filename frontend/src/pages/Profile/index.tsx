@@ -197,7 +197,7 @@ export default function MyProfilePage() {
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      toast.error('Yalnız şəkil faylı seçin')
+      toast.error('Yalnız şəkil faylı seç')
       return
     }
 
@@ -230,7 +230,7 @@ export default function MyProfilePage() {
       return
     }
     if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(profileForm.email.trim())) {
-      setError('Düzgün email ünvanı daxil edin')
+      setError('Düzgün email ünvanı daxil et')
       return
     }
 

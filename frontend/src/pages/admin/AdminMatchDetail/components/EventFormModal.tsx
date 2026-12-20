@@ -93,7 +93,7 @@ export function EventFormModal({
     >
       <ModalForm id="match-event-form" onSubmit={onSubmit}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Dəqiqə" required hint={`${EVENT_MINUTE_MIN}–${EVENT_MINUTE_MAX} arası rəqəm yazın`}>
+          <Field label="Dəqiqə" required hint={`${EVENT_MINUTE_MIN}–${EVENT_MINUTE_MAX} arası rəqəm yaz`}>
             <input
               type="text"
               inputMode="numeric"
@@ -121,7 +121,7 @@ export function EventFormModal({
               }}
               required
             >
-              <option value="">Seçin...</option>
+              <option value="">Seç...</option>
               <option value={match.homeTeamId}>{match.homeTeam.name}</option>
               <option value={match.awayTeamId}>{match.awayTeam.name}</option>
             </Select>
@@ -146,7 +146,7 @@ export function EventFormModal({
                 disabled={!teamId}
                 required
               >
-                <option value="">Seçin...</option>
+                <option value="">Seç...</option>
                 {players.map((player) => (
                   <option key={player.id} value={player.id}>
                     {playerName(player)}
@@ -197,7 +197,7 @@ export function EventFormModal({
                 disabled={!teamId}
                 required
               >
-                <option value="">Seçin...</option>
+                <option value="">Seç...</option>
                 {players.map((player) => (
                   <option key={player.id} value={player.id}>
                     {playerName(player)}
@@ -219,7 +219,7 @@ export function EventFormModal({
                 disabled={!teamId}
                 required
               >
-                <option value="">Seçin...</option>
+                <option value="">Seç...</option>
                 {players.map((player) => (
                   <option key={player.id} value={player.id}>
                     {playerName(player)}
@@ -236,7 +236,7 @@ export function EventFormModal({
                 disabled={!teamId}
                 required
               >
-                <option value="">Seçin...</option>
+                <option value="">Seç...</option>
                 {players
                   .filter((player) => player.id !== playerOutId)
                   .map((player) => (
@@ -255,7 +255,7 @@ export function EventFormModal({
               className={`${inputClass} min-h-[88px] resize-y`}
               value={note}
               onChange={(event) => onNote(event.target.value)}
-              placeholder="Qeyd yazın..."
+              placeholder="Qeyd yaz..."
             />
           </Field>
         ) : null}

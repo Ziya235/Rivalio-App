@@ -54,7 +54,7 @@ export default function PublicLeaguesPage() {
                 to="/login"
                 className="font-semibold text-brand"
               >
-                daxil olun
+                daxil ol
               </Link>
               .
             </>
@@ -71,7 +71,7 @@ export default function PublicLeaguesPage() {
             </Button>
           </div>
         ) : leagues.length === 0 ? (
-          <EmptyState icon={<Trophy />} title="Hələ açıq liqa yoxdur" text="İctimai liqa yaradılanda burada görünəcək." />
+          <EmptyState icon={<Trophy />} title="Hələ ictimai liqa yoxdur" text="İctimai liqa yaradılanda burada görünəcək." />
         ) : (
           <ul className="space-y-3">
             {leagues.map((league) => (

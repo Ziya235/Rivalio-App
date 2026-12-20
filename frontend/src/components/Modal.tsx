@@ -98,7 +98,7 @@ export function ModalSubmitButton({
   return (
     <Button type={onClick ? 'button' : 'submit'} form={formId} onClick={onClick} disabled={loading || disabled}>
       <Check className="h-4 w-4" />
-      {loading ? 'Gözləyin...' : label}
+      {loading ? 'Gözlə...' : label}
     </Button>
   )
 }

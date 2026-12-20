@@ -24,7 +24,7 @@ export function JoinTeamModal({
   return (
     <Modal
       open={open}
-      title="Komanda seçin"
+      title="Komanda seç"
       onClose={onClose}
       footer={
         <>
@@ -36,7 +36,7 @@ export function JoinTeamModal({
       }
     >
       <p className="mb-3 text-sm text-secondary">
-        {targetName} üçün hansı komanda ilə dəvət göndərmək istəyirsiniz?
+        {targetName} üçün hansı komanda ilə dəvət göndərmək istəyirsən?
       </p>
       <SelectField
         label="Komanda"

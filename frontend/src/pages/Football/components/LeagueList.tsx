@@ -83,11 +83,11 @@ export function LeagueList({
       />
 
       <p className="mb-4 text-sm text-secondary">
-        Liqada iştirak etmək üçün dəvət göndərin.
+        Liqada iştirak etmək üçün dəvət göndər.
       </p>
       {!isCaptain ? (
         <p className="mb-4 text-xs text-warning">
-          Liqaya dəvət göndərmək üçün komanda kapitanı olmalısınız
+          Liqaya dəvət göndərmək üçün komanda kapitanı olmalısan
         </p>
       ) : null}
 

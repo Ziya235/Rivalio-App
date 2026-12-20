@@ -105,7 +105,7 @@ export function PlayoffStage({
     return (
       <div className="rounded-lg border border-dashed border-default bg-surface-1 px-6 py-16 text-center shadow-card">
         <Trophy className="mx-auto mb-3 h-10 w-10 text-tertiary" />
-        <p className="text-sm text-secondary">Playoff hələ başlamayıb.</p>
+        <p className="text-sm text-secondary">Pley-off hələ başlamayıb.</p>
       </div>
     );
   }

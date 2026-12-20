@@ -278,7 +278,7 @@ export default function NotificationsPage() {
   if (!user) {
     return (
       <div className={`${bg} min-h-screen ${isAdminView ? "pt-8" : "pt-24"} text-center`}>
-        <p className={`${muted} mb-4`}>Daxil olun</p>
+        <p className={`${muted} mb-4`}>Daxil ol</p>
         <Button onClick={() => navigate("/login")}>Giriş</Button>
       </div>
     );

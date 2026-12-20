@@ -46,7 +46,7 @@ export function AdminLeaguesPage() {
   return (
     <AdminPageShell
       title="Liqaların idarə olunması"
-      subtitle="Yalnız sizin yaratdığınız liqalar burada görünür. Yeni ictimai və ya özəl liqa yarada bilərsiniz."
+      subtitle="Yalnız sənin yaratdığın liqalar burada görünür. Yeni ictimai və ya özəl liqa yarada bilərsən."
       action={<CreateLeagueButton onClick={() => setModalOpen(true)} />}
     >
       <LeagueStats leagues={leagues} loading={loading} />

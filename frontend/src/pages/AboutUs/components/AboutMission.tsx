@@ -28,7 +28,7 @@ export function AboutMission() {
         </h2>
         <p className="text-sm leading-relaxed text-secondary">
           Futbol, basketbol, tennis, stolüstü tennis və voleybol üzrə oyunçu axtarışı,
-          komanda idarəetməsi, challenge, liqalar, statistikalar və chat. Əsas
+          komanda idarəetməsi, çağırışlar, liqalar, statistikalar və chat. Əsas
           funksiyalar pulsuzdur.
         </p>
       </div>

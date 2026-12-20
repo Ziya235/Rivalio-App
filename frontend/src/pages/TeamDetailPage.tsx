@@ -61,7 +61,7 @@ export default function TeamDetailPage() {
   const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
     if (!username.trim()) {
-      setFormError("Username yazın");
+      setFormError("İstifadəçi adını yaz");
       return;
     }
     setAdding(true);
@@ -95,7 +95,7 @@ export default function TeamDetailPage() {
   if (!user) {
     return (
       <div className="min-h-screen pt-24 text-center bg-bg">
-        <p className="mb-4 text-secondary">Daxil olun</p>
+        <p className="mb-4 text-secondary">Daxil ol</p>
         <Button onClick={() => navigate("/login")}>Giriş</Button>
       </div>
     );
@@ -183,7 +183,7 @@ export default function TeamDetailPage() {
             ))}
           </div>
           <p className="mt-2 text-xs text-tertiary">
-            Public və private liqalardakı, həmçinin çempionatlardakı bitmiş oyunlar
+            İctimai və özəl liqalardakı, həmçinin çempionatlardakı bitmiş oyunlar
           </p>
         </div>
 
@@ -244,8 +244,8 @@ export default function TeamDetailPage() {
               Oyunçuya komanda dəvəti göndər
             </h2>
             <Input
-              label="Username"
-              placeholder="oyunçu_username"
+              label="İstifadəçi adı"
+              placeholder="rivalio_ali"
               value={username}
               onChange={setUsername}
             />

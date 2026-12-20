@@ -18,7 +18,7 @@ export function TeamTab({
     <div className="mt-6">
       <div className="flex items-center justify-between gap-3 mb-4">
         <p className="text-sm text-secondary">
-          Yaradığınız və ya üzvü olduğunuz komandalar
+          Yaratdığın və ya üzvü olduğun komandalar
         </p>
         <Button size="sm" onClick={onCreate}>
           <Plus size={14} />

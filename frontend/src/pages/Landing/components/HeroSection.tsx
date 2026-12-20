@@ -88,7 +88,7 @@ export function HeroSection() {
 
               <img
                 src={new URL('../../../assets/rivalio-hero.png', import.meta.url).href}
-                alt="Rivalio platform preview"
+                alt="Rivalio tətbiqinin görünüşü"
                 className="
                   relative
                   z-10

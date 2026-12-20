@@ -174,7 +174,7 @@ export default function FootballPage() {
     e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Yalnız şəkil faylı seçin");
+      toast.error("Yalnız şəkil faylı seç");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -230,7 +230,7 @@ export default function FootballPage() {
     const hostTeamId = Number(psTeamId || primaryCaptainTeam?.id);
     const needed = Number(psNeeded);
     if (!hostTeamId) {
-      toast.error("Öz komandanızı seçin");
+      toast.error("Öz komandanı seç");
       return;
     }
     if (!psVenue.trim() || !needed || needed < 1) {
@@ -266,7 +266,7 @@ export default function FootballPage() {
   const onCreateChallenge = async () => {
     const teamId = Number(chTeamId || primaryCaptainTeam?.id);
     if (!teamId) {
-      toast.error("Komanda seçin");
+      toast.error("Komanda seç");
       return;
     }
     if (!chVenue.trim()) {
@@ -299,7 +299,7 @@ export default function FootballPage() {
 
   const onJoinLeague = async (leagueId: number, teamId: number) => {
     if (!teamId) {
-      toast.error("Əvvəlcə kapitan olduğunuz komanda seçin");
+      toast.error("Əvvəlcə kapitan olduğun komanda seç");
       return;
     }
     setBusy(true);
@@ -331,7 +331,7 @@ export default function FootballPage() {
 
   const onJoinChampionship = async (championshipId: number, teamId: number) => {
     if (!teamId) {
-      toast.error("Əvvəlcə kapitan olduğunuz komanda seçin");
+      toast.error("Əvvəlcə kapitan olduğun komanda seç");
       return;
     }
     setBusy(true);
@@ -425,7 +425,7 @@ export default function FootballPage() {
 
   const onRequestChallenge = (challengeId: number, teamId: string) => {
     if (!teamId) {
-      toast.error("Hansı komanda ilə sorğu göndərəcəyinizi seçin");
+      toast.error("Hansı komanda ilə sorğu göndərəcəyini seç");
       return;
     }
     setBusy(true);
@@ -442,7 +442,7 @@ export default function FootballPage() {
     setRespondingId(requestId);
     void respondChallengeRequest(requestId, action)
       .then(() => {
-        toast.success(action === "accept" ? "Challenge qəbul edildi" : "Sorğu rədd edildi");
+        toast.success(action === "accept" ? "Çağırış qəbul edildi" : "Sorğu rədd edildi");
         return load();
       })
       .catch((err) => toast.error(err instanceof Error ? err.message : "Xəta"))
@@ -492,7 +492,7 @@ export default function FootballPage() {
           <div>
             <h1 className="font-display text-h1 text-primary">Futbol</h1>
             <p className="mt-1 text-secondary">
-              Komandanız, oyunçu axtarışı, oyun təklifləri, liqalar və çempionatlar
+              Komandan, oyunçu axtarışı, oyun təklifləri, liqalar və çempionatlar
             </p>
           </div>
           <UserSearch />

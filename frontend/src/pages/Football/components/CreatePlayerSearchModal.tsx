@@ -54,7 +54,7 @@ export function CreatePlayerSearchModal({
     >
       <form onSubmit={handleSubmit} className="space-y-3">
         <SelectField
-          label="Öz komandanız"
+          label="Öz komandan"
           value={psTeamId}
           onChange={onTeamIdChange}
           options={captainOptions}

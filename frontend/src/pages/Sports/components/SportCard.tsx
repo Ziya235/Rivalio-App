@@ -83,7 +83,7 @@ export function SportCard({ sport }: { sport: SportItem; }) {
             >
               {isAvailable && !user ? (
                 <>
-                  Açıq liqalara bax
+                  İctimai liqalara bax
                   <ArrowRight size={18} />
                 </>
               ) : isAvailable ? (

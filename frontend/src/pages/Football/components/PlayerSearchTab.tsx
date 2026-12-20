@@ -59,7 +59,7 @@ export function PlayerSearchTab({
           </Button>
         ) : (
           <p className="text-xs text-tertiary">
-            Axtarış yaratmaq üçün komanda kapitanı olmalısınız
+            Axtarış yaratmaq üçün komanda kapitanı olmalısan
           </p>
         )}
       </div>

@@ -78,7 +78,7 @@ function MatchRow({
             disabled={!ready}
             onClick={() => onEnter(match)}
             className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-secondary hover:bg-surface-3 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-            title={ready ? "Oyuna gir" : "Əvvəlcə vaxt və məkan seçin"}
+            title={ready ? "Oyuna gir" : "Əvvəlcə vaxt və məkan seç"}
           >
             Oyuna gir
             <ChevronRight className="h-4 w-4 text-tertiary" />

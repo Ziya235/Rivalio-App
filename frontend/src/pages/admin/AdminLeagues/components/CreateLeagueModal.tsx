@@ -127,7 +127,7 @@ export function CreateLeagueModal({
             className={`${inputClass} min-h-[88px] resize-y`}
             value={description}
             onChange={(event) => setDescription(event.target.value.slice(0, 300))}
-            placeholder="Qısa açıqlama yazın..."
+            placeholder="Qısa açıqlama yaz..."
             maxLength={300}
           />
         </Field>
@@ -153,7 +153,7 @@ export function CreateLeagueModal({
               event.target.value = "";
               if (!file) return;
               if (!file.type.startsWith("image/")) {
-                setFormError("Yalnız şəkil faylı seçin");
+                setFormError("Yalnız şəkil faylı seç");
                 return;
               }
               if (file.size > 5 * 1024 * 1024) {
@@ -185,7 +185,7 @@ export function CreateLeagueModal({
             </button>
             <div className="min-w-0">
               <p className="truncate text-sm text-secondary">
-                {logoFile ? logoFile.name : "Profil şəkli seçin"}
+                {logoFile ? logoFile.name : "Profil şəkli seç"}
               </p>
               <div className="mt-1.5 flex gap-3">
                 <button

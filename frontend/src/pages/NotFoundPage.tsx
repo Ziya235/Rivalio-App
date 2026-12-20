@@ -9,7 +9,7 @@ export default function NotFoundPage() {
       <p className="font-display text-7xl font-bold text-brand">404</p>
       <h1 className="mt-4 font-display text-h2 text-primary">Səhifə tapılmadı</h1>
       <p className="mt-2 mb-8 text-secondary">
-        Axtardığınız səhifə mövcud deyil və ya ünvanı dəyişib.
+        Axtardığın səhifə mövcud deyil və ya ünvanı dəyişib.
       </p>
       <Button onClick={() => navigate('/')}>Ana səhifəyə qayıt</Button>
     </div>

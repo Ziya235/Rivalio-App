@@ -343,11 +343,11 @@ export function AdminMatchesPage() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!leagueId) {
-      flash("Liqa seçin", "error");
+      flash("Liqa seç", "error");
       return;
     }
     if (!homeTeamId || !awayTeamId) {
-      flash("Ev sahibi və qonaq komandaları seçin", "error");
+      flash("Ev sahibi və qonaq komandaları seç", "error");
       return;
     }
     if (homeTeamId === awayTeamId) {
@@ -398,7 +398,7 @@ export function AdminMatchesPage() {
   return (
     <AdminPageShell
       title="Oyunlar"
-      subtitle="Oyunlar liqaya görə ayrılır. Tab seçin, sonra həmin liqanın matçlarını idarə edin."
+      subtitle="Oyunlar liqaya görə ayrılır. Tab seç, sonra həmin liqanın oyunlarını idarə et."
       action={
         <button
           type="button"
@@ -464,7 +464,7 @@ export function AdminMatchesPage() {
         <div className="rounded-md border border-default bg-surface-1 px-4 py-14 text-center shadow-card">
           <Trophy className="mx-auto mb-3 h-8 w-8 text-tertiary" />
           <p className="text-sm text-secondary">
-            Əvvəlcə liqa və komanda yaradın.
+            Əvvəlcə liqa və komanda yarat.
           </p>
           <Link
             to="/admin/football/leagues"
@@ -551,7 +551,7 @@ export function AdminMatchesPage() {
               }}
               required
             >
-              <option value="">Seçin...</option>
+              <option value="">Seç...</option>
               {leagues.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.name}
@@ -570,7 +570,7 @@ export function AdminMatchesPage() {
                 disabled={!leagueId || teams.length === 0}
                 required
               >
-                <option value="">Seçin...</option>
+                <option value="">Seç...</option>
                 {teams.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
@@ -587,7 +587,7 @@ export function AdminMatchesPage() {
                 disabled={!leagueId || teams.length === 0}
                 required
               >
-                <option value="">Seçin...</option>
+                <option value="">Seç...</option>
                 {teams.map((t) => (
                   <option key={t.id} value={t.id} disabled={t.id === homeTeamId}>
                     {t.name}

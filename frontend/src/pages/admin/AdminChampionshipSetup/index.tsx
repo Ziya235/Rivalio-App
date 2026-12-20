@@ -288,7 +288,7 @@ export function AdminChampionshipSetupPage() {
   const handleAddTeam = async (e: FormEvent) => {
     e.preventDefault();
     if (!pickerTeamId) {
-      setModalError("Komanda seçin");
+      setModalError("Komanda seç");
       return;
     }
     if (
@@ -377,7 +377,7 @@ export function AdminChampionshipSetupPage() {
       setGroupsModalOpen(false);
       await load();
     } catch (err) {
-      setModalError(err instanceof Error ? err.message : "Qruplar yaradilmadi");
+      setModalError(err instanceof Error ? err.message : "Qruplar yaradılmadı");
     } finally {
       setModalSubmitting(false);
     }
@@ -392,7 +392,7 @@ export function AdminChampionshipSetupPage() {
     }
     if (
       !window.confirm(
-        "Are you sure you want to start this championship? Teams cannot be added after the group stage begins.",
+        "Çempionatı başlatmaq istədiyinə əminsən? Qrup mərhələsi başlayandan sonra komanda əlavə etmək olmur.",
       )
     ) {
       return;
@@ -412,8 +412,8 @@ export function AdminChampionshipSetupPage() {
       return;
     }
     const msg = playoffOnly
-      ? "Playoff mərhələsini başlatmaq istəyirsiniz? Komanda sayına uyğun cədvəl yaradılacaq."
-      : "Qrup mərhələsini bitirib playoff başlatmaq istəyirsiniz?";
+      ? "Pley-off mərhələsini başlatmaq istəyirsən? Komanda sayına uyğun cədvəl yaradılacaq."
+      : "Qrup mərhələsini bitirib pley-off başlatmaq istəyirsən?";
     if (!tieBreakOrders && !window.confirm(msg)) return;
     void runAction(async () => {
       try {
@@ -456,7 +456,7 @@ export function AdminChampionshipSetupPage() {
   const handleAddToGroup = async (e: FormEvent) => {
     e.preventDefault();
     if (!addToGroupModal || !addToGroupTeamId) {
-      setModalError("Komanda seçin");
+      setModalError("Komanda seç");
       return;
     }
     setModalSubmitting(true);
@@ -580,7 +580,7 @@ export function AdminChampionshipSetupPage() {
       title={championship.name}
       subtitle={
         championship.description ||
-        `${championship.format === "PLAYOFF_ONLY" ? "Yalnız Playoff" : "Qrup + Playoff"} · ${championship.matchFormat === "HOME_AWAY" ? "Ev-səfər" : "1 oyun"} · ${championship.teamCount} komanda · ${championship.matchCount} oyun`
+        `${championship.format === "PLAYOFF_ONLY" ? "Yalnız Pley-off" : "Qrup + Pley-off"} · ${championship.matchFormat === "HOME_AWAY" ? "Ev-səfər" : "1 oyun"} · ${championship.teamCount} komanda · ${championship.matchCount} oyun`
       }
       action={
         <Link
@@ -713,20 +713,20 @@ export function AdminChampionshipSetupPage() {
             </div>
             {isPlayoffOnlyFormat ? (
               <p className="border-b border-default px-4 py-2 text-xs text-secondary">
-                Yalnız playoff · {championship.maxTeams ?? "—"} komanda lazımdır
-                (4 / 8 / 16). Sonra playoff başla.
+                Yalnız pley-off · {championship.maxTeams ?? "—"} komanda lazımdır
+                (4 / 8 / 16). Sonra pley-off başla.
               </p>
             ) : (
               <p className="border-b border-default px-4 py-2 text-xs text-secondary">
                 {GROUP_CHAMP_TEAM_MIN}–{GROUP_CHAMP_TEAM_MAX} komanda. Komanda
                 kapitanı dəvəti qəbul etdikdən sonra qrupa əlavə edə
-                bilərsiniz. Başlatmaq üçün minimum {GROUP_CHAMP_TEAM_MIN}{" "}
+                bilərsən. Başlatmaq üçün minimum {GROUP_CHAMP_TEAM_MIN}{" "}
                 qəbul olunmuş komanda lazımdır.
               </p>
             )}
             {championship.teams.length === 0 && pendingInvites.length === 0 ? (
               <p className="px-4 py-10 text-center text-sm text-secondary">
-                Hələ komanda yoxdur. Sistemdən komanda dəvət edin.
+                Hələ komanda yoxdur. Sistemdən komanda dəvət et.
               </p>
             ) : (
               <ul className="divide-y divide-default">
@@ -816,7 +816,7 @@ export function AdminChampionshipSetupPage() {
 
               {championship.groups.length === 0 ? (
                 <p className="px-4 py-10 text-center text-sm text-secondary">
-                  Qruplar hələ yaradılmayıb. &quot;Qrup yarat&quot; düyməsinə basın.
+                  Qruplar hələ yaradılmayıb. &quot;Qrup yarat&quot; düyməsinə bas.
                 </p>
               ) : (
                 <ul className="divide-y divide-default">
@@ -923,7 +923,7 @@ export function AdminChampionshipSetupPage() {
                 className={buttonClass("primary", "md")}
               >
                 <Play className="h-4 w-4" />
-                Playoff başla
+                Pley-off başla
                 {!playoffReady && championship.maxTeams
                   ? ` (${championship.teams.length}/${championship.maxTeams})`
                   : ""}
@@ -953,7 +953,7 @@ export function AdminChampionshipSetupPage() {
             {!isPlayoffOnlyFormat &&
             championship.teams.length < GROUP_CHAMP_TEAM_MIN ? (
               <p className="w-full text-xs text-secondary">
-                Başlatmaq üçün ən azı {GROUP_CHAMP_TEAM_MIN} komanda əlavə edin
+                Başlatmaq üçün ən azı {GROUP_CHAMP_TEAM_MIN} komanda əlavə et
                 ({championship.teams.length}/{GROUP_CHAMP_TEAM_MIN}).
               </p>
             ) : null}
@@ -982,7 +982,7 @@ export function AdminChampionshipSetupPage() {
         <ModalForm id="add-champ-team" onSubmit={handleAddTeam}>
           <p className="mb-3 text-xs text-secondary">
             Dəvət komandanın kapitanına gedəcək. Qəbul etdikdən sonra komandanı
-            qrupa əlavə edə bilərsiniz.
+            qrupa əlavə edə bilərsən.
           </p>
           <div className="mb-4">
             <span className="mb-1.5 block text-sm font-medium text-secondary">
@@ -998,7 +998,7 @@ export function AdminChampionshipSetupPage() {
                   setPickerTeamId("");
                   setModalError(null);
                 }}
-                placeholder="Komanda adını yazın..."
+                placeholder="Komanda adını yaz..."
                 autoComplete="off"
                 autoFocus
               />
@@ -1143,7 +1143,7 @@ export function AdminChampionshipSetupPage() {
       >
         <ModalForm id="create-groups" onSubmit={handleCreateGroups}>
           <p className="mb-3 text-xs text-secondary">
-            Komanda sayı: {championship.teams.length}. Qrup sayi 2–4, tutum 3–7.
+            Komanda sayı: {championship.teams.length}. Qrup sayı 2–4, tutum 3–7.
           </p>
           <Field label="Qrup sayı" required>
             <Select
@@ -1161,7 +1161,7 @@ export function AdminChampionshipSetupPage() {
               ))}
             </Select>
           </Field>
-          <Field label="Slot rejimi">
+          <Field label="Yer bölgüsü">
             <Select
               value={slotMode}
               onChange={(e) => setSlotMode(e.target.value as SlotMode)}
@@ -1266,7 +1266,7 @@ export function AdminChampionshipSetupPage() {
               }
               required
             >
-              <option value="">Seçin...</option>
+              <option value="">Seç...</option>
               {unassignedChampTeams.map((row) => (
                 <option key={row.teamId} value={row.teamId}>
                   {row.team.name}
@@ -1336,7 +1336,7 @@ export function AdminChampionshipSetupPage() {
 
       <AdminModal
         open={tieGroups != null}
-        title="Playoff bərabərliyi"
+        title="Pley-off bərabərliyi"
         onClose={() => setTieGroups(null)}
         footer={
           <>
@@ -1356,7 +1356,7 @@ export function AdminChampionshipSetupPage() {
         }
       >
         <p className="mb-4 text-sm text-secondary">
-          Bütün statistikalar eynidir. Yuxarıdakı komanda daha yüksək seed alır.
+          Bütün statistikalar eynidir. Yuxarıdakı komanda daha yüksək yer tutur.
         </p>
         {tieGroups?.map((group) => {
           const order = tieOrders[group.id] ?? group.teams.map((t) => t.teamId);
@@ -1424,14 +1424,14 @@ export function AdminChampionshipSetupPage() {
               onClick={() => void handleRemoveTeam()}
               className={buttonClass("danger", "md")}
             >
-              {busy ? "Gözləyin..." : "Sil"}
+              {busy ? "Gözlə..." : "Sil"}
             </button>
           </>
         }
       >
         <p className="text-sm leading-relaxed text-secondary">
           <span className="font-semibold text-primary">{removeTarget?.name}</span>{" "}
-          komandasını silməyə əminsiniz?
+          komandasını silməyə əminsən?
         </p>
         <p className="mt-2 text-xs text-secondary">
           {removeTarget?.kind === "invite"
@@ -1459,7 +1459,7 @@ export function AdminChampionshipSetupPage() {
               onClick={() => void handleDeleteGroup()}
               className={buttonClass("danger", "md")}
             >
-              {busy ? "Gözləyin..." : "Sil"}
+              {busy ? "Gözlə..." : "Sil"}
             </button>
           </>
         }
@@ -1468,7 +1468,7 @@ export function AdminChampionshipSetupPage() {
           <span className="font-semibold text-primary">
             {deleteGroupTarget?.name}
           </span>{" "}
-          qrupunu silməyə əminsiniz?
+          qrupunu silməyə əminsən?
         </p>
         <p className="mt-2 text-xs text-secondary">
           Qrupdakı komandalar çempionatda qalacaq, yalnız qrup silinəcək.

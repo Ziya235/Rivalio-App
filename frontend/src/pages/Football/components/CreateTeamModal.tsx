@@ -90,7 +90,7 @@ export function CreateTeamModal({
             </button>
             <div className="min-w-0">
               <p className="text-sm text-secondary">
-                {teamLogoFile ? teamLogoFile.name : "jpg, png, webp (max 5MB)"}
+                {teamLogoFile ? teamLogoFile.name : "jpg, png, webp (maksimum 5MB)"}
               </p>
               <div className="mt-1.5 flex gap-2">
                 <button

@@ -17,15 +17,15 @@ export function CommunitySection() {
               <span className="text-gradient-lime">idman icmasıdır</span>
             </h2>
             <p className="text-secondary text-base leading-relaxed mb-6">
-              Rivalio-da sadəcə oyun oynamırsınız. Yeni dostlar tapırsınız, komandalar qurursunuz
-              və yerli idman icmasına qoşulursunuz. Hər oyun yeni əlaqələrin başlanğıcıdır.
+              Rivalio-da sadəcə oyun oynamırsan. Yeni dostlar tapırsan, komandalar qurursan
+              və yerli idman icmasına qoşulursan. Hər oyun yeni əlaqələrin başlanğıcıdır.
             </p>
             <ul className="flex flex-col gap-3 mb-8">
               {[
                 'Dost sorğusu göndər və qəbul et',
                 'Komanda üzvləri ilə qrup chat',
                 'Oyun dəvəti paylaş',
-                'Match nəticəsini icma ilə bölüş',
+                'Oyun nəticəsini icma ilə bölüş',
               ].map((item) => (
                 <li key={item} className="flex items-center gap-3 text-sm text-secondary">
                   <CheckCircle size={16} className="text-brand flex-shrink-0" />

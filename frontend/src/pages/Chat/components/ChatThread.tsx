@@ -88,7 +88,7 @@ export function ChatThread({
             {typingName ? (
               <span className={theme.accent}>{typingName} yazır...</span>
             ) : presence.online ? (
-              <span className={theme.accent}>● Online</span>
+              <span className={theme.accent}>● Onlayn</span>
             ) : (
               formatLastSeen(presence.lastSeenAt)
             )}

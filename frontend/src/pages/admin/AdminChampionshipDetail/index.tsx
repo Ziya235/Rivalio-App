@@ -42,7 +42,7 @@ function championshipSubtitle(championship: {
   description: string | null;
 }): string {
   if (championship.description) return championship.description;
-  const format = championship.format === "PLAYOFF_ONLY" ? "Yalnız Playoff" : "Qrup + Playoff";
+  const format = championship.format === "PLAYOFF_ONLY" ? "Yalnız Pley-off" : "Qrup + Pley-off";
   const legs = championship.matchFormat === "HOME_AWAY" ? "Ev-səfər" : "1 oyun";
   return `${format} · ${legs} · ${championship.teamCount} komanda · ${championship.matchCount} oyun`;
 }
@@ -112,7 +112,7 @@ export function AdminChampionshipDetailPage() {
       return;
     }
     if (isKickoffTooSoon(scheduleAt)) {
-      setModalError("Oyun vaxtı keçmişdə ola bilməz. Ən azı 1 saat sonra seçin.");
+      setModalError("Oyun vaxtı keçmişdə ola bilməz. Ən azı 1 saat sonra seç.");
       return;
     }
     setModalSubmitting(true);
@@ -134,7 +134,7 @@ export function AdminChampionshipDetailPage() {
   const handleFinishChampionship = () => {
     if (
       !window.confirm(
-        "Are you sure you want to finish this championship? This action cannot be undone.",
+        "Çempionatı bitirmək istədiyinə əminsən? Bu əməliyyatı geri qaytarmaq mümkün deyil.",
       )
     ) {
       return;
@@ -150,7 +150,7 @@ export function AdminChampionshipDetailPage() {
   };
 
   const handleStartPlayoff = (tieBreakOrders?: number[][]) => {
-    if (!tieBreakOrders && !window.confirm("Qrup mərhələsini bitirib playoff başlatmaq istəyirsiniz?")) {
+    if (!tieBreakOrders && !window.confirm("Qrup mərhələsini bitirib pley-off başlatmaq istəyirsən?")) {
       return;
     }
     setBusy(true);

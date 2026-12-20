@@ -83,11 +83,11 @@ export function ChampionshipList({
       />
 
       <p className="mb-4 text-sm text-secondary">
-        Çempionatda iştirak etmək üçün dəvət göndərin.
+        Çempionatda iştirak etmək üçün dəvət göndər.
       </p>
       {!isCaptain ? (
         <p className="mb-4 text-xs text-warning">
-          Çempionata dəvət göndərmək üçün komanda kapitanı olmalısınız
+          Çempionata dəvət göndərmək üçün komanda kapitanı olmalısan
         </p>
       ) : null}
 

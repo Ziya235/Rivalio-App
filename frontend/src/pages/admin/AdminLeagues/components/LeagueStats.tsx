@@ -37,7 +37,7 @@ export function LeagueStats({ leagues, loading }: { leagues: League[]; loading: 
         loading={loading}
         label="Özəl liqalar"
         value={leagues.length - publicCount}
-        sub="Yalnız sizin"
+        sub="Yalnız sənin"
         icon={<ShieldIcon />}
       />
       <StatCard

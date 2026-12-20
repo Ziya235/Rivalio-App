@@ -13,7 +13,7 @@ async function apiFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
   const body = (await res.json()) as ApiSuccess<T> & { message?: string };
 
   if (!res.ok) {
-    throw new Error(body.message || "Something went wrong");
+    throw new Error(body.message || "Xəta baş verdi. Yenidən cəhd et.");
   }
 
   return body.data;

@@ -36,7 +36,7 @@ export function ProfileInfoTab({
             Profil məlumatları
           </h2>
           <p className="text-xs mt-0.5 text-tertiary">
-            {editing ? 'Dəyişiklikləri yadda saxlamağı unutmayın' : 'Məlumatlar oxuma rejimindədir'}
+            {editing ? 'Dəyişiklikləri yadda saxlamağı unutma' : 'Məlumatlar oxuma rejimindədir'}
           </p>
         </div>
         {!editing ? (
@@ -62,7 +62,7 @@ export function ProfileInfoTab({
               { label: 'Doğum tarixi', value: formatDate(profileForm.dateOfBirth) },
               { label: 'Yaş', value: age !== null ? String(age) : null },
               { label: 'İş yeri', value: profileForm.workplace },
-              { label: 'Oxuduğunuz yer', value: profileForm.school },
+              { label: 'Oxuduğun yer', value: profileForm.school },
               { label: 'Bio', value: profileForm.bio, wide: true },
             ]}
           />
@@ -127,7 +127,7 @@ export function ProfileInfoTab({
             />
             <Input
               className={field}
-              label="Oxuduğunuz yer"
+              label="Oxuduğun yer"
               placeholder="Universitet"
               value={profileForm.school}
               onChange={(v) => onUpdate('school', v)}
@@ -141,7 +141,7 @@ export function ProfileInfoTab({
               value={profileForm.bio}
               onChange={(e) => onUpdate('bio', e.target.value)}
               rows={2}
-              placeholder="Özünüz haqqında qısa məlumat..."
+              placeholder="Özün haqqında qısa məlumat..."
               className="w-full rounded-md px-4 py-2 text-sm resize-none bg-surface-2 border border-default text-primary placeholder:text-tertiary"
             />
           </div>

@@ -70,13 +70,13 @@ function AppLayout() {
 
   const handleLogin = () => {
     navigate('/')
-    showToast('Xoş gəldiniz! Platformaya daxil oldunuz.')
+    showToast('Xoş gəldin! Platformaya daxil oldun.')
   }
 
   const handleLogout = () => {
     logout()
     navigate('/')
-    showToast('Uğurla çıxış etdiniz.')
+    showToast('Uğurla çıxış etdin.')
   }
 
   const isLoginPage = location.pathname === '/login'

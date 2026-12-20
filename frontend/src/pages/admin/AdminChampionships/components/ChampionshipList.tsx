@@ -10,8 +10,8 @@ import type {
 import { CreateChampionshipButton } from "./CreateChampionshipButton";
 
 const FORMAT_LABEL: Record<ChampionshipFormat, string> = {
-  GROUP_AND_PLAYOFF: "Qrup + Playoff",
-  PLAYOFF_ONLY: "Yalnız Playoff",
+  GROUP_AND_PLAYOFF: "Qrup + Pley-off",
+  PLAYOFF_ONLY: "Yalnız Pley-off",
 };
 
 const MATCH_FORMAT_LABEL: Record<ChampionshipMatchFormat, string> = {

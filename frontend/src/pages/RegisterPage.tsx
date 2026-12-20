@@ -64,7 +64,7 @@ export default function RegisterPage() {
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      setError('Yalnız şəkil faylı seçin')
+      setError('Yalnız şəkil faylı seç')
       return
     }
 
@@ -124,7 +124,7 @@ export default function RegisterPage() {
     }
   }
 
-  const steps = ['Əsas məlumatlar', 'Profil (optional)']
+  const steps = ['Əsas məlumatlar', 'Profil (istəyə bağlı)']
 
   return (
     <AuthLayout>
@@ -187,7 +187,7 @@ export default function RegisterPage() {
                 </span>
               ) : (
                 <span className="text-xs text-tertiary">
-                  Unikal olmalıdır — Instagramdakı kimi, məs: @rivalio_ali
+                  Unikal olmalıdır — Instagram-dakı kimi, məs: @rivalio_ali
                 </span>
               )}
             </div>
@@ -315,7 +315,7 @@ export default function RegisterPage() {
                 )}
               </div>
               <p className="text-xs mt-2 text-tertiary">
-                {imageFile ? imageFile.name : 'Optional — jpg, png, webp (max 5MB)'}
+                {imageFile ? imageFile.name : 'İstəyə bağlı — jpg, png, webp (maksimum 5MB)'}
               </p>
             </div>
             <div>
@@ -324,26 +324,26 @@ export default function RegisterPage() {
                 id="register-bio"
                 value={form.bio}
                 onChange={(e) => update('bio', e.target.value)}
-                placeholder="Özünüz haqqında qısa məlumat..."
+                placeholder="Özün haqqında qısa məlumat..."
                 rows={2}
                 className="w-full rounded-md px-4 py-2.5 text-sm resize-none bg-surface-2 border border-default text-primary placeholder:text-tertiary"
               />
             </div>
             <Input
-              label="İş yeri (optional)"
+              label="İş yeri (istəyə bağlı)"
               placeholder="Şirkət adı"
               value={form.workplace}
               onChange={(v) => update('workplace', v)}
             />
             <Input
-              label="Oxuduğunuz yer (optional)"
-              placeholder="Universitetiniz"
+              label="Oxuduğun yer (istəyə bağlı)"
+              placeholder="Universitetin"
               value={form.school}
               onChange={(v) => update('school', v)}
             />
 
             <div className="rounded-md p-3 text-xs bg-brand-muted border border-brand/30 text-secondary">
-              Bu məlumatlar optional-dır. İstənilən vaxt profil səhifənizdən əlavə edə bilərsiniz.
+              Bu məlumatlar istəyə bağlıdır. İstənilən vaxt profil səhifəndən əlavə edə bilərsən.
             </div>
           </div>
         )}

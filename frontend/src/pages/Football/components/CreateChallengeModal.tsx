@@ -50,7 +50,7 @@ export function CreateChallengeModal({
     >
       <form onSubmit={handleSubmit} className="space-y-3">
         <SelectField
-          label="Komandanız"
+          label="Komandan"
           value={chTeamId}
           onChange={onTeamIdChange}
           options={captainOptions}

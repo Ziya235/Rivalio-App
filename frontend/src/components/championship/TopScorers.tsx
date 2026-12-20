@@ -121,13 +121,13 @@ export function TopScorers({ rows }: { rows: PlayerStatistics[] }) {
   return (
     <div className="space-y-4">
       <PlayerStatTable
-        title="Top Goal"
+        title="Ən çox qol"
         rows={goalRows}
         value="goals"
         empty="Hələ qol yoxdur."
       />
       <PlayerStatTable
-        title="Top Asist"
+        title="Ən çox asist"
         rows={assistRows}
         value="assists"
         empty="Hələ asist yoxdur."

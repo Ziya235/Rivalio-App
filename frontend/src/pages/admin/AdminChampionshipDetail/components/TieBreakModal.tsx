@@ -20,7 +20,7 @@ export function TieBreakModal({
   return (
     <AdminModal
       open={tieGroups != null}
-      title="Playoff bərabərliyi"
+      title="Pley-off bərabərliyi"
       onClose={onClose}
       footer={
         <>
@@ -37,7 +37,7 @@ export function TieBreakModal({
       }
     >
       <p className="mb-4 text-sm text-secondary">
-        Bütün statistikalar eynidir. Yuxarıdakı komanda daha yüksək seed alır.
+        Bütün statistikalar eynidir. Yuxarıdakı komanda daha yüksək yer tutur.
       </p>
       {tieGroups?.map((group) => {
         const order = tieOrders[group.id] ?? group.teams.map((team) => team.teamId);

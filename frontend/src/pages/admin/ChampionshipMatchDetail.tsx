@@ -174,7 +174,7 @@ export function ChampionshipMatchDetail({
 
     if (eventKind === "GOAL") {
       if (!teamId) {
-        setFormError("Komanda seçin");
+        setFormError("Komanda seç");
         return;
       }
       onChange(
@@ -191,7 +191,7 @@ export function ChampionshipMatchDetail({
       );
     } else if (eventKind === "CARD") {
       if (!teamId) {
-        setFormError("Komanda seçin");
+        setFormError("Komanda seç");
         return;
       }
       onChange(
@@ -242,14 +242,14 @@ export function ChampionshipMatchDetail({
   };
 
   const handleDeleteEvent = (event: GroupMatchEvent) => {
-    if (!window.confirm("Bu hadisəni silmək istəyirsiniz?")) return;
+    if (!window.confirm("Bu hadisəni silmək istəyirsən?")) return;
     onChange(removeMatchEvent(match, event.id));
   };
 
   const handleDeleteMatch = () => {
     if (
       !window.confirm(
-        `"${homeTeam.name} vs ${awayTeam.name}" oyununu silmək istəyirsiniz?`,
+        `"${homeTeam.name} vs ${awayTeam.name}" oyununu silmək istəyirsən?`,
       )
     ) {
       return;
@@ -431,7 +431,7 @@ export function ChampionshipMatchDetail({
         </div>
         {match.events.length === 0 ? (
           <p className="px-4 py-10 text-center text-sm text-secondary">
-            Hələ hadisə yoxdur. Qol və ya kart əlavə edərək başlayın.
+            Hələ hadisə yoxdur. Qol və ya kart əlavə edərək başla.
           </p>
         ) : (
           <ul className="divide-y divide-default">
@@ -526,7 +526,7 @@ export function ChampionshipMatchDetail({
                 />
                 Avtoqol
               </label>
-              <Field label="Oyunçu (optional)">
+              <Field label="Oyunçu (istəyə bağlı)">
                 <input
                   className={inputClass}
                   value={playerName}
@@ -535,7 +535,7 @@ export function ChampionshipMatchDetail({
                 />
               </Field>
               {!isOwnGoal ? (
-                <Field label="Asist (optional)">
+                <Field label="Asist (istəyə bağlı)">
                   <input
                     className={inputClass}
                     value={assistName}
@@ -559,7 +559,7 @@ export function ChampionshipMatchDetail({
                   <option value="RED_CARD">Qırmızı</option>
                 </Select>
               </Field>
-              <Field label="Oyunçu (optional)">
+              <Field label="Oyunçu (istəyə bağlı)">
                 <input
                   className={inputClass}
                   value={playerName}

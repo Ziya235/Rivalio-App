@@ -179,7 +179,7 @@ export function AdminMatchDetailPage() {
       toast.info(
         match?.status === "FINISHED"
           ? "Bitmiş oyunu redaktə etmək olmur"
-          : "Əvvəlcə oyunu başladın və ya redaktə rejiminə keçin",
+          : "Əvvəlcə oyunu başlat və ya redaktə rejiminə keç",
         { toastId: "match-not-started" },
       );
       return;
@@ -259,7 +259,7 @@ export function AdminMatchDetailPage() {
       let payload;
       if (eventKind === "GOAL") {
         if (!teamId || !playerId) {
-          setFormError(!teamId ? "Komanda seçin" : "Oyunçu seçin");
+          setFormError(!teamId ? "Komanda seç" : "Oyunçu seç");
           setSubmitting(false);
           return;
         }
@@ -272,7 +272,7 @@ export function AdminMatchDetailPage() {
         };
       } else if (eventKind === "CARD") {
         if (!teamId || !playerId) {
-          setFormError(!teamId ? "Komanda seçin" : "Oyunçu seçin");
+          setFormError(!teamId ? "Komanda seç" : "Oyunçu seç");
           setSubmitting(false);
           return;
         }
@@ -297,7 +297,7 @@ export function AdminMatchDetailPage() {
         };
       } else {
         if (!teamId) {
-          setFormError("Komanda seçin");
+          setFormError("Komanda seç");
           setSubmitting(false);
           return;
         }
@@ -420,7 +420,7 @@ export function AdminMatchDetailPage() {
               title={
                 match.scheduledAt && match.venue?.trim()
                   ? "Oyunu başlat"
-                  : "Əvvəlcə vaxt və məkan təyin edin"
+                  : "Əvvəlcə vaxt və məkan təyin et"
               }
             >
               <Play className="h-4 w-4" />
@@ -596,7 +596,7 @@ export function AdminMatchDetailPage() {
               onClick={() => void handleDeleteEvent()}
               className={buttonClass("danger", "md")}
             >
-              {busy ? "Gözləyin..." : "Sil"}
+              {busy ? "Gözlə..." : "Sil"}
             </button>
           </>
         }
@@ -652,17 +652,17 @@ export function AdminMatchDetailPage() {
       >
         <p className="text-sm leading-relaxed text-secondary">
           {confirmKind === "start"
-            ? "Oyunu başlatmaq istədiyinizə əminsiniz? Canlı vaxt server vaxtından etibarən sayılacaq."
+            ? "Oyunu başlatmaq istədiyinə əminsən? Canlı vaxt server vaxtından etibarən sayılacaq."
             : confirmKind === "finish"
-              ? "Oyunu bitirmək istədiyinizə əminsiniz? Nəticə yekun hesab olunacaq. Sonradan redaktə rejimindən dəyişiklik edə bilərsiniz."
+              ? "Oyunu bitirmək istədiyinə əminsən? Nəticə yekun hesab olunacaq. Sonradan redaktə rejimindən dəyişiklik edə bilərsən."
               : confirmKind === "winner"
                 ? "Pley-off oyunu heç-heçə bitib."
-                : "Bu bitmiş oyunu redaktə etmək istədiyinizə əminsiniz? Statistika hadisələrə görə yenidən hesablanacaq."}
+                : "Bu bitmiş oyunu redaktə etmək istədiyinə əminsən? Statistika hadisələrə görə yenidən hesablanacaq."}
         </p>
         {askWinner ? (
           <fieldset className="mt-4">
             <legend className="mb-2 text-sm font-semibold text-primary">
-              Hesab bərabərdir. Penaltilər və ya əlavə vaxt üzrə qalibi seçin:
+              Hesab bərabərdir. Penaltilər və ya əlavə vaxt üzrə qalibi seç:
             </legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {[match.homeTeam, match.awayTeam].map((team) => (

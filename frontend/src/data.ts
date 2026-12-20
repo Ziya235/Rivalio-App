@@ -72,7 +72,7 @@ export const SPORTS1 = [
   {
     id: 'tennis',
     name: 'Tennis',
-    description: 'Səviyyənə uyğun rəqib tap və fərdi matçlarda gücünü göstər.',
+    description: 'Səviyyənə uyğun rəqib tap və fərdi oyunlarda gücünü göstər.',
     status: 'Aktiv',
     teamSize: '1v1 — 2v2',
     ...sportCounts('tennis'),
@@ -81,7 +81,7 @@ export const SPORTS1 = [
   {
     id: 'table-tennis',
     name: 'Stolüstü Tennis',
-    description: 'Rəqibini tap, sürətli matçlara qoşul və reytinqdə yüksəl.',
+    description: 'Rəqibini tap, sürətli oyunlara qoşul və reytinqdə yüksəl.',
     status: 'Aktiv',
     teamSize: '1v1 — 2v2',
     ...sportCounts('table-tennis'),
