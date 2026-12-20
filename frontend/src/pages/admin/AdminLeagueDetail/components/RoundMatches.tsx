@@ -1,15 +1,11 @@
 import { Calendar, ChevronRight, Pencil, Radio } from "lucide-react";
 import { livePlayingMinute } from "../../../../lib/matchClock";
 import { ROUND_STATUS_LABEL, STATUS_LABEL } from "../constants";
-import {
-  canEditSchedule,
-  formatWhen,
-  isFixtureReady,
-  statusBadgeClass,
-  type LeagueRoundGroup,
-} from "../helpers";
+import { canEditSchedule, formatWhen, isFixtureReady, type LeagueRoundGroup } from "../helpers";
 import type { Match } from "../../../../types/match";
 import { TeamMark } from "./TeamMark";
+import { Badge } from "../../../../components/ui";
+import { MATCH_STATUS_VARIANT } from "../../../../lib/competitionStatus";
 
 function MatchRow({
   match,
@@ -66,11 +62,7 @@ function MatchRow({
           </div>
         </button>
         <div className="flex items-center justify-end gap-1">
-          <span
-            className={`inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(match.status)}`}
-          >
-            {STATUS_LABEL[match.status]}
-          </span>
+          <Badge variant={MATCH_STATUS_VARIANT[match.status]}>{STATUS_LABEL[match.status]}</Badge>
           {editable ? (
             <button
               type="button"
@@ -97,11 +89,11 @@ function MatchRow({
   );
 }
 
-function statusTone(status: LeagueRoundGroup["status"]): string {
-  if (status === "completed") return "bg-success-muted text-success";
-  if (status === "current") return "bg-info-muted text-info";
-  return "bg-surface-2 text-secondary";
-}
+const ROUND_STATUS_VARIANT = {
+  completed: "neutral",
+  current: "success",
+  upcoming: "warning",
+} as const;
 
 export function RoundMatches({
   round,
@@ -120,11 +112,7 @@ export function RoundMatches({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-bold text-primary">{round.label}</h3>
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusTone(round.status)}`}
-            >
-              {ROUND_STATUS_LABEL[round.status]}
-            </span>
+            <Badge variant={ROUND_STATUS_VARIANT[round.status]}>{ROUND_STATUS_LABEL[round.status]}</Badge>
           </div>
           {round.dateLabel ? (
             <p className="mt-0.5 text-xs text-secondary">{round.dateLabel}</p>

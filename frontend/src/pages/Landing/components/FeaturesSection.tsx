@@ -22,10 +22,9 @@ export function FeaturesSection() {
                 className="bg-surface-1 border border-default shadow-card rounded-lg p-5 hover-card group"
               >
                 <div
-                  className="w-10 h-10 rounded-md flex items-center justify-center mb-4 transition-transform group-hover:scale-110"
-                  style={{ background: f.color + '18', border: `1px solid ${f.color}30` }}
+                  className="w-10 h-10 rounded-md bg-brand-muted text-brand flex items-center justify-center mb-4"
                 >
-                  <Icon size={18} style={{ color: f.color }} />
+                  <Icon size={20} />
                 </div>
                 <h3 className="text-h3 text-primary mb-2">{f.title}</h3>
                 <p className="text-secondary text-sm leading-relaxed">{f.desc}</p>

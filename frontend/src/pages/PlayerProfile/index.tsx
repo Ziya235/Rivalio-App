@@ -1,4 +1,3 @@
-import { BallLoader } from '../../components/BallLoader'
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Tabs } from '../../components/ui'
@@ -10,6 +9,7 @@ import { useAuth } from '../../context/AuthContext'
 import { ChampionshipsTab } from '../Profile/components'
 import { PLAYER_PROFILE_TABS, calcAge, type PlayerProfileTab } from './helpers'
 import { PlayerHeader, PlayerInfoTab, PlayerLeaguesTab, PlayerTeamsTab } from './components'
+import { SkeletonPage } from '../../components/Skeleton'
 
 export default function PlayerProfilePage() {
   const { playerId: playerIdParam, userId: userIdParam } = useParams<{
@@ -89,8 +89,10 @@ export default function PlayerProfilePage() {
 
   if (authLoading || loading) {
     return (
-      <div className={`min-h-screen pt-16 flex items-center justify-center ${bg}`}>
-        <p className="text-sm text-secondary"><BallLoader /></p>
+      <div className={`min-h-screen pt-24 pb-20 ${bg}`}>
+        <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
+          <SkeletonPage />
+        </div>
       </div>
     )
   }
@@ -147,6 +149,7 @@ export default function PlayerProfilePage() {
 
         {tab === 'Çempionatlar' ? (
           <ChampionshipsTab
+            own={false}
             loading={false}
             error={null}
             items={championships}

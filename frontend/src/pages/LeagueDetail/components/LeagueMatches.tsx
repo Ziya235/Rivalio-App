@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, ChevronLeft, ChevronRight, Crosshair, Radio } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Radio, CalendarX, Crosshair } from "lucide-react";
 import { mediaUrl } from "../../../api/base";
 import { formatMatchStamp } from "../../../lib/championshipUi";
 import { livePlayingMinute } from "../../../lib/matchClock";
@@ -10,22 +10,10 @@ import {
   type LeagueRoundGroup,
 } from "../../../lib/leagueRounds";
 import type { Match, MatchStatus } from "../../../types/match";
+import { Badge, EmptyState, SegmentedControl } from "../../../components/ui";
+import { MATCH_STATUS_VARIANT } from "../../../lib/competitionStatus";
 
 type MatchView = "all" | "live" | "current";
-
-function statusBadgeClass(status: MatchStatus): string {
-  switch (status) {
-    case "LIVE":
-      return "bg-danger-muted text-danger ring-1 ring-danger/30";
-    case "FINISHED":
-      return "bg-success-muted text-success ring-1 ring-success/30";
-    case "CANCELLED":
-    case "POSTPONED":
-      return "bg-surface-2 text-tertiary ring-1 ring-default";
-    default:
-      return "bg-info-muted text-info ring-1 ring-info/30";
-  }
-}
 
 const STATUS_LABEL: Record<MatchStatus, string> = {
   SCHEDULED: "Planlı",
@@ -194,9 +182,7 @@ function MatchRow({
           <TeamSide name={match.awayTeam.name} logo={match.awayTeam.logo} />
         </div>
         <div className="flex items-center justify-end sm:w-28">
-          <span className={`inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(match.status)}`}>
-            {STATUS_LABEL[match.status]}
-          </span>
+          <Badge variant={MATCH_STATUS_VARIANT[match.status]}>{STATUS_LABEL[match.status]}</Badge>
         </div>
       </button>
     </li>
@@ -230,15 +216,11 @@ function TeamSide({
   );
 }
 
-function statusTone(status: LeagueRoundGroup["status"]): string {
-  if (status === "completed") {
-    return "bg-success-muted text-success";
-  }
-  if (status === "current") {
-    return "bg-info-muted text-info";
-  }
-  return "bg-surface-3 text-secondary";
-}
+const ROUND_STATUS_VARIANT = {
+  completed: "neutral",
+  current: "success",
+  upcoming: "warning",
+} as const;
 
 function RoundCard({
   round,
@@ -260,9 +242,7 @@ function RoundCard({
             <h3 className="text-base font-bold text-primary">
               {round.label}
             </h3>
-            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusTone(round.status)}`}>
-              {ROUND_STATUS_LABEL[round.status]}
-            </span>
+            <Badge variant={ROUND_STATUS_VARIANT[round.status]}>{ROUND_STATUS_LABEL[round.status]}</Badge>
           </div>
           {round.dateLabel ? (
             <p className="mt-0.5 text-xs text-secondary">
@@ -285,8 +265,8 @@ function RoundCard({
 
 function EmptyMatches({ text }: { text: string }) {
   return (
-    <section className="overflow-hidden rounded-lg border border-default bg-surface-1">
-      <p className="px-4 py-8 text-center text-sm text-secondary">{text}</p>
+    <section className="rounded-lg border border-default bg-surface-1">
+      <EmptyState icon={<CalendarX />} title={text} />
     </section>
   );
 }
@@ -342,35 +322,40 @@ export function LeagueMatches({
   const active = rounds.find((round) => round.key === pickedKey) ?? current ?? null;
   const completedCount = rounds.filter((round) => round.status === "completed").length;
 
-  const pillClass = (activePill: boolean) =>
-    `inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
-      activePill
-        ? "bg-info-muted text-info ring-1 ring-info/30"
-        : "bg-surface-2 text-secondary ring-1 ring-default hover:bg-surface-3"
-    }`;
-
   return (
     <div className="space-y-4">
       <section className="rounded-lg border p-4 border-default bg-surface-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setMatchView("all")} className={pillClass(matchView === "all")}>
-              Bütün turlar
-            </button>
-            <button type="button" onClick={() => setMatchView("live")} className={pillClass(matchView === "live")}>
-              <span className="h-1.5 w-1.5 rounded-full bg-danger" />
-              Canlı
-              {liveMatches.length > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-solid px-1.5 text-xs font-bold text-on-solid">
-                  {liveMatches.length}
-                </span>
-              ) : null}
-            </button>
-            <button type="button" onClick={() => setMatchView("current")} className={pillClass(matchView === "current")}>
-              <Crosshair className="h-3.5 w-3.5" />
-              Cari tur
-            </button>
-          </div>
+          <SegmentedControl
+            active={matchView}
+            onChange={setMatchView}
+            tabs={[
+              { id: "all", label: "Bütün turlar" },
+              {
+                id: "live",
+                label: (
+                  <>
+                    <span className="h-1.5 w-1.5 rounded-full bg-danger" />
+                    Canlı
+                    {liveMatches.length > 0 ? (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-solid px-1.5 text-xs font-bold text-on-solid">
+                        {liveMatches.length}
+                      </span>
+                    ) : null}
+                  </>
+                ),
+              },
+              {
+                id: "current",
+                label: (
+                  <>
+                    <Crosshair className="h-3.5 w-3.5" />
+                    Cari tur
+                  </>
+                ),
+              },
+            ]}
+          />
           {rounds.length > 0 ? (
             <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-secondary">
               <span className="inline-flex items-center gap-1.5">

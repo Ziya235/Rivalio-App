@@ -4,13 +4,10 @@ import { groupMatchesByRound } from "../../../../lib/championshipUi";
 import { parsePlayoffNotes } from "../../../../lib/playoffBracket";
 import type { Match } from "../../../../types/match";
 import { MATCH_STATUS_LABEL } from "../constants";
-import {
-  canEditSchedule,
-  formatWhen,
-  isFixtureReady,
-  matchStatusClass,
-} from "../helpers";
+import { canEditSchedule, formatWhen, isFixtureReady } from "../helpers";
 import { TeamMark } from "./TeamMark";
+import { Badge } from "../../../../components/ui";
+import { MATCH_STATUS_VARIANT } from "../../../../lib/competitionStatus";
 
 export function MatchListSection({
   title,
@@ -135,13 +132,7 @@ export function MatchListSection({
                   </div>
                 </button>
                 <div className="flex items-center justify-end gap-1">
-                  <span
-                    className={`inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${matchStatusClass(
-                      match.status,
-                    )}`}
-                  >
-                    {MATCH_STATUS_LABEL[match.status]}
-                  </span>
+                  <Badge variant={MATCH_STATUS_VARIANT[match.status]}>{MATCH_STATUS_LABEL[match.status]}</Badge>
                   {editable ? (
                     <button
                       type="button"

@@ -4,7 +4,7 @@ import { ROUND_STATUS_LABEL } from "../constants";
 import type { LeagueRoundGroup } from "../helpers";
 
 function chipClass(round: LeagueRoundGroup, selected: boolean): string {
-  if (selected) return "border-inverse bg-inverse text-inverse shadow-card";
+  if (selected) return "border-brand bg-brand text-on-brand";
   if (round.status === "completed") {
     return "border-success/30 bg-success-muted text-success hover:border-success";
   }

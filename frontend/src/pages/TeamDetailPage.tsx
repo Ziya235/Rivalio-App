@@ -1,4 +1,3 @@
-import { BallLoader } from "../components/BallLoader";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { MapPin, Users, UserPlus, Trophy } from "lucide-react";
@@ -12,6 +11,8 @@ import {
 import { mediaUrl } from "../api/base";
 import { useAuth } from "../context/AuthContext";
 import { userFacingChampLabel } from "../lib/championshipUi";
+import { SkeletonPage } from "../components/Skeleton";
+import { VisibilityBadge } from "../components/CompetitionBadges";
 
 export default function TeamDetailPage() {
   const navigate = useNavigate();
@@ -101,9 +102,11 @@ export default function TeamDetailPage() {
 
   if (loading) {
     return (
-      <p className="min-h-screen pt-24 text-center bg-bg text-tertiary">
-        <BallLoader />
-      </p>
+      <div className="min-h-screen pt-24 pb-20 bg-bg">
+        <div className="max-w-[900px] mx-auto px-4 sm:px-6">
+          <SkeletonPage />
+        </div>
+      </div>
     );
   }
 
@@ -197,12 +200,10 @@ export default function TeamDetailPage() {
                   key={m.league.id}
                   type="button"
                   onClick={() => navigate(`/leagues/${m.league.id}`)}
-                  className="rounded-md border px-3 py-1.5 text-sm border-default text-primary hover:border-brand/30 cursor-pointer"
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-default bg-surface-2 px-3 py-1.5 text-left text-sm text-primary hover:border-strong"
                 >
                   {m.league.name}
-                  <span className="ml-2 text-xs text-tertiary">
-                    {m.league.visibility}
-                  </span>
+                  <VisibilityBadge visibility={m.league.visibility} />
                 </button>
               ))}
             </div>
@@ -223,10 +224,10 @@ export default function TeamDetailPage() {
                   onClick={() =>
                     navigate(`/sports/football/championships/${entry.championship.id}`)
                   }
-                  className="rounded-md border px-3 py-1.5 text-sm border-default text-primary hover:border-brand/30 cursor-pointer"
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-default bg-surface-2 px-3 py-1.5 text-left text-sm text-primary hover:border-strong"
                 >
                   {entry.championship.name}
-                  <span className="ml-2 text-xs text-tertiary">
+                  <span className="text-xs text-tertiary">
                     {userFacingChampLabel(entry.championship.status)}
                   </span>
                 </button>

@@ -1,17 +1,12 @@
 import { Link } from "react-router-dom";
 import { Calendar, ChevronRight } from "lucide-react";
-import {
-  championshipPhase,
-  championshipStatusLabel,
-  competitionPhaseBadgeClass,
-  visibilityBadgeClass,
-  visibilityLabel,
-} from "../../../../lib/competitionStatus";
+import { championshipPhase } from "../../../../lib/competitionStatus";
 import type {
   Championship,
   ChampionshipFormat,
   ChampionshipMatchFormat,
 } from "../../../../types/championship";
+import { PhaseBadge, VisibilityBadge } from "../../../../components/CompetitionBadges";
 
 const FORMAT_LABEL: Record<ChampionshipFormat, string> = {
   GROUP_AND_PLAYOFF: "Qrup + Playoff",
@@ -33,7 +28,7 @@ function formatDate(iso: string | null): string {
 
 export function ChampionshipList({ rows }: { rows: Championship[] }) {
   return (
-    <div className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+    <div className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
       <ul className="divide-y divide-default">
         {rows.map((championship) => (
           <li key={championship.id}>
@@ -43,23 +38,11 @@ export function ChampionshipList({ rows }: { rows: Championship[] }) {
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-base font-extrabold text-primary">
+                  <p className="text-base font-extrabold text-primary">
                     {championship.name}
                   </p>
-                  <span
-                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${competitionPhaseBadgeClass(
-                      championshipPhase(championship.status),
-                    )}`}
-                  >
-                    {championshipStatusLabel(championship.status)}
-                  </span>
-                  <span
-                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${visibilityBadgeClass(
-                      championship.visibility,
-                    )}`}
-                  >
-                    {visibilityLabel(championship.visibility)}
-                  </span>
+                  <PhaseBadge phase={championshipPhase(championship.status)} />
+                  <VisibilityBadge visibility={championship.visibility} />
                 </div>
                 <p className="mt-1 text-xs text-secondary">
                    {FORMAT_LABEL[championship.format]} ·{" "}

@@ -1,7 +1,7 @@
 import type { ChangeEvent, FormEvent, RefObject } from "react";
 import { ImagePlus } from "lucide-react";
-import { Button, Input } from "../../../components/ui";
-import { Modal } from "./Modal";
+import { Input } from "../../../components/ui";
+import { Modal, ModalCancelButton, ModalSubmitButton } from "./Modal";
 
 export function CreateTeamModal({
   open,
@@ -52,12 +52,8 @@ export function CreateTeamModal({
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>
-            Ləğv et
-          </Button>
-          <Button disabled={busy || !teamName.trim()} onClick={() => void onSubmit()}>
-            Yarat
-          </Button>
+          <ModalCancelButton onClick={onClose} disabled={busy} />
+          <ModalSubmitButton label="Yarat" loading={busy} disabled={!teamName.trim()} onClick={() => void onSubmit()} />
         </>
       }
     >

@@ -248,13 +248,94 @@ table,
   font-variant-numeric: tabular-nums;
 }
 
-input, textarea, select {
+input, textarea {
   outline: none;
 }
 
-input:focus, textarea:focus, select:focus {
+input:focus, textarea:focus {
   border-color: var(--brand-text) !important;
   box-shadow: 0 0 0 2px var(--brand-muted);
+}
+
+@layer components {
+  /* One line of tabs or chips that scrolls sideways, without a visible bar. */
+  .scroll-row {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Tables: 44px rows, header stays under the 64px page header, numbers on the right.
+     Less important columns are hidden on narrow screens, so nothing scrolls sideways. */
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    text-align: left;
+  }
+  .data-table th,
+  .data-table td {
+    height: 44px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .data-table :is(th, td):first-child { padding-left: 16px; }
+  .data-table :is(th, td):last-child { padding-right: 16px; }
+  .data-table tbody tr:last-child td { border-bottom: 0; }
+  .data-table th {
+    position: sticky;
+    top: 64px;
+    z-index: 1;
+    background: var(--surface-1);
+    color: var(--text-tertiary);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    letter-spacing: var(--text-caption--letter-spacing);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .data-table .rank {
+    width: 48px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+  }
+  .data-table .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  /* Names wrap instead of being cut off. */
+  .data-table .lead,
+  .data-table .lead .truncate {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .data-table tbody tr { transition: background-color 150ms var(--ease-standard); }
+  .data-table tbody tr.is-qualified { background: var(--brand-muted); }
+  .data-table tbody tr.is-mine { background: color-mix(in srgb, var(--info) var(--status-tint), transparent); }
+  .data-table tbody tr:hover { background: var(--surface-2); }
+}
+
+/* Toasts are dark in both themes; only the icon carries the status colour. */
+.Toastify__toast-container {
+  --toastify-color-dark: #17171f;
+  --toastify-text-color-dark: #f5f5f7;
+  --toastify-icon-color-success: #c5f135;
+  --toastify-icon-color-error: #ef4444;
+  --toastify-icon-color-warning: #f59e0b;
+  --toastify-icon-color-info: #60a5fa;
+  --toastify-font-family: var(--font-body);
+  --toastify-toast-bd-radius: var(--radius-md);
+  --toastify-toast-min-height: 52px;
+}
+.Toastify__toast {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  line-height: 20px;
 }
 
 .accordion-content {

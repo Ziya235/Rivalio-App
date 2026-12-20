@@ -33,33 +33,15 @@ export function leagueStatusLabel(status: League["status"]): string {
   return COMPETITION_PHASE_LABEL[leaguePhase(status)];
 }
 
-export function competitionPhaseClass(phase: CompetitionPhase): string {
-  if (phase === "ONGOING") {
-    return "bg-success-muted text-success ring-1 ring-success/30";
-  }
-  if (phase === "FINISHED") {
-    return "bg-info-muted text-info ring-1 ring-info/30";
-  }
-  return "bg-warning-muted text-warning ring-1 ring-warning/30";
-}
-
-export function competitionPhaseBadgeClass(phase: CompetitionPhase): string {
-  if (phase === "ONGOING") {
-    return "border-success/30 bg-success-muted text-success";
-  }
-  if (phase === "FINISHED") {
-    return "border-info/30 bg-info-muted text-info";
-  }
-  return "border-warning/30 bg-warning-muted text-warning";
-}
-
 export function visibilityLabel(visibility: string | null | undefined): string {
   return visibility === "PUBLIC" ? "İctimai" : "Özəl";
 }
 
-export function visibilityBadgeClass(visibility: string | null | undefined): string {
-  if (visibility === "PUBLIC") {
-    return "border-info/30 bg-info-muted text-info";
-  }
-  return "border-default bg-surface-2 text-secondary";
-}
+/** Badge colours for a single match. */
+export const MATCH_STATUS_VARIANT = {
+  SCHEDULED: "warning",
+  LIVE: "danger",
+  FINISHED: "neutral",
+  CANCELLED: "neutral",
+  POSTPONED: "neutral",
+} as const;

@@ -10,6 +10,7 @@ import {
 } from "../../../../components/admin/AdminModal";
 import { createLeague } from "../../../../api/admin";
 import { uploadImage } from "../../../../api/teams";
+import { Select } from "../../../../components/Select";
 
 export function CreateLeagueModal({
   open,
@@ -131,8 +132,7 @@ export function CreateLeagueModal({
           />
         </Field>
         <Field label="Görünürlük">
-          <select
-            className={inputClass}
+          <Select
             value={visibility}
             onChange={(event) =>
               setVisibility(event.target.value as "PUBLIC" | "PRIVATE")
@@ -140,7 +140,7 @@ export function CreateLeagueModal({
           >
             <option value="PUBLIC">İctimai</option>
             <option value="PRIVATE">Özəl</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Liqa şəkli" hint="jpg, png, webp — maksimum 5MB">
           <input

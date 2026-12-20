@@ -1,17 +1,11 @@
 import { useMemo, useState } from "react";
-import { Check, Hourglass, Lock, Send, Trophy, X } from "lucide-react";
-import { Button, SelectField } from "../../../components/ui";
+import { Check, Hourglass, Lock, Send, Trophy, X, SearchX } from "lucide-react";
+import { Button, SelectField, Badge, EmptyState } from "../../../components/ui";
 import type { TeamSummary } from "../../../api/teams";
 import type { ChampionshipListItem } from "../../../types/championship";
-import {
-  championshipPhase,
-  championshipStatusLabel,
-  competitionPhaseBadgeClass,
-  visibilityBadgeClass,
-  visibilityLabel,
-  type CompetitionPhase,
-} from "../../../lib/competitionStatus";
+import { championshipPhase, type CompetitionPhase } from "../../../lib/competitionStatus";
 import { JoinTeamModal } from "./JoinTeamModal";
+import { PhaseBadge, VisibilityBadge } from "../../../components/CompetitionBadges";
 
 const VISIBILITY_OPTIONS = [
   { label: "Hamısı", value: "" },
@@ -117,13 +111,25 @@ export function ChampionshipList({
       ) : null}
 
       {items.length === 0 ? (
-        <p className="py-10 text-center text-tertiary">
-          {emptyText}
-        </p>
+        <EmptyState icon={<Trophy />} title={emptyText} text="Yeni çempionatlar yaradılanda burada görünəcək." />
       ) : filtered.length === 0 ? (
-        <p className="py-10 text-center text-tertiary">
-          Filtrə uyğun çempionat yoxdur
-        </p>
+        <EmptyState
+          icon={<SearchX />}
+          title="Filtrə uyğun çempionat yoxdur"
+          text="Filtri dəyiş və ya hamısına bax."
+          action={
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setVisibilityFilter("");
+                setStatusFilter("");
+              }}
+            >
+              Filtri sıfırla
+            </Button>
+          }
+        />
       ) : (
         <div className="space-y-3">
           {filtered.map((item) => {
@@ -146,11 +152,11 @@ export function ChampionshipList({
             return (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-5 border-default bg-surface-1"
+                className="hover-card relative flex flex-wrap items-center justify-between gap-3 rounded-lg border border-default bg-surface-1 p-5"
               >
                 <button
                   type="button"
-                  className="min-w-0 text-left"
+                  className="min-w-0 cursor-pointer text-left after:absolute after:inset-0 after:rounded-lg"
                   onClick={() => onOpen(item)}
                 >
                   <h3
@@ -173,16 +179,8 @@ export function ChampionshipList({
                     ) : null}
                   </h3>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${visibilityBadgeClass(item.visibility)}`}
-                    >
-                      {visibilityLabel(item.visibility)}
-                    </span>
-                    <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${competitionPhaseBadgeClass(championshipPhase(item.status))}`}
-                    >
-                      {championshipStatusLabel(item.status)}
-                    </span>
+                    <VisibilityBadge visibility={item.visibility} />
+                    <PhaseBadge phase={championshipPhase(item.status)} />
                     <span className="text-xs text-secondary">
                       {item.teamCount} komanda
                     </span>
@@ -196,21 +194,17 @@ export function ChampionshipList({
                   ) : null}
                 </button>
                 {anyJoined ? (
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold border-success/30 bg-success-muted text-success"
-                  >
+                  <Badge variant="success" className="h-8 px-3">
                     <Check size={13} />
                     Qoşulub
-                  </span>
+                  </Badge>
                 ) : canRequest || pendingRows.length > 0 ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative flex flex-wrap items-center gap-2">
                     {pendingRows.length > 0 ? (
-                      <span
-                        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold border-warning/30 bg-warning-muted text-warning"
-                      >
+                      <Badge variant="warning" className="h-8 px-3">
                         <Hourglass size={13} />
                         Gözləyir
-                      </span>
+                      </Badge>
                     ) : null}
                     {canRequest ? (
                       <Button

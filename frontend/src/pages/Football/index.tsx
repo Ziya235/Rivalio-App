@@ -1,4 +1,3 @@
-import { BallLoader } from "../../components/BallLoader";
 import {
   useCallback,
   useEffect,
@@ -56,6 +55,7 @@ import {
   PlayerSearchTab,
   TeamTab,
 } from "./components";
+import { SkeletonCards } from "../../components/Skeleton";
 
 export default function FootballPage() {
   const { user } = useAuth();
@@ -505,7 +505,7 @@ export default function FootballPage() {
         />
 
         {loading ? (
-          <p className="text-center py-16 text-tertiary"><BallLoader /></p>
+          <SkeletonCards count={4} className="mt-6 grid gap-4 sm:grid-cols-2" />
         ) : error ? (
           <p className="text-danger text-center py-16">{error}</p>
         ) : null}

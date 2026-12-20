@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Crosshair, Radio } from "lucide-react";
+import { Crosshair, Table2 } from "lucide-react";
 import type { GroupRoundView } from "../../lib/championshipRounds";
 import type { ChampionshipGroup, GroupStandingsBlock } from "../../types/championship";
 import type { Match } from "../../types/match";
@@ -7,6 +7,7 @@ import { ChampEmpty, TeamCrest } from "./ChampShared";
 import { PublicMatchLine } from "./PublicMatchLine";
 import { RoundAccordion } from "./RoundAccordion";
 import { useLiveClock } from "./useLiveClock";
+import { SegmentedControl, EmptyState } from "../ui";
 
 type FormMark = "Q" | "H" | "M";
 type MatchView = "all" | "current" | "live";
@@ -120,7 +121,7 @@ export function ChampionshipGroups({
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+      <section className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
         <div className="flex items-center justify-between gap-3 border-b border-default px-4 py-3">
           <h3 className="text-base font-extrabold text-primary">{name} — Cədvəl</h3>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary">
@@ -129,22 +130,22 @@ export function ChampionshipGroups({
           </span>
         </div>
         {!block || block.standings.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-secondary">Cədvəl hələ boşdur.</p>
+          <EmptyState icon={<Table2 />} title="Cədvəl hələ boşdur" text="Komandalar qrupa düşəndən sonra burada görünəcək." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+          <div className="table-wrap">
+            <table className="data-table">
               <thead>
-                <tr className="border-b border-default text-caption uppercase text-tertiary">
-                  <th className="w-10 px-3 py-2.5 text-center">#</th>
-                  <th className="px-2 py-2.5">Komanda</th>
-                  <th className="px-2 py-2.5 text-center">O</th>
-                  <th className="px-2 py-2.5 text-center">Q</th>
-                  <th className="px-2 py-2.5 text-center">H</th>
-                  <th className="px-2 py-2.5 text-center">M</th>
-                  <th className="px-2 py-2.5 text-center">Qol</th>
-                  <th className="px-2 py-2.5 text-center">+/-</th>
-                  <th className="px-3 py-2.5 text-center">Xal</th>
-                  <th className="px-2 py-2.5 text-center">Forma</th>
+                <tr>
+                  <th className="rank">#</th>
+                  <th className="lead">Komanda</th>
+                  <th className="num">O</th>
+                  <th className="num hidden sm:table-cell">Q</th>
+                  <th className="num hidden sm:table-cell">H</th>
+                  <th className="num hidden sm:table-cell">M</th>
+                  <th className="num hidden sm:table-cell">Qol</th>
+                  <th className="num">+/-</th>
+                  <th className="num">Xal</th>
+                  <th className="hidden md:table-cell">Forma</th>
                 </tr>
               </thead>
               <tbody>
@@ -153,28 +154,28 @@ export function ChampionshipGroups({
                   const qualifies = qualify > 0 && row.rank <= qualify;
                   const mine = myTeamIds.has(row.teamId);
                   return (
-                    <tr key={row.teamId} className={mine ? "bg-info-muted" : qualifies ? "bg-brand-muted" : ""}>
-                      <td className="px-3 py-3 text-center">
+                    <tr key={row.teamId} className={mine ? "is-mine" : qualifies ? "is-qualified" : undefined}>
+                      <td className="rank">
                         <span className={`inline-flex h-6 w-6 items-center justify-center rounded-sm text-xs font-black ${qualifies ? "bg-brand text-on-brand" : "bg-surface-2 text-secondary"}`}>
                           {row.rank}
                         </span>
                       </td>
-                      <td className="px-2 py-3">
+                      <td className="lead">
                         <span className="flex items-center gap-2">
                           <TeamCrest name={row.team.name} logo={row.team.logo} size="sm" />
                           <span className="truncate font-semibold text-primary">{row.team.name}</span>
                         </span>
                       </td>
-                      <td className="px-2 py-3 text-center tabular-nums text-secondary">{row.played}</td>
-                      <td className="px-2 py-3 text-center tabular-nums text-secondary">{row.won}</td>
-                      <td className="px-2 py-3 text-center tabular-nums text-secondary">{row.drawn}</td>
-                      <td className="px-2 py-3 text-center tabular-nums text-secondary">{row.lost}</td>
-                      <td className="px-2 py-3 text-center tabular-nums text-secondary">{row.goalsFor}:{row.goalsAgainst}</td>
-                      <td className={`px-2 py-3 text-center text-xs font-bold tabular-nums ${row.goalDiff > 0 ? "text-success" : row.goalDiff < 0 ? "text-danger" : "text-tertiary"}`}>
+                      <td className="num text-secondary">{row.played}</td>
+                      <td className="num hidden sm:table-cell text-secondary">{row.won}</td>
+                      <td className="num hidden sm:table-cell text-secondary">{row.drawn}</td>
+                      <td className="num hidden sm:table-cell text-secondary">{row.lost}</td>
+                      <td className="num hidden sm:table-cell text-secondary">{row.goalsFor}:{row.goalsAgainst}</td>
+                      <td className={`num text-xs font-bold ${row.goalDiff > 0 ? "text-success" : row.goalDiff < 0 ? "text-danger" : "text-tertiary"}`}>
                         {diffLabel(row.goalDiff)}
                       </td>
-                      <td className="px-3 py-3 text-center text-base font-black tabular-nums text-primary">{row.points}</td>
-                      <td className="px-2 py-3">
+                      <td className="num text-base font-black text-primary">{row.points}</td>
+                      <td className="hidden md:table-cell">
                         <div className="flex items-center justify-center gap-1">
                           {Array.from({ length: 5 }, (_, index) => {
                             const mark = form[index - (5 - form.length)];
@@ -199,28 +200,31 @@ export function ChampionshipGroups({
         </p>
       </section>
 
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            ["all", "Bütün turlar"],
-            ["current", "Cari tur"],
-            ["live", "Canlı oyunlar"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setMatchView(id)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold ${
-              matchView === id ? "bg-info-muted text-info ring-1 ring-info/30" : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
-            }`}
-          >
-            {id === "current" ? <Crosshair className="h-3.5 w-3.5" /> : null}
-            {id === "live" ? <Radio className="h-3.5 w-3.5 text-danger" /> : null}
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        active={matchView}
+        onChange={setMatchView}
+        tabs={[
+          { id: "all", label: "Bütün turlar" },
+          {
+            id: "current",
+            label: (
+              <>
+                <Crosshair className="h-3.5 w-3.5" />
+                Cari tur
+              </>
+            ),
+          },
+          {
+            id: "live",
+            label: (
+              <>
+                <span className="h-1.5 w-1.5 rounded-full bg-danger" />
+                Canlı oyunlar
+              </>
+            ),
+          },
+        ]}
+      />
 
       {matchView === "all" ? (
         <RoundAccordion
@@ -241,7 +245,7 @@ export function ChampionshipGroups({
 
       {matchView === "current" ? (
         view?.current ? (
-          <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+          <section className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
             <div className="border-b border-default px-4 py-3">
               <p className="text-caption uppercase text-tertiary">Cari tur</p>
               <h3 className="text-base font-extrabold text-primary">{view.current.label}</h3>
@@ -267,7 +271,7 @@ export function ChampionshipGroups({
             Hazırda canlı oyun yoxdur.
           </p>
         ) : (
-          <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+          <section className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
             <ul className="divide-y divide-default">
               {liveMatches.map((match) => (
                 <li key={match.id}>

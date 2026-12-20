@@ -4,6 +4,8 @@ import type { League } from "../../../../types/league";
 import type { StandingRow } from "../../../../types/league";
 import { formatDiff } from "../helpers";
 import { TeamMark } from "./TeamMark";
+import { EmptyState } from "../../../../components/ui";
+import { ActionMenu } from "../../../../components/ActionMenu";
 
 export function LeagueStandings({
   leagueId,
@@ -19,56 +21,53 @@ export function LeagueStandings({
   onRemove: (team: { teamId: number; name: string }) => void;
 }) {
   return (
-    <div className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+    <div className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
       <div className="flex items-center gap-2 border-b border-default px-4 py-3">
         <Trophy className="h-4 w-4 text-brand" />
         <h2 className="text-base font-bold text-primary">Turnir cədvəli</h2>
       </div>
       {standings.length === 0 ? (
-        <p className="px-4 py-10 text-center text-sm text-secondary">
-          Hələ komanda yoxdur. Mövcud komandanı dəvət edin.
-        </p>
+        <EmptyState icon={<Trophy />} title="Hələ komanda yoxdur" text="Mövcud komandanı liqaya dəvət et." />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
+        <div className="table-wrap">
+          <table className="data-table">
             <thead>
-              <tr className="border-b border-default bg-surface-2 text-caption uppercase text-secondary">
-                <th className="px-3 py-3 text-center">#</th>
-                <th className="px-3 py-3">Komanda</th>
-                <th className="px-2 py-3 text-center" title="Oyun sayı">
+              <tr>
+                <th className="rank">#</th>
+                <th className="lead">Komanda</th>
+                <th className="num" title="Oyun sayı">
                   O
                 </th>
-                <th className="px-2 py-3 text-center" title="Qələbə">
+                <th className="num hidden sm:table-cell" title="Qələbə">
                   Q
                 </th>
-                <th className="px-2 py-3 text-center" title="Heç-heçə">
+                <th className="num hidden sm:table-cell" title="Heç-heçə">
                   He
                 </th>
-                <th className="px-2 py-3 text-center" title="Məğlubiyyət">
+                <th className="num hidden sm:table-cell" title="Məğlubiyyət">
                   M
                 </th>
-                <th className="px-2 py-3 text-center" title="Vurulan : buraxılan qollar">
+                <th className="num hidden sm:table-cell" title="Vurulan : buraxılan qollar">
                   Qol
                 </th>
-                <th className="px-2 py-3 text-center" title="Qol fərqi">
+                <th className="num" title="Qol fərqi">
                   +
                 </th>
-                <th className="px-2 py-3 text-center" title="Xal">
+                <th className="num" title="Xal">
                   Xal
                 </th>
-                <th className="px-3 py-3 text-right">Əməliyyat</th>
+                <th className="w-12">
+                  <span className="sr-only">Əməliyyatlar</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {standings.map((row, index) => (
-                <tr
-                  key={row.teamId}
-                  className="border-b border-default hover:bg-surface-2"
-                >
-                  <td className="px-3 py-3 text-center font-medium tabular-nums text-secondary">
+                <tr key={row.teamId}>
+                  <td className="rank font-medium text-secondary">
                     {index + 1}
                   </td>
-                  <td className="px-3 py-3">
+                  <td className="lead">
                     <Link
                       to={`/admin/football/leagues/${leagueId}/teams/${row.teamId}`}
                       className="group block"
@@ -76,50 +75,49 @@ export function LeagueStandings({
                       <TeamMark name={row.teamName} logo={row.logo} size="sm" />
                     </Link>
                   </td>
-                  <td className="px-2 py-3 text-center tabular-nums text-secondary">
+                  <td className="num text-secondary">
                     {row.played}
                   </td>
-                  <td className="px-2 py-3 text-center tabular-nums text-secondary">
+                  <td className="num hidden sm:table-cell text-secondary">
                     {row.wins}
                   </td>
-                  <td className="px-2 py-3 text-center tabular-nums text-secondary">
+                  <td className="num hidden sm:table-cell text-secondary">
                     {row.draws}
                   </td>
-                  <td className="px-2 py-3 text-center tabular-nums text-secondary">
+                  <td className="num hidden sm:table-cell text-secondary">
                     {row.losses}
                   </td>
-                  <td className="px-2 py-3 text-center tabular-nums text-secondary">
+                  <td className="num hidden sm:table-cell text-secondary">
                     {row.goalsFor}:{row.goalsAgainst}
                   </td>
-                  <td className="px-2 py-3 text-center tabular-nums text-secondary">
+                  <td className="num text-secondary">
                     {formatDiff(row.goalDifference)}
                   </td>
-                  <td className="px-2 py-3 text-center font-bold tabular-nums text-primary">
+                  <td className="num font-bold text-primary">
                     {row.points}
                   </td>
-                  <td className="px-3 py-3">
-                    <div className="flex items-center justify-end gap-1">
-                      <Link
-                        to={`/admin/football/leagues/${leagueId}/teams/${row.teamId}`}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-brand hover:bg-brand-muted"
-                      >
-                        <Users className="h-3.5 w-3.5" />
-                        Oyunçular
-                      </Link>
-                      {leagueStatus === "DRAFT" ? (
-                        <button
-                          type="button"
-                          disabled={deletingId === row.teamId}
-                          onClick={() =>
-                            onRemove({ teamId: row.teamId, name: row.teamName })
-                          }
-                          className="rounded-md p-1.5 text-tertiary hover:bg-danger-muted hover:text-danger disabled:opacity-50"
-                          title="Liqadan çıxar"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      ) : null}
-                    </div>
+                  <td>
+                    <ActionMenu
+                      label={`${row.teamName}: əməliyyatlar`}
+                      items={[
+                        {
+                          label: "Oyunçular",
+                          icon: <Users />,
+                          to: `/admin/football/leagues/${leagueId}/teams/${row.teamId}`,
+                        },
+                        ...(leagueStatus === "DRAFT"
+                          ? [
+                              {
+                                label: "Liqadan çıxar",
+                                icon: <Trash2 />,
+                                danger: true,
+                                disabled: deletingId === row.teamId,
+                                onClick: () => onRemove({ teamId: row.teamId, name: row.teamName }),
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
                   </td>
                 </tr>
               ))}

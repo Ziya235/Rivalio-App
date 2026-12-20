@@ -28,6 +28,8 @@ import {
   type GroupMatchStatus,
 } from "../../lib/roundRobin";
 import { teamInitialTone } from "../../lib/teamAvatar";
+import { Select } from "../../components/Select";
+import { buttonClass } from "../../components/controls";
 
 type Team = { id: string; name: string };
 
@@ -298,7 +300,7 @@ export function ChampionshipMatchDetail({
             <button
               type="button"
               onClick={() => setStatus("LIVE")}
-              className="inline-flex items-center gap-1.5 rounded-md bg-success-solid px-3 py-2 text-sm font-semibold text-on-solid hover:brightness-90"
+              className={buttonClass("primary", "md")}
             >
               <Play className="h-4 w-4" />
               Başlat
@@ -308,7 +310,7 @@ export function ChampionshipMatchDetail({
             <button
               type="button"
               onClick={() => setStatus("FINISHED")}
-              className="inline-flex items-center gap-1.5 rounded-md bg-inverse px-3 py-2 text-sm font-semibold text-inverse hover:bg-inverse/90"
+              className={buttonClass("primary", "md")}
             >
               <Square className="h-3.5 w-3.5" />
               Bitir
@@ -318,7 +320,7 @@ export function ChampionshipMatchDetail({
             <button
               type="button"
               onClick={() => setStatus("LIVE")}
-              className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface-1 px-3 py-2 text-sm font-semibold text-secondary hover:bg-surface-2"
+              className={buttonClass("secondary", "md")}
             >
               <Radio className="h-4 w-4" />
               Yenidən aç
@@ -391,7 +393,7 @@ export function ChampionshipMatchDetail({
           <button
             type="button"
             onClick={() => openEventModal("GOAL")}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-success-solid px-3 py-3 text-sm font-semibold text-on-solid hover:brightness-90"
+            className={buttonClass("primary", "md")}
           >
             <CircleDot className="h-4 w-4" />
             Qol
@@ -407,7 +409,7 @@ export function ChampionshipMatchDetail({
           <button
             type="button"
             onClick={() => openEventModal("SUB")}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-info-solid px-3 py-3 text-sm font-semibold text-on-solid hover:brightness-90"
+            className={buttonClass("primary", "md")}
           >
             <ArrowLeftRight className="h-4 w-4" />
             Dəyişiklik
@@ -415,7 +417,7 @@ export function ChampionshipMatchDetail({
           <button
             type="button"
             onClick={() => openEventModal("NOTE")}
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-default bg-surface-1 px-3 py-3 text-sm font-semibold text-secondary hover:bg-surface-2"
+            className={buttonClass("secondary", "md")}
           >
             <NotebookPen className="h-4 w-4" />
             Qeyd
@@ -503,14 +505,13 @@ export function ChampionshipMatchDetail({
               />
             </Field>
             <Field label="Komanda" required={eventKind !== "NOTE"}>
-              <select
-                className={inputClass}
+              <Select
                 value={teamId}
                 onChange={(e) => setTeamId(e.target.value)}
               >
                 <option value={homeTeam.id}>{homeTeam.name}</option>
                 <option value={awayTeam.id}>{awayTeam.name}</option>
-              </select>
+              </Select>
             </Field>
           </div>
 
@@ -548,8 +549,7 @@ export function ChampionshipMatchDetail({
           {eventKind === "CARD" ? (
             <>
               <Field label="Kart növü" required>
-                <select
-                  className={inputClass}
+                <Select
                   value={cardType}
                   onChange={(e) =>
                     setCardType(e.target.value as "YELLOW_CARD" | "RED_CARD")
@@ -557,7 +557,7 @@ export function ChampionshipMatchDetail({
                 >
                   <option value="YELLOW_CARD">Sarı</option>
                   <option value="RED_CARD">Qırmızı</option>
-                </select>
+                </Select>
               </Field>
               <Field label="Oyunçu (optional)">
                 <input

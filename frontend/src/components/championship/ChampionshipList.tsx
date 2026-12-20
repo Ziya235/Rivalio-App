@@ -3,10 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Calendar, ChevronRight, Lock, Trophy, Users } from "lucide-react";
 import { fetchVisibleChampionships } from "../../api/championships";
 import { mediaUrl } from "../../api/base";
-import {
-  championshipPhase,
-  competitionPhaseClass,
-} from "../../lib/competitionStatus";
+import { championshipPhase } from "../../lib/competitionStatus";
 import {
   currentStageLabel,
   FORMAT_LABEL,
@@ -17,10 +14,7 @@ import {
 import type { ChampionshipListItem } from "../../types/championship";
 import { Button, Card } from "../ui";
 import { ChampEmpty, ChampError, ChampSkeleton, TeamCrest } from "./ChampShared";
-
-function statusBadge(status: ChampionshipListItem["status"]) {
-  return competitionPhaseClass(championshipPhase(status));
-}
+import { PhaseBadge } from "../CompetitionBadges";
 
 function ChampionshipCard({
   item,
@@ -59,11 +53,7 @@ function ChampionshipCard({
             {item.canView === false ? (
               <Lock size={14} className="shrink-0 text-tertiary" />
             ) : null}
-            <span
-              className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusBadge(item.status)}`}
-            >
-              {userStatus}
-            </span>
+            <PhaseBadge phase={championshipPhase(item.status)} label={userStatus} />
           </div>
           <p className="mt-1 text-xs font-medium text-secondary">
             {FORMAT_LABEL[item.format]}
@@ -168,7 +158,7 @@ export function ChampionshipList({
     return (
       <ChampEmpty
         title="Çempionat yoxdur"
-        hint="Public və private çempionatlar burada görünəcək."
+        hint="İctimai və özəl çempionatlar burada görünəcək."
         action={
           onCreateTeam
             ? { label: "Komanda yarat", onClick: onCreateTeam }

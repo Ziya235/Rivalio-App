@@ -1,4 +1,3 @@
-import { BallLoader } from "../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Bell,
@@ -12,7 +11,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { Avatar, Button } from "../components/ui";
+import { Avatar, Button, EmptyState } from "../components/ui";
 import { NotificationMessage } from "../components/NotificationMessage";
 import { NotificationTime } from "../components/NotificationTime";
 import {
@@ -60,6 +59,8 @@ import {
   playerSearchParts,
   teamPlayerInviteParts,
 } from "../lib/notificationDisplay";
+import { buttonClass } from "../components/controls";
+import { SkeletonTable } from "../components/Skeleton";
 
 type FeedEntry =
   | {
@@ -337,16 +338,12 @@ export default function NotificationsPage() {
         </div>
 
         {loading && entries.length === 0 ? (
-          <p className={`${soft} text-center py-12`}><BallLoader /></p>
+          <SkeletonTable rows={6} />
         ) : error ? (
           <p className="text-danger text-center py-12">{error}</p>
         ) : entries.length === 0 ? (
-          <div className={`rounded-lg border p-10 text-center ${card}`}>
-            <Bell
-              className="mx-auto mb-3 text-tertiary"
-              size={28}
-            />
-            <p className={muted}>Bildiriş yoxdur</p>
+          <div className={`rounded-lg border ${card}`}>
+            <EmptyState icon={<Bell />} title="Bildiriş yoxdur" text="Dəvət, sorğu və mesajların burada görünəcək." />
           </div>
         ) : (
           <div className="space-y-3">
@@ -637,7 +634,7 @@ export default function NotificationsPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => void respondSocial(notification, "accept")}
-                            className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
+                            className={buttonClass("primary", "sm")}
                           >
                             <Check size={14} />
                             Qəbul et
@@ -646,7 +643,7 @@ export default function NotificationsPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => void respondSocial(notification, "reject")}
-                            className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
+                            className={buttonClass("danger", "sm")}
                           >
                             <X size={14} />
                             Rədd et
@@ -710,7 +707,7 @@ export default function NotificationsPage() {
                                 : `/sports/football/championships/${notification.championshipInvite!.championship.id}`,
                             )
                           }
-                          className="mt-3 w-full rounded-md border px-3 py-1.5 text-xs font-semibold text-success hover:bg-success-muted"
+                          className={`${buttonClass("primary", "sm")} mt-3 w-full`}
                         >
                           Çempionata keç
                         </button>
@@ -729,7 +726,7 @@ export default function NotificationsPage() {
                                 : `/sports/football/championships/${notification.championshipJoinRequest!.championship.id}`,
                             )
                           }
-                          className="mt-3 w-full rounded-md border px-3 py-1.5 text-xs font-semibold text-success hover:bg-success-muted"
+                          className={`${buttonClass("primary", "sm")} mt-3 w-full`}
                         >
                           Çempionata keç
                         </button>
@@ -747,7 +744,7 @@ export default function NotificationsPage() {
                                 : `/leagues/${notification.leagueInvite!.league.id}`,
                             )
                           }
-                          className="mt-3 w-full rounded-md border px-3 py-1.5 text-xs font-semibold text-success hover:bg-success-muted"
+                          className={`${buttonClass("primary", "sm")} mt-3 w-full`}
                         >
                           Liqaya keç
                         </button>
@@ -765,7 +762,7 @@ export default function NotificationsPage() {
                                 : `/leagues/${notification.joinRequest!.league.id}`,
                             )
                           }
-                          className="mt-3 w-full rounded-md border px-3 py-1.5 text-xs font-semibold text-success hover:bg-success-muted"
+                          className={`${buttonClass("primary", "sm")} mt-3 w-full`}
                         >
                           Liqaya keç
                         </button>

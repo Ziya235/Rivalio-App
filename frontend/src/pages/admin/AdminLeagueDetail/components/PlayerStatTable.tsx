@@ -1,6 +1,8 @@
 import { mediaUrl } from "../../../../api/base";
 import type { LeaguePlayerRow } from "../../../../types/league";
 import { playerName } from "../helpers";
+import { EmptyState } from "../../../../components/ui";
+import { Target } from "lucide-react";
 
 export function PlayerStatTable({
   rows,
@@ -12,36 +14,36 @@ export function PlayerStatTable({
   columns: "goals" | "assists" | "ga";
 }) {
   return (
-    <div className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+    <div className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
       {rows.length === 0 ? (
-        <p className="px-4 py-12 text-center text-sm text-secondary">{empty}</p>
+        <EmptyState icon={<Target />} title={empty} text="Oyunlar başlayandan sonra cədvəl dolacaq." />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left text-sm">
+        <div className="table-wrap">
+          <table className="data-table">
             <thead>
-              <tr className="border-b border-default bg-surface-2 text-caption uppercase text-secondary">
-                <th className="px-3 py-3 text-center">#</th>
-                <th className="px-3 py-3">Oyunçu</th>
-                <th className="px-3 py-3">Komanda</th>
-                <th className="px-2 py-3 text-center">O</th>
+              <tr>
+                <th className="rank">#</th>
+                <th className="lead">Oyunçu</th>
+                <th className="hidden sm:table-cell">Komanda</th>
+                <th className="num">O</th>
                 {columns === "goals" || columns === "ga" ? (
-                  <th className="px-2 py-3 text-center">Qol</th>
+                  <th className="num">Qol</th>
                 ) : null}
                 {columns === "assists" || columns === "ga" ? (
-                  <th className="px-2 py-3 text-center">Asist</th>
+                  <th className="num">Asist</th>
                 ) : null}
                 {columns === "ga" ? (
-                  <th className="px-2 py-3 text-center">Cəmi</th>
+                  <th className="num">Cəmi</th>
                 ) : null}
               </tr>
             </thead>
             <tbody>
               {rows.map((row, index) => (
-                <tr key={row.id} className="border-b border-default hover:bg-surface-2">
-                  <td className="px-3 py-3 text-center font-medium text-secondary">
+                <tr key={row.id}>
+                  <td className="rank font-medium text-secondary">
                     {index + 1}
                   </td>
-                  <td className="px-3 py-3">
+                  <td className="lead">
                     <div className="flex items-center gap-2.5">
                       {row.photo ? (
                         <img
@@ -56,22 +58,23 @@ export function PlayerStatTable({
                       )}
                       <span>
                         <span className="block font-semibold text-primary">{playerName(row)}</span>
+                        <span className="block text-xs text-tertiary sm:hidden">{row.team.name}</span>
                         {row.shirtNumber != null ? (
                           <span className="text-xs text-tertiary">#{row.shirtNumber}</span>
                         ) : null}
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-secondary">{row.team.name}</td>
-                  <td className="px-2 py-3 text-center text-secondary">{row.matchesPlayed}</td>
+                  <td className="hidden sm:table-cell text-secondary">{row.team.name}</td>
+                  <td className="num text-secondary">{row.matchesPlayed}</td>
                   {columns === "goals" || columns === "ga" ? (
-                    <td className="px-2 py-3 text-center font-bold text-primary">{row.goals}</td>
+                    <td className="num font-bold text-primary">{row.goals}</td>
                   ) : null}
                   {columns === "assists" || columns === "ga" ? (
-                    <td className="px-2 py-3 text-center font-bold text-primary">{row.assists}</td>
+                    <td className="num font-bold text-primary">{row.assists}</td>
                   ) : null}
                   {columns === "ga" ? (
-                    <td className="px-2 py-3 text-center font-extrabold text-primary">
+                    <td className="num font-extrabold text-primary">
                       {row.goals + row.assists}
                     </td>
                   ) : null}

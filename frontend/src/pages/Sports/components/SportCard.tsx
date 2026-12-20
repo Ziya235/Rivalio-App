@@ -3,6 +3,7 @@ import { ArrowRight, Users, Gamepad2, Trophy, Shield } from 'lucide-react'
 import { Button, Badge } from '../../../components/ui'
 import { SPORTS1 } from '../../../data'
 import { useAuth } from '../../../context/AuthContext'
+import { SportIcon } from '../../../components/SportIcon'
 
 type SportItem = (typeof SPORTS1)[number]
 
@@ -19,13 +20,9 @@ export function SportCard({ sport }: { sport: SportItem; }) {
         <div className="p-6 sm:p-8">
           <div className="flex items-start gap-4 mb-7">
             <div
-              className="w-16 h-16 rounded-lg flex items-center justify-center text-3xl flex-shrink-0"
-              style={{
-                background: `${sport.color}18`,
-                border: `1px solid ${sport.color}30`,
-              }}
+              className="w-16 h-16 rounded-lg flex items-center justify-center flex-shrink-0 bg-brand-muted text-brand"
             >
-              {sport.icon}
+              <SportIcon sport={sport.id} size={30} />
             </div>
 
             <div className="min-w-0">
@@ -36,7 +33,7 @@ export function SportCard({ sport }: { sport: SportItem; }) {
                   {sport.name}
                 </h2>
 
-                <Badge variant="lime">{sport.status}</Badge>
+                <Badge variant="brand">{sport.status}</Badge>
               </div>
 
               <p
@@ -52,7 +49,7 @@ export function SportCard({ sport }: { sport: SportItem; }) {
               className="rounded-lg p-4 border transition-colors bg-bg border-default"
             >
               <div className="flex items-center gap-2 mb-2">
-                <Gamepad2 size={15} style={{ color: sport.color }} />
+                <Gamepad2 size={15} className="text-tertiary" />
                 <span className="text-xs text-tertiary">
                   Oyun formatı
                 </span>
@@ -66,7 +63,7 @@ export function SportCard({ sport }: { sport: SportItem; }) {
               className="rounded-lg p-4 border transition-colors bg-bg border-default"
             >
               <div className="flex items-center gap-2 mb-2">
-                <Users size={15} className="text-success" />
+                <Users size={15} className="text-tertiary" />
                 <span className="text-xs text-tertiary">
                   Aktiv oyunçular
                 </span>
@@ -80,7 +77,7 @@ export function SportCard({ sport }: { sport: SportItem; }) {
               className="rounded-lg p-4 border transition-colors bg-bg border-default"
             >
               <div className="flex items-center gap-2 mb-2">
-                <Shield size={15} className="text-info" />
+                <Shield size={15} className="text-tertiary" />
                 <span className="text-xs text-tertiary">
                   Komandalar
                 </span>
@@ -94,7 +91,7 @@ export function SportCard({ sport }: { sport: SportItem; }) {
               className="rounded-lg p-4 border transition-colors bg-bg border-default"
             >
               <div className="flex items-center gap-2 mb-2">
-                <Trophy size={15} className="text-secondary" />
+                <Trophy size={15} className="text-tertiary" />
                 <span className="text-xs text-tertiary">
                   Liqalar
                 </span>
@@ -148,9 +145,10 @@ export function SportCard({ sport }: { sport: SportItem; }) {
           />
 
           <div
-            className="absolute bottom-5 right-5 w-14 h-14 rounded-lg flex items-center justify-center text-2xl backdrop-blur-md border bg-overlay border-default"
+            data-theme="dark"
+            className="absolute bottom-5 right-5 w-14 h-14 rounded-lg flex items-center justify-center backdrop-blur-md bg-overlay text-brand"
           >
-            {sport.icon}
+            <SportIcon sport={sport.id} size={26} />
           </div>
         </div>
       </div>

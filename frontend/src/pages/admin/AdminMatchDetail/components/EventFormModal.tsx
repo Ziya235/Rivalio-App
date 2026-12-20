@@ -11,6 +11,7 @@ import type { TeamPlayer } from "../../../../types/league";
 import type { Match } from "../../../../types/match";
 import { EVENT_MINUTE_MAX, EVENT_MINUTE_MIN } from "../constants";
 import { playerName } from "../helpers";
+import { Select } from "../../../../components/Select";
 
 export function EventFormModal({
   open,
@@ -113,8 +114,7 @@ export function EventFormModal({
             />
           </Field>
           <Field label="Komanda" required>
-            <select
-              className={inputClass}
+            <Select
               value={teamId}
               onChange={(event) => {
                 onTeam(event.target.value ? Number(event.target.value) : "");
@@ -124,25 +124,23 @@ export function EventFormModal({
               <option value="">Seçin...</option>
               <option value={match.homeTeamId}>{match.homeTeam.name}</option>
               <option value={match.awayTeamId}>{match.awayTeam.name}</option>
-            </select>
+            </Select>
           </Field>
         </div>
 
         {eventKind === "GOAL" ? (
           <>
             <Field label="Növ" required>
-              <select
-                className={inputClass}
+              <Select
                 value={isOwnGoal ? "OWN_GOAL" : "GOAL"}
                 onChange={(event) => onOwnGoal(event.target.value === "OWN_GOAL")}
               >
                 <option value="GOAL">Qol</option>
                 <option value="OWN_GOAL">Avtoqol</option>
-              </select>
+              </Select>
             </Field>
             <Field label="Oyunçu" required>
-              <select
-                className={inputClass}
+              <Select
                 value={playerId}
                 onChange={(event) => onPlayer(event.target.value ? Number(event.target.value) : "")}
                 disabled={!teamId}
@@ -154,12 +152,11 @@ export function EventFormModal({
                     {playerName(player)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             {!isOwnGoal ? (
               <Field label="Asist">
-                <select
-                  className={inputClass}
+                <Select
                   value={assistPlayerId}
                   onChange={(event) =>
                     onAssist(event.target.value ? Number(event.target.value) : "")
@@ -174,7 +171,7 @@ export function EventFormModal({
                         {playerName(player)}
                       </option>
                     ))}
-                </select>
+                </Select>
               </Field>
             ) : null}
           </>
@@ -183,8 +180,7 @@ export function EventFormModal({
         {eventKind === "CARD" ? (
           <>
             <Field label="Kart növü" required>
-              <select
-                className={inputClass}
+              <Select
                 value={cardType}
                 onChange={(event) =>
                   onCardType(event.target.value as "YELLOW_CARD" | "RED_CARD")
@@ -192,11 +188,10 @@ export function EventFormModal({
               >
                 <option value="YELLOW_CARD">Sarı</option>
                 <option value="RED_CARD">Qırmızı</option>
-              </select>
+              </Select>
             </Field>
             <Field label="Oyunçu" required>
-              <select
-                className={inputClass}
+              <Select
                 value={playerId}
                 onChange={(event) => onPlayer(event.target.value ? Number(event.target.value) : "")}
                 disabled={!teamId}
@@ -208,7 +203,7 @@ export function EventFormModal({
                     {playerName(player)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           </>
         ) : null}
@@ -216,8 +211,7 @@ export function EventFormModal({
         {eventKind === "SUB" ? (
           <>
             <Field label="Çıxan oyunçu" required>
-              <select
-                className={inputClass}
+              <Select
                 value={playerOutId}
                 onChange={(event) =>
                   onPlayerOut(event.target.value ? Number(event.target.value) : "")
@@ -231,11 +225,10 @@ export function EventFormModal({
                     {playerName(player)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Daxil olan oyunçu" required>
-              <select
-                className={inputClass}
+              <Select
                 value={playerInId}
                 onChange={(event) =>
                   onPlayerIn(event.target.value ? Number(event.target.value) : "")
@@ -251,7 +244,7 @@ export function EventFormModal({
                       {playerName(player)}
                     </option>
                   ))}
-              </select>
+              </Select>
             </Field>
           </>
         ) : null}

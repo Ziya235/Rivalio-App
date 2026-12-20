@@ -1,5 +1,8 @@
 import { mediaUrl } from "../../api/base";
 import { teamInitialTone } from "../../lib/teamAvatar";
+import { buttonClass } from "../controls";
+import { Button, EmptyState } from "../ui";
+import { Trophy } from "lucide-react";
 
 export function TeamCrest({
   name,
@@ -139,7 +142,7 @@ export function ChampError({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 inline-flex rounded-md bg-danger-solid px-4 py-2 text-sm font-semibold text-on-solid hover:brightness-90"
+          className={`${buttonClass("secondary", "md")} mt-4`}
         >
           Yenidən cəhd et
         </button>
@@ -158,18 +161,13 @@ export function ChampEmpty({
   action?: { label: string; onClick: () => void };
 }) {
   return (
-    <div className="rounded-lg border border-dashed border-default bg-surface-1 px-5 py-12 text-center">
-      <p className="text-base font-semibold text-primary">{title}</p>
-      {hint ? <p className="mt-1 text-sm text-secondary">{hint}</p> : null}
-      {action ? (
-        <button
-          type="button"
-          onClick={action.onClick}
-          className="mt-4 inline-flex rounded-md bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-hover"
-        >
-          {action.label}
-        </button>
-      ) : null}
+    <div className="rounded-lg border border-default bg-surface-1">
+      <EmptyState
+        icon={<Trophy />}
+        title={title}
+        text={hint}
+        action={action ? <Button onClick={action.onClick}>{action.label}</Button> : undefined}
+      />
     </div>
   );
 }

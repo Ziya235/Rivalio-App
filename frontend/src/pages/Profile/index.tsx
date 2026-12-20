@@ -1,4 +1,3 @@
-import { BallLoader } from '../../components/BallLoader'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -34,6 +33,7 @@ import {
   ProfileInfoTab,
   TeamsTab,
 } from './components'
+import { SkeletonPage } from '../../components/Skeleton'
 
 export default function MyProfilePage() {
   const navigate = useNavigate()
@@ -154,8 +154,10 @@ export default function MyProfilePage() {
 
   if (isLoading) {
     return (
-      <div className={`min-h-screen pt-16 flex items-center justify-center ${bg}`}>
-        <p className="text-sm text-secondary"><BallLoader /></p>
+      <div className={`min-h-screen pt-24 pb-20 ${bg}`}>
+        <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
+          <SkeletonPage />
+        </div>
       </div>
     )
   }

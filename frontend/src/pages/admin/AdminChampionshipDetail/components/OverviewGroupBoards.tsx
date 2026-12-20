@@ -2,6 +2,7 @@ import { formatDiff } from "../helpers";
 import type { ChampionshipGroup } from "../../../../types/championship";
 import type { Match } from "../../../../types/match";
 import { mediaUrl } from "../../../../api/base";
+import { Badge } from "../../../../components/ui";
 import { teamInitialTone } from "../../../../lib/teamAvatar";
 
 type MiniRow = {
@@ -97,13 +98,9 @@ export function OverviewGroupBoards({
     <section className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="text-base font-extrabold text-primary">Qrup mərhələsi</h2>
-        <span
-          className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-            complete ? "bg-brand-muted text-brand" : "bg-info-muted text-info"
-          }`}
-        >
+        <Badge variant={complete ? "neutral" : "success"}>
           {complete ? "Tamamlandı" : "Davam edir"}
-        </span>
+        </Badge>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary">
           <span className="h-2 w-2 rounded-full bg-brand" />
           Pley-offa vəsiqə

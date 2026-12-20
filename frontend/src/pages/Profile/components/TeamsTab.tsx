@@ -1,6 +1,10 @@
-import { BallLoader } from '../../../components/BallLoader'
 import type { TeamSummary } from '../../../api/teams'
 import { TeamLogo } from './TeamLogo'
+import { EmptyState } from '../../../components/ui'
+import { SkeletonCards } from '../../../components/Skeleton'
+import { buttonClass } from '../../../components/controls'
+import { Shield } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 export function TeamsTab({
   loading,
@@ -16,10 +20,25 @@ export function TeamsTab({
   onOpenTeam: (id: number) => void
 }) {
   if (loading) {
-    return <p className="text-sm text-tertiary"><BallLoader /></p>
+    return <SkeletonCards count={4} className="grid gap-4 sm:grid-cols-2" />
   }
   if (error) {
     return <p className="text-sm text-danger">{error}</p>
+  }
+
+  if (captainTeams.length === 0 && memberTeams.length === 0) {
+    return (
+      <EmptyState
+        icon={<Shield />}
+        title="Hələ komandan yoxdur"
+        text="Öz komandanı yarat və ya dostunun komandasına qoşul."
+        action={
+          <Link to="/sports/football?tab=team" className={buttonClass()}>
+            Komanda yarat
+          </Link>
+        }
+      />
+    )
   }
 
   return (
@@ -54,9 +73,7 @@ export function TeamsTab({
                 </button>
               ))
             ) : (
-              <div className="text-sm col-span-2 text-tertiary">
-                Yoxdur
-              </div>
+              <p className="text-sm text-tertiary sm:col-span-2">Bu siyahıda hələ komanda yoxdur.</p>
             )}
           </div>
         </div>

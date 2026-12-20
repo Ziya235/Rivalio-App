@@ -7,6 +7,7 @@ import { PLAYOFF_STAGES, STAGE_LABEL, type PlayoffPlaceholder } from "../constan
 import { playoffPlaceholders } from "../helpers";
 import { useLiveClock } from "../hooks/useLiveClock";
 import { FixtureRow } from "./FixtureRow";
+import { buttonClass } from "../../../../components/controls";
 
 function championName(matches: Match[]): string | null {
   const final = [...matches]
@@ -117,11 +118,11 @@ export function PlayoffStage({
           aria-label="Əvvəlki mərhələ"
           disabled={activeIndex <= 0}
           onClick={() => setPicked(visibleStages[activeIndex - 1] ?? null)}
-          className="rounded-md border border-default bg-surface-1 p-2 text-secondary hover:bg-surface-2 disabled:opacity-40"
+          className={`${buttonClass("secondary", "md")} w-10 px-0`}
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
+        <div className="scroll-row flex min-w-0 flex-1 gap-2 p-0.5">
           {visibleStages.map((stage) => {
             const selected = stage === active;
             const isCurrent = stage === currentStage;
@@ -133,9 +134,9 @@ export function PlayoffStage({
                   tabRefs.current[stage] = node;
                 }}
                 onClick={() => setPicked(stage)}
-                className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
+                className={`inline-flex h-10 shrink-0 cursor-pointer items-center rounded-md px-3.5 text-sm font-semibold transition ${
                   selected
-                    ? "bg-inverse text-inverse"
+                    ? "bg-brand text-on-brand"
                     : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
                 }`}
               >
@@ -152,7 +153,7 @@ export function PlayoffStage({
           aria-label="Növbəti mərhələ"
           disabled={activeIndex < 0 || activeIndex >= visibleStages.length - 1}
           onClick={() => setPicked(visibleStages[activeIndex + 1] ?? null)}
-          className="rounded-md border border-default bg-surface-1 p-2 text-secondary hover:bg-surface-2 disabled:opacity-40"
+          className={`${buttonClass("secondary", "md")} w-10 px-0`}
         >
           <ChevronRight className="h-4 w-4" />
         </button>

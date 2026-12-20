@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { Crosshair, Radio } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Crosshair } from "lucide-react";
 import type { GroupRoundView } from "../../../../lib/championshipRounds";
 import type { ChampionshipGroup } from "../../../../types/championship";
 import type { Match } from "../../../../types/match";
@@ -8,6 +8,7 @@ import { FixtureRow } from "./FixtureRow";
 import { GroupSelector, type GroupCardInfo } from "./GroupSelector";
 import { GroupStandings } from "./GroupStandings";
 import { RoundAccordion } from "./RoundAccordion";
+import { SegmentedControl } from "../../../../components/ui";
 
 function leaderName(matches: Match[]): string | null {
   const table = new Map<number, { name: string; points: number; diff: number; scored: number }>();
@@ -102,21 +103,6 @@ export function ChampionshipGroups({
     );
   }
 
-  const pill = (id: GroupMatchView, label: string, extra?: ReactNode) => (
-    <button
-      type="button"
-      onClick={() => setMatchView(id)}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
-        matchView === id
-          ? "bg-info-muted text-info ring-1 ring-info/30"
-          : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
-      }`}
-    >
-      {extra}
-      {label}
-    </button>
-  );
-
   return (
     <div className="space-y-4">
       <GroupSelector groups={groups} cards={cards} activeId={activeId} onSelect={setGroupId} />
@@ -128,11 +114,31 @@ export function ChampionshipGroups({
           matches={matches}
         />
         <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            {pill("all", "Bütün turlar")}
-            {pill("current", "Cari tur", <Crosshair className="h-3.5 w-3.5" />)}
-            {pill("live", "Canlı oyunlar", <Radio className="h-3.5 w-3.5 text-danger" />)}
-          </div>
+          <SegmentedControl
+        active={matchView}
+        onChange={setMatchView}
+        tabs={[
+          { id: "all", label: "Bütün turlar" },
+          {
+            id: "current",
+            label: (
+              <>
+                <Crosshair className="h-3.5 w-3.5" />
+                Cari tur
+              </>
+            ),
+          },
+          {
+            id: "live",
+            label: (
+              <>
+                <span className="h-1.5 w-1.5 rounded-full bg-danger" />
+                Canlı oyunlar
+              </>
+            ),
+          },
+        ]}
+      />
           {matchView === "all" ? (
             <RoundAccordion
               key={activeGroup.id}

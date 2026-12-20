@@ -1,16 +1,13 @@
-import { BallLoader } from "../components/BallLoader";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Trophy } from "lucide-react";
-import { Button } from "../components/ui";
+import { Button, EmptyState } from "../components/ui";
 import type { AppOutletContext } from "../App";
 import { fetchLeagues } from "../api/leagues";
 import type { League } from "../types/league";
-import {
-  competitionPhaseBadgeClass,
-  leaguePhase,
-  leagueStatusLabel,
-} from "../lib/competitionStatus";
+import { leaguePhase } from "../lib/competitionStatus";
+import { PhaseBadge } from "../components/CompetitionBadges";
+import { SkeletonCards } from "../components/Skeleton";
 
 /** Public leagues, open to guests as well. */
 export default function PublicLeaguesPage() {
@@ -65,7 +62,7 @@ export default function PublicLeaguesPage() {
         </p>
 
         {loading ? (
-          <p className={`py-16 text-center ${muted}`}><BallLoader /></p>
+          <SkeletonCards count={4} className="grid gap-3" />
         ) : error ? (
           <div className="py-16 text-center">
             <p className="mb-4 text-danger">{error}</p>
@@ -74,14 +71,14 @@ export default function PublicLeaguesPage() {
             </Button>
           </div>
         ) : leagues.length === 0 ? (
-          <p className={`py-16 text-center ${muted}`}>Hələ açıq liqa yoxdur</p>
+          <EmptyState icon={<Trophy />} title="Hələ açıq liqa yoxdur" text="İctimai liqa yaradılanda burada görünəcək." />
         ) : (
           <ul className="space-y-3">
             {leagues.map((league) => (
               <li key={league.id}>
                 <Link
                   to={`/leagues/${league.id}`}
-                  className="block rounded-lg border p-5 transition-colors border-default bg-surface-1 hover:border-brand/30"
+                  className="hover-card block rounded-lg border border-default bg-surface-1 p-5"
                 >
                   <h2
                     className="flex items-center gap-2 font-semibold text-primary"
@@ -93,11 +90,7 @@ export default function PublicLeaguesPage() {
                     {league.name}
                   </h2>
                   <div className={`mt-2 flex flex-wrap items-center gap-2 text-xs ${muted}`}>
-                    <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${competitionPhaseBadgeClass(leaguePhase(league.status))}`}
-                    >
-                      {leagueStatusLabel(league.status)}
-                    </span>
+                    <PhaseBadge phase={leaguePhase(league.status)} />
                     {league.season ? <span>{league.season}</span> : null}
                     {league._count?.teams != null ? (
                       <span>{league._count.teams} komanda</span>

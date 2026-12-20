@@ -1,11 +1,10 @@
-import { BallLoader } from "../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Radio } from "lucide-react";
+import { ArrowLeft, MapPin, Radio, RectangleVertical, ArrowLeftRight, NotebookPen } from "lucide-react";
 import { fetchVisibleChampionshipMatch } from "../api/championships";
 import { fetchLeagueMatch } from "../api/leagues";
 import { ChampError, TeamCrest } from "../components/championship/ChampShared";
-import { Button } from "../components/ui";
+import { Button, Badge } from "../components/ui";
 import {
   formatChampWhen,
   formatMatchStamp,
@@ -16,6 +15,9 @@ import {
 import type { Match, MatchEvent } from "../types/match";
 import { penaltyWinnerName } from "../lib/playoff";
 import { computeMatchClock } from "../lib/matchClock";
+import { SkeletonPage } from "../components/Skeleton";
+import { MATCH_STATUS_VARIANT } from "../lib/competitionStatus";
+import { SportIcon } from "../components/SportIcon";
 
 function playerLabel(
   player: MatchEvent["player"] | MatchEvent["playerIn"],
@@ -24,19 +26,23 @@ function playerLabel(
   return `${player.firstName} ${player.lastName}`.trim();
 }
 
-function eventIcon(type: MatchEvent["type"]): string {
+function EventIcon({ type }: { type: MatchEvent["type"] }) {
   switch (type) {
     case "GOAL":
     case "OWN_GOAL":
-      return "⚽";
+      return <SportIcon sport="football" size={16} className="inline text-brand" />;
     case "YELLOW_CARD":
-      return "🟨";
+      return (
+        <RectangleVertical size={16} aria-label="Sarı kart" className="inline fill-card-yellow text-card-yellow" />
+      );
     case "RED_CARD":
-      return "🟥";
+      return (
+        <RectangleVertical size={16} aria-label="Qırmızı kart" className="inline fill-card-red text-card-red" />
+      );
     case "SUBSTITUTION":
-      return "🔄";
+      return <ArrowLeftRight size={16} className="inline text-info" />;
     default:
-      return "📝";
+      return <NotebookPen size={16} className="inline text-tertiary" />;
   }
 }
 
@@ -64,7 +70,6 @@ function EventRow({
   event: MatchEvent;
   side: "home" | "away";
 }) {
-  const icon = eventIcon(event.type);
   const minute = `${event.minute}'`;
   const detail = eventDetail(event);
   const isHome = side === "home";
@@ -75,7 +80,9 @@ function EventRow({
         isHome ? "flex-row-reverse text-right" : "text-left"
       }`}
     >
-      <span className="mt-0.5 shrink-0 text-base leading-none">{icon}</span>
+      <span className="mt-0.5 shrink-0 leading-none">
+        <EventIcon type={event.type} />
+      </span>
       <span className="shrink-0 font-semibold tabular-nums text-secondary">
         {minute}
       </span>
@@ -156,9 +163,11 @@ export default function ChampionshipMatchPage() {
 
   if (loading) {
     return (
-      <p className={`min-h-screen pt-24 text-center text-tertiary ${bg}`}>
-        <BallLoader />
-      </p>
+      <div className={`min-h-screen pt-24 pb-20 ${bg}`}>
+        <div className="mx-auto max-w-3xl px-4">
+          <SkeletonPage />
+        </div>
+      </div>
     );
   }
 
@@ -211,13 +220,9 @@ export default function ChampionshipMatchPage() {
           <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-xs text-secondary">
               {match.stage ? (
-                <span className="rounded-sm bg-info-muted px-2 py-0.5 font-semibold text-info">
-                  {STAGE_LABEL[match.stage]}
-                </span>
+                <Badge variant="neutral">{STAGE_LABEL[match.stage]}</Badge>
               ) : match.round ? (
-                <span className="rounded-sm bg-info-muted px-2 py-0.5 font-semibold text-info">
-                  {match.round}-ci tur
-                </span>
+                <Badge variant="neutral">{match.round}-ci tur</Badge>
               ) : null}
               <span>
                 {isLeague
@@ -231,9 +236,7 @@ export default function ChampionshipMatchPage() {
                 LIVE {clock ? clock.label : ""}
               </span>
             ) : (
-              <span className="rounded-sm bg-surface-2 px-2 py-0.5 text-xs font-semibold text-secondary">
-                {MATCH_STATUS_LABEL[match.status]}
-              </span>
+              <Badge variant={MATCH_STATUS_VARIANT[match.status]}>{MATCH_STATUS_LABEL[match.status]}</Badge>
             )}
           </div>
 
@@ -306,7 +309,7 @@ export default function ChampionshipMatchPage() {
                 <ul className="mt-4 space-y-1.5 border-t border-default pt-3 text-center">
                   {unassignedEvents.map((event) => (
                     <li key={event.id} className="text-sm text-secondary">
-                      {eventIcon(event.type)} {event.minute}' {eventDetail(event)}
+                      <EventIcon type={event.type} /> {event.minute}' {eventDetail(event)}
                     </li>
                   ))}
                 </ul>

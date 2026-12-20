@@ -1,7 +1,9 @@
-import { BallLoader } from '../../../components/BallLoader'
-import { MessageCircle, UserMinus } from 'lucide-react'
-import { Avatar, Badge, Button } from '../../../components/ui'
+import { MessageCircle, UserMinus, Users } from 'lucide-react'
+import { Avatar, Badge, Button, EmptyState } from '../../../components/ui'
 import type { FriendListItem, FriendRequest } from '../../../api/friends'
+import { SkeletonCards } from '../../../components/Skeleton'
+import { buttonClass } from '../../../components/controls'
+import { Link } from 'react-router-dom'
 
 function personName(user: { firstName: string; lastName: string; username: string }) {
   return `${user.firstName} ${user.lastName}`.trim() || user.username
@@ -33,7 +35,7 @@ export function FriendsTab({
   const cardCls = 'bg-surface-1 border border-default shadow-card'
 
   if (loading) {
-    return <p className="text-sm text-tertiary"><BallLoader /></p>
+    return <SkeletonCards count={4} className="grid gap-3 sm:grid-cols-2" />
   }
   if (error) {
     return <p className="text-sm text-danger">{error}</p>
@@ -45,7 +47,7 @@ export function FriendsTab({
         <div>
           <h3 className="text-h3 mb-3 flex items-center gap-2 text-primary">
             Gələn sorğular
-            <Badge variant="lime">{incoming.length}</Badge>
+            <Badge variant="brand">{incoming.length}</Badge>
           </h3>
           <div className="space-y-3">
             {incoming.map((req) => {
@@ -92,7 +94,16 @@ export function FriendsTab({
           Dostlar ({friends.length})
         </h3>
         {friends.length === 0 ? (
-          <p className="text-sm text-tertiary">Hələ dostunuz yoxdur</p>
+          <EmptyState
+            icon={<Users />}
+            title="Hələ dostun yoxdur"
+            text="Oyunçuları tap, dostluq sorğusu göndər və birlikdə oyna."
+            action={
+              <Link to="/sports/football?tab=players" className={buttonClass()}>
+                Oyunçu tap
+              </Link>
+            }
+          />
         ) : (
           <div className="grid sm:grid-cols-2 gap-3">
             {friends.map((item) => {
@@ -119,6 +130,7 @@ export function FriendsTab({
                       type="button"
                       onClick={() => onMessage(item.friend.id)}
                       disabled={busyId === item.friend.id}
+                      aria-label="Mesaj yaz"
                       className="p-2 rounded-md transition-all text-tertiary hover:text-brand hover:bg-brand-muted"
                     >
                       <MessageCircle size={14} />
@@ -127,6 +139,7 @@ export function FriendsTab({
                       type="button"
                       onClick={() => onRemove(item.friend.id)}
                       disabled={busyId === item.friend.id}
+                      aria-label="Dostluqdan çıxar"
                       className="p-2 rounded-md transition-all text-tertiary hover:text-danger hover:bg-danger-muted"
                     >
                       <UserMinus size={14} />

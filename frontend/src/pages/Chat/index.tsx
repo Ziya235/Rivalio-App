@@ -1,10 +1,12 @@
-import { BallLoader } from "../../components/BallLoader";
 import { useMemo } from "react";
-import { Navigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { Navigate, Link } from "react-router-dom";
+import { ArrowLeft, MessageCircle, Users } from "lucide-react";
 import { ChatThread, FriendSidebar } from "./components";
 import { getChatTheme } from "./theme";
 import { useChat } from "./useChat";
+import { EmptyState } from "../../components/ui";
+import { SkeletonRows } from "../../components/Skeleton";
+import { buttonClass } from "../../components/controls";
 
 export default function ChatPage() {
   const theme = useMemo(() => getChatTheme(), []);
@@ -12,8 +14,10 @@ export default function ChatPage() {
 
   if (chat.authLoading) {
     return (
-      <div className={`${theme.bg} min-h-screen pt-24 text-center ${theme.softText}`}>
-        <BallLoader />
+      <div className={`${theme.bg} min-h-screen pt-24`}>
+        <div className="mx-auto max-w-[1280px] px-4">
+          <SkeletonRows />
+        </div>
       </div>
     );
   }
@@ -70,14 +74,23 @@ export default function ChatPage() {
             >
               <ArrowLeft size={18} />
             </button>
-            <div className="text-center">
-              <div className="text-5xl mb-4">💬</div>
-              <div className={`${theme.emptyState} text-lg`}>
-                {chat.openingFriendId
-                  ? "Söhbət açılır..."
-                  : "Mesaj yazmaq üçün dostunu seç"}
-              </div>
-            </div>
+            {!chat.loadingSidebar && !chat.search.trim() && chat.friendItems.length === 0 ? (
+              <EmptyState
+                icon={<Users />}
+                title="Hələ dostun yoxdur"
+                text="Oyunçu tap, dostluq sorğusu göndər və yazışmağa başla."
+                action={
+                  <Link to="/sports/football?tab=players" className={buttonClass()}>
+                    Oyunçu tap
+                  </Link>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={<MessageCircle />}
+                title={chat.openingFriendId ? "Söhbət açılır..." : "Mesaj yazmaq üçün dostunu seç"}
+              />
+            )}
           </div>
         )}
       </div>

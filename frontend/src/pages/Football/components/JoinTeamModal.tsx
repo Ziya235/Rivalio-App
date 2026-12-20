@@ -1,6 +1,6 @@
 import { Button, SelectField } from "../../../components/ui";
 import type { TeamSummary } from "../../../api/teams";
-import { Modal } from "./Modal";
+import { Modal, ModalSubmitButton } from "./Modal";
 
 export function JoinTeamModal({
   open,
@@ -28,12 +28,10 @@ export function JoinTeamModal({
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
             Bağla
           </Button>
-          <Button disabled={busy || !teamId} onClick={onSubmit}>
-            {busy ? "Göndərilir..." : "Dəvət göndər"}
-          </Button>
+          <ModalSubmitButton label={busy ? "Göndərilir..." : "Dəvət göndər"} loading={busy} disabled={!teamId} onClick={onSubmit} />
         </>
       }
     >

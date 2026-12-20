@@ -14,49 +14,41 @@ export const FEATURES = [
     icon: Search,
     title: 'Oyunçu tap',
     desc: 'Müxtəlif idman növləri üzrə öz səviyyənə və yerləşdiyin əraziyə uyğun oyunçular tap.',
-    color: '#c5f135',
   },
   {
     icon: Users,
     title: 'Komanda yarat',
     desc: 'Dostlarınla və ya digər istifadəçilərlə öz komandanı yarat və komanda üzvlərini idarə et.',
-    color: '#3b82f6',
   },
   {
     icon: UserPlus,
     title: 'Komandaya qoşul',
     desc: 'Public komandaları kəşf et və həmin komandada oynamaq üçün request göndər.',
-    color: '#a855f7',
   },
   {
     icon: Swords,
     title: 'Rəqib tap',
     desc: 'Komandan üçün digər komandaları tap və oyun keçirmək üçün challenge request göndər.',
-    color: '#f97316',
   },
   {
     icon: Trophy,
     title: 'Liqalara qoşul',
     desc: 'Public liqaları kəşf et, qoşulduğun private liqaları gör və standings məlumatlarını izlə.',
-    color: '#eab308',
   },
   {
     icon: BarChart2,
     title: 'Statistikaları izlə',
     desc: 'Komandaların xallarını, oyun nəticələrini, qələbə, məğlubiyyət, qol və assist məlumatlarını izlə.',
-    color: '#22c55e',
   },
   {
     icon: MessageCircle,
     title: 'Mesajlaş',
     desc: 'Dostların, komanda üzvlərin və qəbul olunmuş istifadəçilərlə chat vasitəsilə əlaqə saxla.',
-    color: '#06b6d4',
   },
   {
     icon: Shield,
     title: 'Güvənli platforma',
     desc: 'Doğrulanmış istifadəçilər, moderasiya edilmiş icma və məxfi məlumat qoruması.',
-    color: '#ec4899',
   },
 ]
 

@@ -42,9 +42,6 @@ export function ProfileInfoTab({
             size="sm"
             variant="outline"
             onClick={onEdit}
-            className={
-              '!text-brand !border-brand/30 hover:!bg-brand-muted hover:!text-brand'
-            }
           >
             <Pencil size={14} />
             Redaktə et
@@ -126,8 +123,9 @@ export function ProfileInfoTab({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-primary">Bio</label>
+          <label htmlFor="profile-bio" className="text-sm font-medium text-primary">Bio</label>
           <textarea
+            id="profile-bio"
             value={profileForm.bio}
             onChange={(e) => onUpdate('bio', e.target.value)}
             readOnly={!editing}

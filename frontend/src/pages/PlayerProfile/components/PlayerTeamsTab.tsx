@@ -1,5 +1,7 @@
 import type { PlayerProfile } from '../../../api/players'
 import { TeamLogo } from '../../Profile/components/TeamLogo'
+import { EmptyState } from '../../../components/ui'
+import { Shield } from 'lucide-react'
 
 export function PlayerTeamsTab({
   teams,
@@ -36,7 +38,12 @@ export function PlayerTeamsTab({
             </button>
           ))
         ) : (
-          <div className="text-sm col-span-2 text-tertiary">Yoxdur</div>
+          <EmptyState
+            className="sm:col-span-2"
+            icon={<Shield />}
+            title="Hələ komanda yoxdur"
+            text="Bu oyunçu hələ heç bir komandada oynamır."
+          />
         )}
       </div>
     </div>

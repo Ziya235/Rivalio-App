@@ -93,8 +93,9 @@ export function PlayerInfoTab({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-primary">Bio</label>
+          <label htmlFor="profile-bio" className="text-sm font-medium text-primary">Bio</label>
           <textarea
+            id="profile-bio"
             value={player.description || ''}
             readOnly
             rows={2}

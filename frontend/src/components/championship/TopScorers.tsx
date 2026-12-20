@@ -17,7 +17,7 @@ function PlayerStatTable({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+      <div className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
         <div className="border-b border-default px-4 py-3">
           <p className="text-sm font-bold text-primary">{title}</p>
         </div>
@@ -27,32 +27,29 @@ function PlayerStatTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+    <div className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
       <div className="border-b border-default px-4 py-3">
         <p className="text-sm font-bold text-primary">{title}</p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[520px] text-left text-sm">
+      <div className="table-wrap">
+        <table className="data-table">
           <thead>
-            <tr className="border-b border-default text-caption uppercase text-tertiary">
-              <th className="px-3 py-2.5 text-center">#</th>
-              <th className="px-3 py-2.5">Oyunçu</th>
-              <th className="px-3 py-2.5">Komanda</th>
-              <th className="px-3 py-2.5 text-center">
+            <tr>
+              <th className="rank">#</th>
+              <th className="lead">Oyunçu</th>
+              <th className="hidden sm:table-cell">Komanda</th>
+              <th className="num">
                 {value === "goals" ? "Qol" : "Asist"}
               </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row, index) => (
-              <tr
-                key={`${value}-${row.id}`}
-                className="border-b border-default hover:bg-surface-2"
-              >
-                <td className="px-3 py-2.5 text-center font-bold tabular-nums text-tertiary">
+              <tr key={`${value}-${row.id}`}>
+                <td className="rank font-bold text-tertiary">
                   {index + 1}
                 </td>
-                <td className="px-3 py-2.5">
+                <td className="lead">
                   <Link
                     to={`/players/${row.id}`}
                     className="flex items-center gap-2.5 hover:text-brand"
@@ -72,6 +69,7 @@ function PlayerStatTable({
                       <span className="block font-semibold text-primary">
                         {playerFullName(row)}
                       </span>
+                      <span className="block text-xs text-tertiary sm:hidden">{row.team.name}</span>
                       {row.shirtNumber != null ? (
                         <span className="text-xs text-tertiary">
                           #{row.shirtNumber}
@@ -80,7 +78,7 @@ function PlayerStatTable({
                     </span>
                   </Link>
                 </td>
-                <td className="px-3 py-2.5">
+                <td className="hidden sm:table-cell">
                   <span className="flex items-center gap-2 text-secondary">
                     <TeamCrest
                       name={row.team.name}
@@ -90,7 +88,7 @@ function PlayerStatTable({
                     {row.team.name}
                   </span>
                 </td>
-                <td className="px-3 py-2.5 text-center font-black tabular-nums text-primary">
+                <td className="num font-black text-primary">
                   {value === "goals" ? row.goals : row.assists}
                 </td>
               </tr>

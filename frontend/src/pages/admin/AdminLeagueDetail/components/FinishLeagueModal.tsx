@@ -1,4 +1,5 @@
-import { AdminModal } from "../../../../components/admin/AdminModal";
+import { AdminModal, ModalCancelButton } from "../../../../components/admin/AdminModal";
+import { buttonClass } from "../../../../components/controls";
 
 export function FinishLeagueModal({
   open,
@@ -27,25 +28,18 @@ export function FinishLeagueModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md bg-inverse px-4 py-2.5 text-sm font-semibold text-inverse hover:bg-inverse/90"
+            className={buttonClass("primary", "md")}
           >
             Bağla
           </button>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={finishing}
-              className="rounded-md border border-default bg-surface-1 px-4 py-2.5 text-sm font-semibold text-secondary hover:bg-surface-2 disabled:opacity-50"
-            >
-              Ləğv et
-            </button>
+            <ModalCancelButton onClick={onClose} disabled={finishing} />
             <button
               type="button"
               disabled={finishing}
               onClick={onConfirm}
-              className="inline-flex items-center gap-2 rounded-md bg-inverse px-4 py-2.5 text-sm font-semibold text-inverse hover:bg-inverse/90 disabled:cursor-not-allowed disabled:opacity-60"
+              className={buttonClass("primary", "md")}
             >
               {finishing ? "Bitirilir..." : "Liqanı bitir"}
             </button>

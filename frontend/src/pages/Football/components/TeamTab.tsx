@@ -1,5 +1,5 @@
 import { MapPin, Plus, Users } from "lucide-react";
-import { Button, Card } from "../../../components/ui";
+import { Button, Card, Badge, EmptyState } from "../../../components/ui";
 import { mediaUrl } from "../../../api/base";
 import type { TeamSummary } from "../../../api/teams";
 
@@ -27,9 +27,12 @@ export function TeamTab({
       </div>
 
       {myTeams.length === 0 ? (
-        <p className="text-center py-10 text-tertiary">
-          Hələ komandanız yoxdur. Yeni komanda yaradın.
-        </p>
+        <EmptyState
+          icon={<Users />}
+          title="Hələ komandan yoxdur"
+          text="Öz komandanı yarat və oyunçuları dəvət et."
+          action={<Button onClick={onCreate}>Komanda yarat</Button>}
+        />
       ) : (
         <div className="grid sm:grid-cols-2 gap-4">
           {myTeams.map((team) => {
@@ -55,17 +58,13 @@ export function TeamTab({
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-semibold truncate text-primary">
+                      <h3 className="font-semibold text-primary">
                         {team.name}
                       </h3>
                       {captain ? (
-                        <span className="text-caption uppercase px-2 py-0.5 rounded-full border text-brand bg-brand-muted border-brand/30">
-                          Kapitan
-                        </span>
+                        <Badge variant="brand">Kapitan</Badge>
                       ) : (
-                        <span className="text-caption uppercase px-2 py-0.5 rounded-full border text-secondary bg-surface-2 border-default">
-                          Üzv
-                        </span>
+                        <Badge variant="neutral">Üzv</Badge>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs mt-2 text-secondary">

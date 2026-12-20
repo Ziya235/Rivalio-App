@@ -1,6 +1,6 @@
 import type { FormEvent } from "react";
-import { Button, Input, SelectField } from "../../../components/ui";
-import { Modal } from "./Modal";
+import { Input, SelectField } from "../../../components/ui";
+import { Modal, ModalCancelButton, ModalSubmitButton } from "./Modal";
 
 export function CreatePlayerSearchModal({
   open,
@@ -47,12 +47,8 @@ export function CreatePlayerSearchModal({
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>
-            Ləğv et
-          </Button>
-          <Button disabled={busy || !psVenue.trim()} onClick={() => void onSubmit()}>
-            Yarat
-          </Button>
+          <ModalCancelButton onClick={onClose} disabled={busy} />
+          <ModalSubmitButton label="Yarat" loading={busy} disabled={!psVenue.trim()} onClick={() => void onSubmit()} />
         </>
       }
     >

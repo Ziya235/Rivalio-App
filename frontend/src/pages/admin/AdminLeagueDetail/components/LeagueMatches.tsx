@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Crosshair } from "lucide-react";
 import type { Match } from "../../../../types/match";
 import { buildLeagueRounds, getCurrentRound } from "../helpers";
 import { MatchList, RoundMatches } from "./RoundMatches";
 import { RoundNavigation } from "./RoundNavigation";
+import { SegmentedControl } from "../../../../components/ui";
+import { Crosshair } from "lucide-react";
 
 type MatchView = "all" | "live" | "current";
 
@@ -62,47 +63,40 @@ export function LeagueMatches({
   const active = rounds.find((round) => round.key === pickedKey) ?? current ?? null;
   const completedCount = rounds.filter((round) => round.status === "completed").length;
 
-  const pillClass = (activePill: boolean) =>
-    `inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
-      activePill
-        ? "bg-info-muted text-info ring-1 ring-info/30"
-        : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
-    }`;
-
   return (
     <div className="space-y-4">
       <section className="rounded-lg border border-default bg-surface-1 p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setMatchView("all")}
-              className={pillClass(matchView === "all")}
-            >
-              Bütün turlar
-            </button>
-            <button
-              type="button"
-              onClick={() => setMatchView("live")}
-              className={pillClass(matchView === "live")}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-danger" />
-              Canlı
-              {liveMatches.length > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-solid px-1.5 text-xs font-bold text-on-solid">
-                  {liveMatches.length}
-                </span>
-              ) : null}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMatchView("current")}
-              className={pillClass(matchView === "current")}
-            >
-              <Crosshair className="h-3.5 w-3.5" />
-              Cari tur
-            </button>
-          </div>
+          <SegmentedControl
+            active={matchView}
+            onChange={setMatchView}
+            tabs={[
+              { id: "all", label: "Bütün turlar" },
+              {
+                id: "live",
+                label: (
+                  <>
+                    <span className="h-1.5 w-1.5 rounded-full bg-danger" />
+                    Canlı
+                    {liveMatches.length > 0 ? (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-solid px-1.5 text-xs font-bold text-on-solid">
+                        {liveMatches.length}
+                      </span>
+                    ) : null}
+                  </>
+                ),
+              },
+              {
+                id: "current",
+                label: (
+                  <>
+                    <Crosshair className="h-3.5 w-3.5" />
+                    Cari tur
+                  </>
+                ),
+              },
+            ]}
+          />
           {rounds.length > 0 ? (
             <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-secondary">
               <span className="inline-flex items-center gap-1.5">

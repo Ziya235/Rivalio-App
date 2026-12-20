@@ -1,4 +1,3 @@
-import { BallLoader } from "../../components/BallLoader";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronRight, Users } from "lucide-react";
@@ -6,6 +5,8 @@ import { AdminPageShell } from "../../components/admin/AdminLayout";
 import { fetchTeam } from "../../api/leagues";
 import { mediaUrl } from "../../api/base";
 import type { TeamDetail, TeamPlayer } from "../../types/league";
+import { EmptyState } from "../../components/ui";
+import { SkeletonPage } from "../../components/Skeleton";
 
 function PlayerAvatar({ player }: { player: TeamPlayer }) {
   const name = `${player.firstName} ${player.lastName}`.trim();
@@ -64,7 +65,9 @@ export function AdminTeamPage() {
 
   if (loading) {
     return (
-      <p className="py-16 text-center text-sm text-secondary"><BallLoader /></p>
+      <div className="mx-auto max-w-6xl">
+        <SkeletonPage />
+      </div>
     );
   }
 
@@ -127,29 +130,27 @@ export function AdminTeamPage() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+      <div className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
         <div className="flex items-center gap-2 border-b border-default px-4 py-3">
           <Users className="h-4 w-4 text-brand" />
           <h2 className="text-base font-bold text-primary">Oyunçular</h2>
         </div>
         {team.players.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-secondary">
-            Hələ oyunçu yoxdur.
-          </p>
+          <EmptyState icon={<Users />} title="Hələ oyunçu yoxdur" text="Kapitan oyunçuları dəvət edəndən sonra heyət burada görünəcək." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left text-sm">
+          <div className="table-wrap">
+            <table className="data-table">
               <thead>
-                <tr className="border-b border-default bg-surface-2 text-caption uppercase text-secondary">
-                  <th className="px-4 py-3">Oyunçu</th>
-                  <th className="px-4 py-3 text-center">Qol</th>
-                  <th className="px-4 py-3 text-center">Asist</th>
+                <tr>
+                  <th className="lead">Oyunçu</th>
+                  <th className="num">Qol</th>
+                  <th className="num">Asist</th>
                 </tr>
               </thead>
               <tbody>
                 {team.players.map((player) => (
-                  <tr key={player.id} className="border-b border-default">
-                    <td className="px-4 py-3">
+                  <tr key={player.id}>
+                    <td className="lead">
                       <div className="flex items-center gap-3">
                         <PlayerAvatar player={player} />
                         <span className="font-semibold text-primary">
@@ -157,10 +158,10 @@ export function AdminTeamPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-center font-semibold text-primary">
+                    <td className="num font-semibold text-primary">
                       {player.goals ?? 0}
                     </td>
-                    <td className="px-4 py-3 text-center font-semibold text-primary">
+                    <td className="num font-semibold text-primary">
                       {player.assists ?? 0}
                     </td>
                   </tr>

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { SPORTS } from '../../../data'
+import { SportIcon } from '../../../components/SportIcon'
 
 export function SportsSection() {
   const navigate = useNavigate()
@@ -32,10 +33,9 @@ export function SportsSection() {
                     className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent"
                   />
                   <div
-                    className="absolute top-3 left-3 w-8 h-8 rounded-md flex items-center justify-center text-base"
-                    style={{ background: sport.color + '22', border: `1px solid ${sport.color}44` }}
+                    className="absolute top-3 left-3 w-9 h-9 rounded-md flex items-center justify-center bg-overlay backdrop-blur-md text-brand"
                   >
-                    {sport.icon}
+                    <SportIcon sport={sport.id} />
                   </div>
                 </div>
                 <div className="p-3.5">

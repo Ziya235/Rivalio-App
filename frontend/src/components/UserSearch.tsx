@@ -104,6 +104,7 @@ export function UserSearch({ }: UserSearchProps) {
           onFocus={() => {
             if (query.trim()) setOpen(true);
           }}
+          aria-label="İstifadəçi axtar"
           placeholder="İstifadəçi axtar..."
           autoComplete="off"
           className={`w-full rounded-md border py-2.5 pl-10 pr-10 text-sm outline-none transition-all ${inputClass}`}

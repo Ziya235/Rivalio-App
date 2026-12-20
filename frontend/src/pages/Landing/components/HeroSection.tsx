@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Play } from 'lucide-react'
 import { Button } from '../../../components/ui'
 import { useAuth } from '../../../context/AuthContext'
+import { SportIcon } from '../../../components/SportIcon'
+import { SPORTS } from '../../../data'
 
 export function HeroSection() {
   const navigate = useNavigate()
@@ -67,12 +69,13 @@ export function HeroSection() {
                 Dəstəklənən idmanlar:
               </span>
 
-              {['⚽', '🏀', '🎾', '🏓', '🏐'].map((icon) => (
+              {SPORTS.map((sport) => (
                 <span
-                  key={icon}
-                  className="w-9 h-9 bg-surface-2 border border-default rounded-md flex items-center justify-center text-lg hover:bg-surface-3 transition-colors cursor-pointer"
+                  key={sport.id}
+                  title={sport.name}
+                  className="w-9 h-9 bg-surface-2 border border-default rounded-md flex items-center justify-center text-secondary"
                 >
-                  {icon}
+                  <SportIcon sport={sport.id} size={18} />
                 </span>
               ))}
             </div>

@@ -43,6 +43,7 @@ import {
   playerSearchParts,
   teamPlayerInviteParts,
 } from "../lib/notificationDisplay";
+import { buttonClass } from "./controls";
 
 type NotificationBellProps = {
 };
@@ -524,7 +525,7 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handlePlayerRespond(request, "accept")
                                 }
-                                className="px-3 py-1.5 rounded-md bg-brand text-on-brand text-xs font-semibold disabled:opacity-50"
+                                className={buttonClass("primary", "sm")}
                               >
                                 Qəbul et
                               </button>
@@ -534,7 +535,7 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handlePlayerRespond(request, "reject")
                                 }
-                                className="px-3 py-1.5 rounded-md text-xs font-semibold border border-strong text-primary disabled:opacity-50"
+                                className={buttonClass("secondary", "sm")}
                               >
                                 Rədd et
                               </button>
@@ -606,7 +607,7 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handleChallengeRespond(request, "accept")
                                 }
-                                className="px-3 py-1.5 rounded-md bg-brand text-on-brand text-xs font-semibold disabled:opacity-50"
+                                className={buttonClass("primary", "sm")}
                               >
                                 Qəbul et
                               </button>
@@ -616,7 +617,7 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handleChallengeRespond(request, "reject")
                                 }
-                                className="px-3 py-1.5 rounded-md text-xs font-semibold border border-strong text-primary disabled:opacity-50"
+                                className={buttonClass("secondary", "sm")}
                               >
                                 Rədd et
                               </button>
@@ -685,7 +686,7 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handleTeamPlayerRespond(invite, "accept")
                                 }
-                                className="px-3 py-1.5 rounded-md bg-brand text-on-brand text-xs font-semibold disabled:opacity-50"
+                                className={buttonClass("primary", "sm")}
                               >
                                 Qəbul et
                               </button>
@@ -695,7 +696,7 @@ export default function NotificationBell({
                                 onClick={() =>
                                   void handleTeamPlayerRespond(invite, "reject")
                                 }
-                                className="px-3 py-1.5 rounded-md text-xs font-semibold border border-strong text-primary disabled:opacity-50"
+                                className={buttonClass("secondary", "sm")}
                               >
                                 Rədd et
                               </button>
@@ -827,7 +828,7 @@ export default function NotificationBell({
                                           )
                                       : handleReject(notification)
                               }
-                              className="px-3 py-1.5 rounded-md text-xs font-semibold border border-strong text-primary disabled:opacity-50"
+                              className={buttonClass("secondary", "sm")}
                             >
                               Rədd et
                             </button>

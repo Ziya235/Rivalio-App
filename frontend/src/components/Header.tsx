@@ -5,6 +5,7 @@ import { Button, Avatar } from './ui'
 import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
 import NotificationBell from './NotificationBell'
+import { Skeleton } from './Skeleton'
 
 const NAV_LINKS = [
   { label: 'Ana Səhifə', to: '/' },
@@ -26,7 +27,7 @@ export default function Header({
 }: HeaderProps) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, logout, isAdmin } = useAuth()
+  const { user, logout, isAdmin, isLoading } = useAuth()
   const { unreadChatPeople, clearChatBadge, refreshChatUnread } = useSocket()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -133,7 +134,9 @@ export default function Header({
                 </button>
               )}
 
-              {isLoggedIn && user ? (
+              {isLoading ? (
+                <Skeleton className="h-8 w-8 rounded-full" />
+              ) : isLoggedIn && user ? (
                 <>
                   {isAdmin && (
                     <Button

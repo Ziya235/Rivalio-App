@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, CheckCircle } from 'lucide-react'
+import { ArrowRight, CheckCircle, Trophy } from 'lucide-react'
 import { Button, Badge } from '../../../components/ui'
+import { SportIcon } from '../../../components/SportIcon'
 
 export function CommunitySection() {
   const navigate = useNavigate()
@@ -46,11 +47,11 @@ export function CommunitySection() {
                 <span className="text-caption text-tertiary uppercase">
                   Dost sorğuları
                 </span>
-                <Badge variant="lime">3 yeni</Badge>
+                <Badge variant="brand">3 yeni</Badge>
               </div>
               {[
-                { name: 'Tural H.', sport: '⚽', mutual: 4 },
-                { name: 'Nigar Ə.', sport: '🏐', mutual: 2 },
+                { name: 'Tural H.', sport: 'football', mutual: 4 },
+                { name: 'Nigar Ə.', sport: 'volleyball', mutual: 2 },
               ].map((u) => (
                 <div key={u.name} className="flex items-center justify-between py-2">
                   <div className="flex items-center gap-2.5">
@@ -59,8 +60,8 @@ export function CommunitySection() {
                     </div>
                     <div>
                       <div className="text-sm text-primary font-medium">{u.name}</div>
-                      <div className="text-xs text-tertiary">
-                        {u.sport} · {u.mutual} ümumi dost
+                      <div className="flex items-center gap-1 text-xs text-tertiary">
+                        <SportIcon sport={u.sport} size={12} /> · {u.mutual} ümumi dost
                       </div>
                     </div>
                   </div>
@@ -76,7 +77,8 @@ export function CommunitySection() {
             <div className="bg-gradient-to-br from-brand/8 to-transparent border border-brand/30 rounded-lg p-4">
               <div className="text-caption text-tertiary uppercase mb-2">Komanda dəvəti</div>
               <div className="text-sm text-primary font-semibold mb-0.5">Bakı Strikerlər</div>
-              <div className="text-xs text-tertiary mb-3">⚽ Futbol · 11 üzv</div>
+              <div className="flex items-center gap-1 text-xs text-tertiary mb-3">
+                <SportIcon sport="football" size={12} /> Futbol · 11 üzv</div>
               <Button size="sm" fullWidth>Qəbul et</Button>
             </div>
 
@@ -85,7 +87,9 @@ export function CommunitySection() {
               <div className="text-caption text-tertiary uppercase mb-2">Son oyun</div>
               <div className="text-center">
                 <div className="text-2xl font-display font-bold text-primary mb-1">3 – 1</div>
-                <div className="text-xs text-brand font-semibold">Qələbə 🏆</div>
+                <div className="flex items-center justify-center gap-1 text-xs text-brand font-semibold">
+                  Qələbə <Trophy size={12} />
+                </div>
                 <div className="text-xs text-tertiary mt-1">vs Gənclik Feniks</div>
               </div>
             </div>

@@ -3,8 +3,10 @@ import { livePlayingMinute } from "../../../../lib/matchClock";
 import { penaltyWinnerName } from "../../../../lib/playoff";
 import type { Match } from "../../../../types/match";
 import { MATCH_STATUS_LABEL } from "../constants";
-import { canEditSchedule, formatCompactWhen, isFixtureReady, matchStatusClass } from "../helpers";
+import { canEditSchedule, formatCompactWhen, isFixtureReady } from "../helpers";
 import { TeamMark } from "./TeamMark";
+import { Badge } from "../../../../components/ui";
+import { MATCH_STATUS_VARIANT } from "../../../../lib/competitionStatus";
 
 function scoreLabel(match: Match): string {
   if (match.status === "SCHEDULED" || match.status === "POSTPONED") return "— : —";
@@ -63,11 +65,7 @@ export function FixtureRow({
         <span className="hidden text-xs text-tertiary sm:inline">
           {formatCompactWhen(match.scheduledAt)}
         </span>
-        <span
-          className={`inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${matchStatusClass(match.status)}`}
-        >
-          {MATCH_STATUS_LABEL[match.status]}
-        </span>
+        <Badge variant={MATCH_STATUS_VARIANT[match.status]}>{MATCH_STATUS_LABEL[match.status]}</Badge>
         {editable ? (
           <button
             type="button"

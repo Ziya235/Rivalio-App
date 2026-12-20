@@ -16,6 +16,8 @@ import { STAGE_LABEL, type ManagementTabId } from "../constants";
 import { formatCompactWhen } from "../helpers";
 import { useLiveClock } from "../hooks/useLiveClock";
 import { OverviewGroupBoards } from "./OverviewGroupBoards";
+import { Badge } from "../../../../components/ui";
+import { buttonClass } from "../../../../components/controls";
 
 function pad(value: number): string {
   return String(value).padStart(2, "0");
@@ -250,9 +252,7 @@ export function ChampionshipOverview({
                       {[dates, count].filter(Boolean).join(" · ") || "—"}
                     </p>
                     {current ? (
-                      <span className="mt-1.5 rounded-full bg-inverse px-2 py-0.5 text-xs font-bold text-inverse">
-                        Cari mərhələ
-                      </span>
+                      <Badge className="mt-1.5">Cari mərhələ</Badge>
                     ) : null}
                   </div>
                 );
@@ -310,7 +310,7 @@ export function ChampionshipOverview({
                   type="button"
                   disabled={busy}
                   onClick={onStartPlayoff}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-inverse px-3 py-2 text-sm font-semibold text-inverse hover:bg-inverse/90 disabled:opacity-50"
+                  className={`${buttonClass("primary", "md")} mt-3`}
                 >
                   <Trophy className="h-4 w-4" />
                   Pley-off başlat
@@ -460,7 +460,7 @@ function StageMatch({
           <button
             type="button"
             onClick={onEnter}
-            className="rounded-full border border-default bg-surface-1 px-3 py-1.5 text-xs font-bold text-primary hover:bg-surface-2"
+            className={buttonClass("secondary", "sm")}
           >
             Oyuna gir
           </button>
@@ -468,7 +468,7 @@ function StageMatch({
             type="button"
             disabled={refreshing}
             onClick={onRefresh}
-            className="inline-flex items-center gap-1.5 rounded-full bg-inverse px-3 py-1.5 text-xs font-bold text-inverse hover:bg-inverse/90 disabled:opacity-50"
+            className={buttonClass("primary", "sm")}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             Hesabı yenilə

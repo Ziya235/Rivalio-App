@@ -13,6 +13,7 @@ import type {
   ChampionshipMatchFormat,
   ChampionshipVisibility,
 } from "../../../../types/championship";
+import { Select } from "../../../../components/Select";
 
 const PLAYOFF_TEAM_COUNTS = ["4", "8", "16"] as const;
 
@@ -110,7 +111,7 @@ export function CreateChampionshipModal({
       }
     >
       <ModalForm id="create-championship" onSubmit={handleCreate}>
-        <div className="grid grid-cols-2 gap-x-3 [&_label]:mb-3">
+        <div className="grid grid-cols-2 gap-x-3 [&_[data-field]]:mb-3">
           <div className="col-span-2">
             <Field label="Ad" required>
               <input
@@ -139,8 +140,7 @@ export function CreateChampionshipModal({
             </Field>
           </div>
           <Field label="Görünürlük" required>
-            <select
-              className={inputClass}
+            <Select
               value={visibility}
               onChange={(event) =>
                 setVisibility(event.target.value as ChampionshipVisibility)
@@ -148,11 +148,10 @@ export function CreateChampionshipModal({
             >
               <option value="PUBLIC">İctimai</option>
               <option value="PRIVATE">Özəl</option>
-            </select>
+            </Select>
           </Field>
           <Field label="Format" required>
-            <select
-              className={inputClass}
+            <Select
               value={format}
               onChange={(event) =>
                 handleFormatChange(event.target.value as ChampionshipFormat)
@@ -160,7 +159,7 @@ export function CreateChampionshipModal({
             >
               <option value="GROUP_AND_PLAYOFF">Qrup + Playoff</option>
               <option value="PLAYOFF_ONLY">Yalnız Playoff</option>
-            </select>
+            </Select>
           </Field>
           <p className="col-span-2 -mt-1 mb-3 text-xs leading-snug text-secondary">
             {format === "PLAYOFF_ONLY"
@@ -169,21 +168,19 @@ export function CreateChampionshipModal({
           </p>
           {format === "PLAYOFF_ONLY" ? (
             <Field label="Komanda sayı" required>
-              <select
-                className={inputClass}
+              <Select
                 value={maxTeams}
                 onChange={(event) => setMaxTeams(event.target.value)}
               >
                 <option value="4">4 (yarımfinal)</option>
                 <option value="8">8 (1/4 final)</option>
                 <option value="16">16 (1/8 final)</option>
-              </select>
+              </Select>
             </Field>
           ) : null}
           <div className={format === "PLAYOFF_ONLY" ? undefined : "col-span-2"}>
             <Field label="Oyun formatı" required>
-              <select
-                className={inputClass}
+              <Select
                 value={matchFormat}
                 onChange={(event) =>
                   setMatchFormat(event.target.value as ChampionshipMatchFormat)
@@ -191,7 +188,7 @@ export function CreateChampionshipModal({
               >
                 <option value="SINGLE">1 oyun</option>
                 <option value="HOME_AWAY">Ev-səfər</option>
-              </select>
+              </Select>
             </Field>
           </div>
         </div>

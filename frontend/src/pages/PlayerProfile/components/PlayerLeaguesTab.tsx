@@ -1,6 +1,8 @@
-import { Badge } from '../../../components/ui'
 import type { PlayerProfile } from '../../../api/players'
 import { TeamLogo } from '../../Profile/components/TeamLogo'
+import { VisibilityBadge } from '../../../components/CompetitionBadges'
+import { EmptyState } from '../../../components/ui'
+import { Trophy } from 'lucide-react'
 
 export function PlayerLeaguesTab({
   leagues,
@@ -11,6 +13,10 @@ export function PlayerLeaguesTab({
 }) {
   const publicLeagues = leagues.filter((league) => league.visibility === 'PUBLIC')
   const privateLeagues = leagues.filter((league) => league.visibility === 'PRIVATE')
+
+  if (leagues.length === 0) {
+    return <EmptyState icon={<Trophy />} title="Hələ liqa yoxdur" text="Bu oyunçu hələ heç bir liqada oynamır." />
+  }
 
   return (
     <div className="space-y-6">
@@ -25,7 +31,6 @@ export function PlayerLeaguesTab({
           <div className="space-y-3">
             {list.length > 0 ? (
               list.map((league) => {
-                const isPublic = league.visibility === 'PUBLIC'
                 return (
                   <button
                     type="button"
@@ -42,14 +47,12 @@ export function PlayerLeaguesTab({
                         {league.season || '—'}
                       </div>
                     </div>
-                    <Badge variant={isPublic ? 'public' : 'private'}>
-                      {isPublic ? 'İctimai' : 'Özəl'}
-                    </Badge>
+                    <VisibilityBadge visibility={league.visibility} />
                   </button>
                 )
               })
             ) : (
-              <div className="text-sm text-tertiary">Yoxdur</div>
+              <p className="text-sm text-tertiary">Bu siyahıda hələ liqa yoxdur.</p>
             )}
           </div>
         </div>

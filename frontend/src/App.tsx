@@ -136,10 +136,8 @@ function AppLayout() {
 
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-999 px-5 py-3 rounded-md border text-sm font-medium shadow-overlay animate-count ${toast.type === 'success'
-              ? 'bg-surface-2 border-strong text-brand'
-              : 'bg-surface-2 border-danger/30 text-danger'
-            }`}
+          data-theme="dark"
+          className={`fixed bottom-6 right-6 z-999 px-5 py-3 rounded-md border border-strong bg-surface-2 text-sm font-medium shadow-overlay animate-count ${toast.type === 'success' ? 'text-brand' : 'text-danger'}`}
         >
           {toast.message}
         </div>

@@ -1,18 +1,7 @@
-import { BallLoader } from "../../../components/BallLoader";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import {
-  ArrowLeftRight,
-  ChevronRight,
-  CircleDot,
-  NotebookPen,
-  Pencil,
-  Play,
-  Square,
-  Trophy,
-  TriangleAlert,
-} from "lucide-react";
+import { ArrowLeftRight, ChevronRight, CircleDot, NotebookPen, Pencil, Play, Square, Trophy, RectangleVertical } from "lucide-react";
 import { AdminPageShell } from "../../../components/admin/AdminLayout";
 import { AdminModal, ModalCancelButton } from "../../../components/admin/AdminModal";
 import {
@@ -31,6 +20,8 @@ import type { Match, MatchEvent, MatchEventType, MatchStatus } from "../../../ty
 import { EVENT_MINUTE_MAX, EVENT_MINUTE_MIN, type EventModalKind, eventKindFromType } from "./constants";
 import { deleteEventPrompt, roundedEventMinute } from "./helpers";
 import { EventFormModal, MatchEventList, MatchScoreboard } from "./components";
+import { buttonClass } from "../../../components/controls";
+import { SkeletonPage } from "../../../components/Skeleton";
 
 export function AdminMatchDetailPage() {
   const { matchId: matchIdParam } = useParams();
@@ -351,7 +342,11 @@ export function AdminMatchDetailPage() {
   };
 
   if (loading) {
-    return <p className="py-16 text-center text-sm text-secondary"><BallLoader /></p>;
+    return (
+      <div className="mx-auto max-w-6xl">
+        <SkeletonPage />
+      </div>
+    );
   }
 
   if (error || !match) {
@@ -420,7 +415,7 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy || !(match.scheduledAt && match.venue?.trim())}
               onClick={() => setConfirmKind("start")}
-              className="inline-flex items-center gap-1.5 rounded-md bg-success-solid px-3 py-2 text-sm font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
               title={
                 match.scheduledAt && match.venue?.trim()
                   ? "Oyunu başlat"
@@ -436,7 +431,7 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => openWinnerConfirm("finish")}
-              className="inline-flex items-center gap-1.5 rounded-md bg-inverse px-3 py-2 text-sm font-semibold text-inverse hover:bg-inverse/90 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               <Square className="h-3.5 w-3.5" />
               Oyunu bitir
@@ -447,7 +442,7 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => openWinnerConfirm("winner")}
-              className="inline-flex items-center gap-1.5 rounded-md bg-success-solid px-3 py-2 text-sm font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               <Trophy className="h-4 w-4" />
               {match.winnerTeamId ? "Qalibi dəyiş" : "Qalibi seç"}
@@ -458,7 +453,7 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => setConfirmKind("edit")}
-              className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface-1 px-3 py-2 text-sm font-semibold text-secondary hover:bg-surface-2 disabled:opacity-50"
+              className={buttonClass("secondary", "md")}
             >
               <Pencil className="h-4 w-4" />
               Redaktə et
@@ -468,7 +463,7 @@ export function AdminMatchDetailPage() {
             <button
               type="button"
               onClick={() => setEditMode(false)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface-1 px-3 py-2 text-sm font-semibold text-secondary hover:bg-surface-2"
+              className={buttonClass("secondary", "md")}
             >
               Redaktəni bitir
             </button>
@@ -496,11 +491,11 @@ export function AdminMatchDetailPage() {
       <MatchScoreboard match={match} clock={clock} />
 
       {canManageEvents ? (
-        <div className="mb-6 grid gap-2 sm:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <button
             type="button"
             onClick={() => openEventModal("GOAL")}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-success-solid px-3 py-3 text-sm font-semibold text-on-solid hover:brightness-90"
+            className={buttonClass("primary", "md")}
           >
             <CircleDot className="h-4 w-4" />
             Qol
@@ -508,15 +503,15 @@ export function AdminMatchDetailPage() {
           <button
             type="button"
             onClick={() => openEventModal("CARD")}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-card-yellow px-3 py-3 text-sm font-semibold text-on-brand hover:brightness-90"
+            className={buttonClass("secondary", "md")}
           >
-            <TriangleAlert className="h-4 w-4" />
+            <RectangleVertical className="h-4 w-4 fill-card-yellow text-card-yellow" />
             Kart
           </button>
           <button
             type="button"
             onClick={() => openEventModal("SUB")}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-info-solid px-3 py-3 text-sm font-semibold text-on-solid hover:brightness-90"
+            className={buttonClass("secondary", "md")}
           >
             <ArrowLeftRight className="h-4 w-4" />
             Dəyişiklik
@@ -524,7 +519,7 @@ export function AdminMatchDetailPage() {
           <button
             type="button"
             onClick={() => openEventModal("NOTE")}
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-default bg-surface-1 px-3 py-3 text-sm font-semibold text-secondary hover:bg-surface-2"
+            className={buttonClass("secondary", "md")}
           >
             <NotebookPen className="h-4 w-4" />
             Qeyd
@@ -598,7 +593,7 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleDeleteEvent()}
-              className="inline-flex items-center gap-2 rounded-md bg-danger-solid px-4 py-2.5 text-sm font-semibold text-on-solid shadow-card hover:brightness-90 disabled:opacity-60"
+              className={buttonClass("danger", "md")}
             >
               {busy ? "Gözləyin..." : "Sil"}
             </button>
@@ -647,7 +642,7 @@ export function AdminMatchDetailPage() {
                   setConfirmKind(null);
                 }
               }}
-              className="inline-flex items-center gap-2 rounded-md bg-inverse px-4 py-2.5 text-sm font-semibold text-inverse hover:bg-inverse/90 disabled:opacity-60"
+              className={buttonClass("primary", "md")}
             >
               Təsdiqlə
             </button>

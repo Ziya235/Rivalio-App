@@ -1,8 +1,10 @@
-import { BallLoader } from "../../../components/BallLoader";
-import { Search } from "lucide-react";
-import { Avatar } from "../../../components/ui";
+import { Search, SearchX, Users } from "lucide-react";
+import { Avatar, EmptyState } from "../../../components/ui";
 import type { ChatTheme } from "../theme";
 import { displayName, formatListTime, type FriendChatItem } from "../helpers";
+import { SkeletonRows } from "../../../components/Skeleton";
+import { buttonClass } from "../../../components/controls";
+import { Link } from "react-router-dom";
 
 export function FriendSidebar({
   theme,
@@ -45,6 +47,7 @@ export function FriendSidebar({
           />
           <input
             type="text"
+            aria-label="Dost axtar"
             placeholder="Dost axtar..."
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
@@ -55,13 +58,23 @@ export function FriendSidebar({
 
       <div className="flex-1 overflow-y-auto">
         {loading ? (
-          <p className={`px-4 py-6 text-sm ${theme.softText}`}><BallLoader /></p>
+          <SkeletonRows />
         ) : items.length === 0 ? (
-          <p className={`px-4 py-6 text-sm ${theme.softText}`}>
-            {search.trim()
-              ? "Nəticə tapılmadı"
-              : "Hələ dostunuz yoxdur"}
-          </p>
+          search.trim() ? (
+            <EmptyState icon={<SearchX />} title="Nəticə tapılmadı" text="Başqa adla yoxla." />
+          ) : (
+            <EmptyState
+              className="md:hidden"
+              icon={<Users />}
+              title="Hələ dostun yoxdur"
+              text="Oyunçu tap və dostluq sorğusu göndər."
+              action={
+                <Link to="/sports/football?tab=players" className={buttonClass()}>
+                  Oyunçu tap
+                </Link>
+              }
+            />
+          )
         ) : (
           items.map((item) => {
             const name = displayName(item.friend);

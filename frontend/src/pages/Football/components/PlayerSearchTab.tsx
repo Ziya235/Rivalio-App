@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   CalendarDays,
   Check,
@@ -8,13 +9,13 @@ import {
   Send,
   Trash2,
   UserPlus,
-  X,
-} from "lucide-react";
-import { Button } from "../../../components/ui";
+  X, UserSearch } from "lucide-react";
+import { Button, Badge, EmptyState } from "../../../components/ui";
 import { mediaUrl } from "../../../api/base";
 import type { PlayerSearch } from "../../../api/social";
 import { formatMatchDateTime } from "../helpers";
 import { MetaChip } from "./MetaChip";
+import { buttonClass } from "../../../components/controls";
 
 export function PlayerSearchTab({
   isCaptain,
@@ -67,12 +68,18 @@ export function PlayerSearchTab({
         {
           title: "Sənin axtarışların",
           items: mySearches,
-          empty: "Hələ axtarışınız yoxdur",
+          mine: true,
+          empty: "Hələ axtarışın yoxdur",
+          text: isCaptain
+            ? "Komandanda yer varsa, axtarış yarat və oyunçular sənə yazsın."
+            : "Axtarışı yalnız komanda kapitanı yarada bilər.",
         },
         {
           title: "Digər axtarışlar",
           items: otherSearches,
+          mine: false,
           empty: "Açıq oyunçu axtarışı yoxdur",
+          text: "Komandalar oyunçu axtaranda burada görünəcək.",
         },
       ] as const).map((section) => (
         <section key={section.title} className="mb-8 last:mb-0">
@@ -85,9 +92,24 @@ export function PlayerSearchTab({
             </span>
           </h2>
           {section.items.length === 0 ? (
-            <p className="text-center py-8 text-sm text-tertiary">
-              {section.empty}
-            </p>
+            <EmptyState
+              icon={<UserSearch />}
+              title={section.empty}
+              text={section.text}
+              action={
+                section.mine ? (
+                  isCaptain ? (
+                    <Button variant="secondary" onClick={onCreate}>
+                      Axtarış yarat
+                    </Button>
+                  ) : (
+                    <Link to="/sports/football?tab=team" className={buttonClass("secondary")}>
+                      Komandanı qur
+                    </Link>
+                  )
+                ) : null
+              }
+            />
           ) : (
             <div className="space-y-4">
               {section.items.map((s) => {
@@ -109,9 +131,7 @@ export function PlayerSearchTab({
                             {s.hostTeam.name}
                           </button>
                           {s.status === "FULL" ? (
-                            <span className="ml-2 rounded-full border border-success/30 bg-success-muted px-2 py-0.5 align-middle text-caption uppercase text-success">
-                              Oyunçular tapıldı
-                            </span>
+                            <Badge variant="success" className="ml-2 align-middle">Oyunçular tapıldı</Badge>
                           ) : null}
                         </h3>
                         <div className="mt-3 flex flex-wrap gap-2">
@@ -147,12 +167,10 @@ export function PlayerSearchTab({
                       ) ? (
                         s.myRequest?.status === "PENDING" && s.myRequest.id ? (
                           <div className="flex flex-wrap items-center gap-2">
-                            <span
-                              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold border-warning/30 bg-warning-muted text-warning"
-                            >
+                            <Badge variant="warning" className="h-8 px-3">
                               <Hourglass size={13} />
                               Gözləyir
-                            </span>
+                            </Badge>
                             <Button
                               size="sm"
                               variant="danger"
@@ -164,12 +182,10 @@ export function PlayerSearchTab({
                             </Button>
                           </div>
                         ) : s.myRequest?.status === "ACCEPTED" ? (
-                          <span
-                            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold border-success/30 bg-success-muted text-success"
-                          >
+                          <Badge variant="success" className="h-8 px-3">
                             <Check size={13} />
                             Qəbul edildi
-                          </span>
+                          </Badge>
                         ) : (
                           <Button
                             size="sm"
@@ -214,11 +230,7 @@ export function PlayerSearchTab({
                                     >
                                       Gələn sorğular
                                     </p>
-                                    <span
-                                      className="rounded-full px-2 py-0.5 text-xs font-semibold bg-surface-3 text-secondary"
-                                    >
-                                      {pending.length}
-                                    </span>
+                                    <Badge variant="neutral">{pending.length}</Badge>
                                   </div>
                                   <div
                                     className="max-h-56 overflow-y-auto divide-y divide-default"
@@ -229,7 +241,7 @@ export function PlayerSearchTab({
                                       return (
                                         <div
                                           key={r.id}
-                                          className="flex items-center gap-2.5 px-3 py-2"
+                                          className="flex flex-wrap items-center gap-2.5 px-3 py-2"
                                         >
                                           {r.user.image ? (
                                             <img
@@ -246,7 +258,7 @@ export function PlayerSearchTab({
                                                 .toUpperCase()}
                                             </div>
                                           )}
-                                          <div className="min-w-0 flex-1">
+                                          <div className="min-w-32 flex-1">
                                             <p
                                               className="truncate text-sm font-medium text-primary"
                                             >
@@ -259,12 +271,12 @@ export function PlayerSearchTab({
                                               {r.message ? ` · ${r.message}` : ""}
                                             </p>
                                           </div>
-                                          <div className="flex shrink-0 gap-1.5">
+                                          <div className="ml-auto flex shrink-0 gap-1.5">
                                             <button
                                               type="button"
                                               title="Qəbul"
                                               disabled={respondingId === r.id}
-                                              className="inline-flex h-8 items-center justify-center gap-1 rounded-md bg-success-muted px-2.5 text-xs font-semibold text-success transition-colors hover:border-success disabled:opacity-50"
+                                              className={buttonClass("primary", "sm")}
                                               onClick={() => onRespond(r.id, "accept")}
                                             >
                                               <Check size={13} />
@@ -274,7 +286,7 @@ export function PlayerSearchTab({
                                               type="button"
                                               title="Rədd"
                                               disabled={respondingId === r.id}
-                                              className="inline-flex h-8 items-center justify-center gap-1 rounded-md bg-danger-muted px-2.5 text-xs font-semibold text-danger transition-colors hover:border-danger disabled:opacity-50"
+                                              className={buttonClass("danger", "sm")}
                                               onClick={() => onRespond(r.id, "reject")}
                                             >
                                               <X size={13} />

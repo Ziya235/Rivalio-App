@@ -4,8 +4,8 @@ import { ToastContainer } from 'react-toastify'
 import App from './App'
 import { AuthProvider } from './context/AuthContext'
 import { SocketProvider } from './context/SocketContext'
-import './index.css'
 import 'react-toastify/dist/ReactToastify.css'
+import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -15,11 +15,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <ToastContainer
           position="top-right"
           autoClose={4000}
-          hideProgressBar={false}
+          hideProgressBar
           newestOnTop
           closeOnClick
           pauseOnHover
-          theme="light"
+          theme="dark"
         />
       </SocketProvider>
     </AuthProvider>

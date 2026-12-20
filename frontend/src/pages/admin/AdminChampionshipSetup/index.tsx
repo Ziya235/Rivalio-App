@@ -1,4 +1,3 @@
-import { BallLoader } from "../../../components/BallLoader";
 ﻿import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
@@ -51,14 +50,14 @@ import {
   type SlotMode,
 } from "../../../lib/championshipGroups";
 import type { ChampionshipGroup, PlayoffTieGroup } from "../../../types/championship";
-import {
-  championshipPhase,
-  championshipStatusLabel,
-  competitionPhaseClass,
-} from "../../../lib/competitionStatus";
+import { championshipPhase } from "../../../lib/competitionStatus";
 import { isSetupStatus } from "../AdminChampionshipDetail/helpers";
 import { TeamMark } from "../AdminChampionshipDetail/components";
 import { useChampionshipAdminData } from "../AdminChampionshipDetail/hooks/useChampionshipAdminData";
+import { Select } from "../../../components/Select";
+import { buttonClass } from "../../../components/controls";
+import { PhaseBadge, VisibilityBadge } from "../../../components/CompetitionBadges";
+import { SkeletonPage } from "../../../components/Skeleton";
 
 export function AdminChampionshipSetupPage() {
   const { championshipId: idParam } = useParams();
@@ -544,7 +543,7 @@ export function AdminChampionshipSetupPage() {
   if (loading) {
     return (
       <AdminPageShell title="Çempionat">
-        <p className="py-16 text-center text-sm text-secondary"><BallLoader /></p>
+        <SkeletonPage />
       </AdminPageShell>
     );
   }
@@ -586,35 +585,21 @@ export function AdminChampionshipSetupPage() {
       action={
         <Link
           to="/admin/football/championships"
-          className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface-1 px-3 py-2 text-sm font-semibold text-secondary hover:bg-surface-2"
+          className={buttonClass("secondary", "md")}
         >
           Siyahı
         </Link>
       }
     >
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <span
-          className={`inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold ${competitionPhaseClass(
-            championshipPhase(championship.status),
-          )}`}
-        >
-          {championshipStatusLabel(championship.status)}
-        </span>
-        <span
-          className={`inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold ${
-            championship.visibility === "PUBLIC"
-              ? "bg-info-muted text-info ring-1 ring-info/30"
-              : "bg-surface-2 text-secondary ring-1 ring-default"
-          }`}
-        >
-          {championship.visibility === "PUBLIC" ? "İctimai" : "Özəl"}
-        </span>
+        <PhaseBadge phase={championshipPhase(championship.status)} />
+        <VisibilityBadge visibility={championship.visibility} />
         {championship.status === "DRAFT" || championship.status === "REGISTRATION" ? (
           <button
             type="button"
             disabled={busy}
             onClick={() => void toggleVisibility()}
-            className="rounded-sm px-2.5 py-1 text-xs font-semibold text-secondary ring-1 ring-default hover:bg-surface-2 disabled:opacity-50"
+            className={buttonClass("secondary", "sm")}
           >
             {championship.visibility === "PUBLIC" ? "Özəl et" : "İctimai et"}
           </button>
@@ -658,7 +643,7 @@ export function AdminChampionshipSetupPage() {
                     type="button"
                     disabled={respondingId === req.id}
                     onClick={() => void handleJoinRespond(req.id, "accept")}
-                    className="inline-flex items-center gap-1 rounded-md bg-success-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
+                    className={buttonClass("primary", "sm")}
                   >
                     <Check className="h-3.5 w-3.5" />
                     Qəbul
@@ -667,7 +652,7 @@ export function AdminChampionshipSetupPage() {
                     type="button"
                     disabled={respondingId === req.id}
                     onClick={() => void handleJoinRespond(req.id, "reject")}
-                    className="inline-flex items-center gap-1 rounded-md bg-danger-solid px-3 py-1.5 text-xs font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
+                    className={buttonClass("danger", "sm")}
                   >
                     <X className="h-3.5 w-3.5" />
                     Rədd
@@ -719,7 +704,7 @@ export function AdminChampionshipSetupPage() {
                   setModalError(null);
                   setAddTeamModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1 rounded-md bg-brand px-2.5 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-50"
+                className={buttonClass("primary", "sm")}
               >
                 <Plus className="h-3.5 w-3.5" />
                 Dəvət et
@@ -822,7 +807,7 @@ export function AdminChampionshipSetupPage() {
                     setAutoAssign(true);
                     setGroupsModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1 rounded-md border border-default bg-surface-1 px-2.5 py-1.5 text-xs font-semibold text-secondary hover:bg-surface-2"
+                  className={buttonClass("secondary", "sm")}
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Qrup yarat
@@ -935,7 +920,7 @@ export function AdminChampionshipSetupPage() {
                 type="button"
                 disabled={busy || !playoffReady || pendingInvites.length > 0}
                 onClick={() => handleStartPlayoff(true)}
-                className="inline-flex items-center gap-2 rounded-md bg-warning-solid px-4 py-2.5 text-sm font-semibold text-on-solid shadow-card hover:brightness-90 disabled:opacity-50"
+                className={buttonClass("primary", "md")}
               >
                 <Play className="h-4 w-4" />
                 Playoff başla
@@ -953,7 +938,7 @@ export function AdminChampionshipSetupPage() {
                   pendingInvites.length > 0
                 }
                 onClick={handleStartGroupStage}
-                className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-card hover:bg-brand-hover disabled:opacity-50"
+                className={buttonClass("primary", "md")}
               >
                 <Play className="h-4 w-4" />
                 Çempionatı başlat
@@ -1161,8 +1146,7 @@ export function AdminChampionshipSetupPage() {
             Komanda sayı: {championship.teams.length}. Qrup sayi 2–4, tutum 3–7.
           </p>
           <Field label="Qrup sayı" required>
-            <select
-              className={inputClass}
+            <Select
               value={groupCount}
               onChange={(e) => setGroupCount(e.target.value)}
               required
@@ -1175,22 +1159,20 @@ export function AdminChampionshipSetupPage() {
                   {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field label="Slot rejimi">
-            <select
-              className={inputClass}
+            <Select
               value={slotMode}
               onChange={(e) => setSlotMode(e.target.value as SlotMode)}
             >
               <option value="same">Hər qrupda eyni</option>
               <option value="perGroup">Qrup üzrə</option>
-            </select>
+            </Select>
           </Field>
           {slotMode === "same" ? (
             <Field label="Qrup tutumu" required>
-              <select
-                className={inputClass}
+              <Select
                 value={sameSlots}
                 onChange={(e) => setSameSlots(e.target.value)}
               >
@@ -1202,7 +1184,7 @@ export function AdminChampionshipSetupPage() {
                     {n} komanda
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           ) : null}
           {slotMode === "perGroup" ? (
@@ -1213,8 +1195,7 @@ export function AdminChampionshipSetupPage() {
                   label={`Qrup ${String.fromCharCode(65 + i)} tutumu`}
                   required
                 >
-                  <select
-                    className={inputClass}
+                  <Select
                     value={val}
                     onChange={(e) => {
                       const next = [...perGroupSlots];
@@ -1230,7 +1211,7 @@ export function AdminChampionshipSetupPage() {
                         {n} komanda
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
               ))}
             </div>
@@ -1276,8 +1257,7 @@ export function AdminChampionshipSetupPage() {
             Yalnız dəvəti qəbul etmiş komandalar qrupa əlavə oluna bilər.
           </p>
           <Field label="Komanda" required>
-            <select
-              className={inputClass}
+            <Select
               value={addToGroupTeamId}
               onChange={(e) =>
                 setAddToGroupTeamId(
@@ -1292,7 +1272,7 @@ export function AdminChampionshipSetupPage() {
                   {row.team.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           {unassignedChampTeams.length === 0 ? (
             <p className="text-sm text-secondary">
@@ -1333,8 +1313,7 @@ export function AdminChampionshipSetupPage() {
             />
           </Field>
           <Field label="Qrup tutumu" required>
-            <select
-              className={inputClass}
+            <Select
               value={editGroupSlots}
               onChange={(e) => setEditGroupSlots(e.target.value)}
               required
@@ -1347,7 +1326,7 @@ export function AdminChampionshipSetupPage() {
                   {n} komanda
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           {modalError ? (
             <p className="text-sm font-medium text-danger">{modalError}</p>
@@ -1369,7 +1348,7 @@ export function AdminChampionshipSetupPage() {
               type="button"
               disabled={busy}
               onClick={submitTieBreak}
-              className="inline-flex items-center rounded-md bg-warning-solid px-3 py-2 text-sm font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               Sıralamanı təsdiq et
             </button>
@@ -1443,7 +1422,7 @@ export function AdminChampionshipSetupPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleRemoveTeam()}
-              className="inline-flex items-center gap-2 rounded-md bg-danger-solid px-4 py-2.5 text-sm font-semibold text-on-solid shadow-card hover:brightness-90 disabled:opacity-60"
+              className={buttonClass("danger", "md")}
             >
               {busy ? "Gözləyin..." : "Sil"}
             </button>
@@ -1478,7 +1457,7 @@ export function AdminChampionshipSetupPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleDeleteGroup()}
-              className="inline-flex items-center gap-2 rounded-md bg-danger-solid px-4 py-2.5 text-sm font-semibold text-on-solid shadow-card hover:brightness-90 disabled:opacity-60"
+              className={buttonClass("danger", "md")}
             >
               {busy ? "Gözləyin..." : "Sil"}
             </button>

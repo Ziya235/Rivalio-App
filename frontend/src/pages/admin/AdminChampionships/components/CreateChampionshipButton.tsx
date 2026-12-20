@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { buttonClass } from "../../../../components/controls";
 
 export function CreateChampionshipButton({
   onClick,
@@ -11,7 +12,7 @@ export function CreateChampionshipButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-hover ${className}`}
+      className={`${buttonClass("primary", "md")} ${className}`}
     >
       <Plus className="h-4 w-4" />
       Çempionat yarat

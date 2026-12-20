@@ -29,6 +29,9 @@ import type {
   Match,
   MatchStatus,
 } from "../../types/match";
+import { Select } from "../../components/Select";
+import { DateInput } from "../../components/DateInput";
+import { buttonClass } from "../../components/controls";
 
 const STATUS_LABEL: Record<MatchStatus, string> = {
   SCHEDULED: "Planlaşdırılıb",
@@ -401,7 +404,7 @@ export function AdminMatchesPage() {
           type="button"
           onClick={openModal}
           disabled={leagues.length === 0}
-          className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-card hover:bg-brand-hover disabled:opacity-50"
+          className={buttonClass("primary", "md")}
         >
           <Plus className="h-4 w-4" />
           Oyun əlavə et
@@ -539,8 +542,7 @@ export function AdminMatchesPage() {
       >
         <ModalForm id="create-match-form" onSubmit={handleCreate}>
           <Field label="Liqa" required>
-            <select
-              className={inputClass}
+            <Select
               value={leagueId}
               onChange={(e) => {
                 setLeagueId(e.target.value ? Number(e.target.value) : "");
@@ -555,13 +557,12 @@ export function AdminMatchesPage() {
                   {l.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Ev sahibi" required>
-              <select
-                className={inputClass}
+              <Select
                 value={homeTeamId}
                 onChange={(e) =>
                   setHomeTeamId(e.target.value ? Number(e.target.value) : "")
@@ -575,11 +576,10 @@ export function AdminMatchesPage() {
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Qonaq" required>
-              <select
-                className={inputClass}
+              <Select
                 value={awayTeamId}
                 onChange={(e) =>
                   setAwayTeamId(e.target.value ? Number(e.target.value) : "")
@@ -593,7 +593,7 @@ export function AdminMatchesPage() {
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           </div>
 
@@ -615,9 +615,8 @@ export function AdminMatchesPage() {
               required
               hint="Ən azı 1 saat sonra olmalıdır"
             >
-              <input
-                type="datetime-local"
-                className={inputClass}
+              <DateInput
+                withTime
                 value={scheduledAt}
                 min={minScheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}

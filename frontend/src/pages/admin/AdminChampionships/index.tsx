@@ -1,4 +1,3 @@
-import { BallLoader } from "../../../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Medal, Trophy } from "lucide-react";
@@ -12,6 +11,8 @@ import {
   CreateChampionshipButton,
   CreateChampionshipModal,
 } from "./components";
+import { EmptyState } from "../../../components/ui";
+import { SkeletonTable } from "../../../components/Skeleton";
 
 export function AdminChampionshipsPage() {
   const navigate = useNavigate();
@@ -58,11 +59,13 @@ export function AdminChampionshipsPage() {
     >
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <StatCard
+          loading={loading}
           label="Cəmi"
           value={stats.total}
           icon={<Medal className="h-4 w-4" />}
         />
         <StatCard
+          loading={loading}
           label="Davam edir"
           value={stats.active}
           icon={<Trophy className="h-4 w-4" />}
@@ -70,23 +73,19 @@ export function AdminChampionshipsPage() {
       </div>
 
       {loading ? (
-        <p className="py-16 text-center text-sm text-secondary"><BallLoader /></p>
+        <SkeletonTable />
       ) : error ? (
         <div className="rounded-md border border-danger/30 bg-danger-muted px-4 py-3 text-sm text-danger">
           {error}
         </div>
       ) : rows.length === 0 ? (
-        <div className="flex min-h-[280px] flex-col items-center justify-center rounded-md border border-dashed border-default bg-surface-1 px-6 py-16 text-center shadow-card">
-          <Medal className="mb-4 h-10 w-10 text-tertiary" />
-          <p className="text-lg font-extrabold text-primary">Çempionat yoxdur</p>
-          <p className="mt-2 max-w-sm text-sm text-secondary">
-            İlk çempionatı yaradıb komandaları və qrupları qurun.
-          </p>
-          <div className="mt-6">
-            <CreateChampionshipButton
-              onClick={() => setModalOpen(true)}
-            />
-          </div>
+        <div className="rounded-lg border border-default bg-surface-1 shadow-card">
+          <EmptyState
+            icon={<Medal />}
+            title="Hələ çempionat yoxdur"
+            text="İlk çempionatı yarat, sonra komandaları və qrupları qur."
+            action={<CreateChampionshipButton onClick={() => setModalOpen(true)} />}
+          />
         </div>
       ) : (
         <ChampionshipList rows={rows} />

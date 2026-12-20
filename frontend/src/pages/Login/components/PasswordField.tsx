@@ -13,11 +13,12 @@ export function PasswordField({
 }) {
   return (
     <div>
-      <label className="text-sm font-medium block mb-1.5 text-primary">
+      <label htmlFor="login-password" className="text-sm font-medium block mb-1.5 text-primary">
         Şifrə
       </label>
       <div className="relative">
         <input
+          id="login-password"
           type={showPass ? 'text' : 'password'}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -27,6 +28,7 @@ export function PasswordField({
         <button
           type="button"
           onClick={onToggle}
+          aria-label={showPass ? 'Şifrəni gizlət' : 'Şifrəni göstər'}
           className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors text-tertiary hover:text-secondary"
         >
           {!showPass ? <EyeOff size={16} /> : <Eye size={16} />}

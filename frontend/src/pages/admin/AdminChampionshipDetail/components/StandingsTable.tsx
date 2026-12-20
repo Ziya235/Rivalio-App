@@ -1,6 +1,8 @@
 import type { StandingRow } from "../../../../types/championship";
 import { formatDiff } from "../helpers";
 import { TeamMark } from "./TeamMark";
+import { EmptyState } from "../../../../components/ui";
+import { Table2 } from "lucide-react";
 
 export type FormMark = "Q" | "H" | "M";
 
@@ -20,24 +22,24 @@ export function StandingsTable({
   qualifyCount?: number;
 }) {
   if (rows.length === 0) {
-    return <p className="px-4 py-8 text-center text-sm text-secondary">Cədvəl hələ boşdur.</p>;
+    return <EmptyState icon={<Table2 />} title="Cədvəl hələ boşdur" text="Komandalar qrupa düşəndən sonra burada görünəcək." />;
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left text-sm">
+    <div className="table-wrap">
+      <table className="data-table">
         <thead>
-          <tr className="border-b border-default text-caption uppercase text-tertiary">
-            <th className="w-10 px-3 py-2.5 text-center">#</th>
-            <th className="px-2 py-2.5">Komanda</th>
-            <th className="px-2 py-2.5 text-center">O</th>
-            <th className="px-2 py-2.5 text-center">Q</th>
-            <th className="px-2 py-2.5 text-center">H</th>
-            <th className="px-2 py-2.5 text-center">M</th>
-            <th className="px-2 py-2.5 text-center">Qol</th>
-            <th className="px-2 py-2.5 text-center">+/-</th>
-            <th className="px-3 py-2.5 text-center">Xal</th>
-            <th className="px-2 py-2.5 text-center">Forma</th>
+          <tr>
+            <th className="rank">#</th>
+            <th className="lead">Komanda</th>
+            <th className="num">O</th>
+            <th className="num hidden sm:table-cell">Q</th>
+            <th className="num hidden sm:table-cell">H</th>
+            <th className="num hidden sm:table-cell">M</th>
+            <th className="num hidden sm:table-cell">Qol</th>
+            <th className="num">+/-</th>
+            <th className="num">Xal</th>
+            <th className="hidden md:table-cell">Forma</th>
           </tr>
         </thead>
         <tbody>
@@ -46,8 +48,8 @@ export function StandingsTable({
             const diff = row.goalDiff;
             const form = formByTeam[row.teamId] ?? [];
             return (
-              <tr key={row.teamId} className="border-b border-default last:border-0">
-                <td className="px-3 py-3 text-center">
+              <tr key={row.teamId} className={qualifies ? "is-qualified" : undefined}>
+                <td className="rank">
                   <span
                     className={`inline-flex h-6 w-6 items-center justify-center rounded-sm text-xs font-black ${
                       qualifies ? "bg-brand text-on-brand" : "bg-surface-2 text-secondary"
@@ -56,27 +58,23 @@ export function StandingsTable({
                     {row.rank}
                   </span>
                 </td>
-                <td className="px-2 py-3">
+                <td className="lead">
                   <TeamMark name={row.team.name} logo={row.team.logo} size="sm" />
                 </td>
-                <td className="px-2 py-3 text-center tabular-nums text-secondary">{row.played}</td>
-                <td className="px-2 py-3 text-center tabular-nums text-secondary">{row.won}</td>
-                <td className="px-2 py-3 text-center tabular-nums text-secondary">{row.drawn}</td>
-                <td className="px-2 py-3 text-center tabular-nums text-secondary">{row.lost}</td>
-                <td className="px-2 py-3 text-center tabular-nums text-secondary">
+                <td className="num text-secondary">{row.played}</td>
+                <td className="num hidden sm:table-cell text-secondary">{row.won}</td>
+                <td className="num hidden sm:table-cell text-secondary">{row.drawn}</td>
+                <td className="num hidden sm:table-cell text-secondary">{row.lost}</td>
+                <td className="num hidden sm:table-cell text-secondary">
                   {row.goalsFor}:{row.goalsAgainst}
                 </td>
-                <td
-                  className={`px-2 py-3 text-center text-xs font-bold tabular-nums ${
-                    diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-tertiary"
-                  }`}
-                >
+                <td className={`num text-xs font-bold ${ diff > 0 ? "text-success" : diff < 0 ? "text-danger" : "text-tertiary" }`}>
                   {formatDiff(diff)}
                 </td>
-                <td className="px-3 py-3 text-center text-base font-black tabular-nums text-primary">
+                <td className="num text-base font-black text-primary">
                   {row.points}
                 </td>
-                <td className="px-2 py-3">
+                <td className="hidden md:table-cell">
                   <div className="flex items-center justify-center gap-1">
                     {Array.from({ length: 5 }, (_, index) => {
                       const mark = form[index - (5 - form.length)];

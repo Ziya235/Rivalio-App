@@ -1,7 +1,11 @@
-import { BallLoader } from '../../../components/BallLoader'
-import { Badge } from '../../../components/ui'
 import type { League } from '../../../types/league'
 import { TeamLogo } from './TeamLogo'
+import { VisibilityBadge } from '../../../components/CompetitionBadges'
+import { EmptyState } from '../../../components/ui'
+import { SkeletonTable } from '../../../components/Skeleton'
+import { buttonClass } from '../../../components/controls'
+import { Trophy } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 export function LeaguesTab({
   loading,
@@ -17,10 +21,25 @@ export function LeaguesTab({
   onOpenLeague: (id: number) => void
 }) {
   if (loading) {
-    return <p className="text-sm text-tertiary"><BallLoader /></p>
+    return <SkeletonTable rows={4} />
   }
   if (error) {
     return <p className="text-sm text-danger">{error}</p>
+  }
+
+  if (publicLeagues.length === 0 && privateLeagues.length === 0) {
+    return (
+      <EmptyState
+        icon={<Trophy />}
+        title="Hələ liqan yoxdur"
+        text="Komandan liqaya qoşulanda burada görünəcək."
+        action={
+          <Link to="/sports/football?tab=all-leagues" className={buttonClass()}>
+            Liqalara bax
+          </Link>
+        }
+      />
+    )
   }
 
   return (
@@ -36,7 +55,6 @@ export function LeaguesTab({
           <div className="space-y-3">
             {leagues.length > 0 ? (
               leagues.map((league) => {
-                const isPublic = league.visibility === 'PUBLIC'
                 return (
                   <button
                     type="button"
@@ -54,14 +72,12 @@ export function LeaguesTab({
                         {league.season ? ` · ${league.season}` : ''}
                       </div>
                     </div>
-                    <Badge variant={isPublic ? 'public' : 'private'}>
-                      {isPublic ? 'İctimai' : 'Özəl'}
-                    </Badge>
+                    <VisibilityBadge visibility={league.visibility} />
                   </button>
                 )
               })
             ) : (
-              <div className="text-sm text-tertiary">Yoxdur</div>
+              <p className="text-sm text-tertiary">Bu siyahıda hələ liqa yoxdur.</p>
             )}
           </div>
         </div>

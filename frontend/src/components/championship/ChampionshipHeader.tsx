@@ -1,9 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Calendar, Layers, Trophy, Users } from "lucide-react";
-import {
-  championshipPhase,
-  competitionPhaseClass,
-} from "../../lib/competitionStatus";
+import { championshipPhase } from "../../lib/competitionStatus";
 import {
   currentStageLabel,
   FORMAT_LABEL,
@@ -12,10 +9,7 @@ import {
 } from "../../lib/championshipUi";
 import type { ChampionshipListItem } from "../../types/championship";
 import { mediaUrl } from "../../api/base";
-
-function statusClass(status: ChampionshipListItem["status"]) {
-  return competitionPhaseClass(championshipPhase(status));
-}
+import { PhaseBadge, VisibilityBadge } from "../CompetitionBadges";
 
 export function ChampionshipHeader({
   championship,
@@ -69,22 +63,8 @@ export function ChampionshipHeader({
               <h1 className="font-display text-h2 text-primary">
                 {championship.name}
               </h1>
-              <span
-                className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusClass(championship.status)}`}
-              >
-                {userStatus}
-              </span>
-              {championship.visibility ? (
-                <span
-                  className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                    championship.visibility === "PUBLIC"
-                      ? "bg-info-muted text-info ring-1 ring-info/30"
-                      : "bg-surface-2 text-secondary ring-1 ring-default"
-                  }`}
-                >
-                  {championship.visibility === "PUBLIC" ? "Public" : "Private"}
-                </span>
-              ) : null}
+              <PhaseBadge phase={championshipPhase(championship.status)} label={userStatus} />
+              {championship.visibility ? <VisibilityBadge visibility={championship.visibility} /> : null}
             </div>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-secondary">
               <span className="inline-flex items-center gap-1.5">

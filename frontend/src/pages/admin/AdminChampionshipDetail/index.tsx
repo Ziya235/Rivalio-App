@@ -1,4 +1,3 @@
-import { BallLoader } from "../../../components/BallLoader";
 ﻿import { type FormEvent, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AdminPageShell } from "../../../components/admin/AdminLayout";
@@ -32,6 +31,8 @@ import {
   ScheduleMatchModal,
   TieBreakModal,
 } from "./components";
+import { buttonClass } from "../../../components/controls";
+import { SkeletonPage } from "../../../components/Skeleton";
 
 function championshipSubtitle(championship: {
   format: string;
@@ -210,7 +211,7 @@ export function AdminChampionshipDetailPage() {
   if (loading) {
     return (
       <AdminPageShell title="Çempionat">
-        <p className="py-16 text-center text-sm text-secondary"><BallLoader /></p>
+        <SkeletonPage />
       </AdminPageShell>
     );
   }
@@ -246,7 +247,7 @@ export function AdminChampionshipDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => handleStartPlayoff()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-warning-solid px-3 py-2 text-sm font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               Pley-off başlat
             </button>
@@ -256,14 +257,14 @@ export function AdminChampionshipDetailPage() {
               type="button"
               disabled={busy}
               onClick={handleFinishChampionship}
-              className="inline-flex items-center gap-1.5 rounded-md bg-inverse px-3 py-2 text-sm font-semibold text-inverse hover:bg-inverse/90 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               Çempionatı bitir
             </button>
           ) : null}
           <Link
             to="/admin/football/championships"
-            className="inline-flex items-center gap-1.5 rounded-md border border-default bg-surface-1 px-3 py-2 text-sm font-semibold text-secondary hover:bg-surface-2"
+            className={buttonClass("secondary", "md")}
           >
             Siyahı
           </Link>

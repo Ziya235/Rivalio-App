@@ -1,18 +1,22 @@
-import { BallLoader } from "../../../../components/BallLoader";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Search, SearchX, Trophy } from "lucide-react";
 import { inputClass } from "../../../../components/admin/AdminModal";
 import type { League } from "../../../../types/league";
 import { LeagueTable } from "./LeagueTable";
+import { EmptyState } from "../../../../components/ui";
+import { SkeletonRows } from "../../../../components/Skeleton";
+import { CreateLeagueButton } from "./CreateLeagueButton";
 
 export function LeagueList({
   leagues,
   loading,
   error,
+  onCreate,
 }: {
   leagues: League[];
   loading: boolean;
   error: string | null;
+  onCreate: () => void;
 }) {
   const [search, setSearch] = useState("");
   const query = search.trim();
@@ -29,7 +33,7 @@ export function LeagueList({
   }, [leagues, query]);
 
   return (
-    <div className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+    <div className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
       <div className="flex flex-col gap-3 border-b border-default px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-base font-bold text-primary">Mövcud liqalar</h2>
         <div className="relative w-full sm:w-64">
@@ -37,6 +41,7 @@ export function LeagueList({
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
+            aria-label="Liqa axtar"
             placeholder="Axtarış..."
             className={`${inputClass} pl-9`}
           />
@@ -44,15 +49,20 @@ export function LeagueList({
       </div>
 
       {loading ? (
-        <p className="px-4 py-12 text-center text-sm text-secondary"><BallLoader /></p>
+        <SkeletonRows />
       ) : error ? (
         <p className="px-4 py-12 text-center text-sm text-danger">{error}</p>
       ) : filtered.length === 0 ? (
-        <p className="px-4 py-12 text-center text-sm text-secondary">
-          {query
-            ? `(${query}) liga yoxdur`
-            : "Hələ liqa yoxdur. \"Liqa yarat\" ilə başlayın."}
-        </p>
+        query ? (
+          <EmptyState icon={<SearchX />} title="Nəticə tapılmadı" text={`"${query}" üzrə liqa yoxdur.`} />
+        ) : (
+          <EmptyState
+            icon={<Trophy />}
+            title="Hələ liqa yoxdur"
+            text="İlk liqanı yarat, sonra komandaları dəvət et."
+            action={<CreateLeagueButton onClick={onCreate} />}
+          />
+        )
       ) : (
         <LeagueTable leagues={filtered} />
       )}

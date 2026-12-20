@@ -1,8 +1,9 @@
 import { type ReactNode } from "react";
-import { CircleDot, Handshake } from "lucide-react";
+import { CircleDot, Handshake, Target } from "lucide-react";
 import { mediaUrl } from "../../../../api/base";
 import type { ChampScorerRow } from "../constants";
 import { playerDisplayName } from "../helpers";
+import { EmptyState } from "../../../../components/ui";
 
 export function ChampionshipStatsBlock({
   players,
@@ -60,33 +61,33 @@ export function ChampionshipPlayerStatTable({
   empty: string;
 }) {
   return (
-    <section className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+    <section className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
       <div className="flex items-center gap-2 border-b border-default px-4 py-3">
         {icon}
         <h3 className="text-sm font-bold text-primary">{title}</h3>
       </div>
       {rows.length === 0 ? (
-        <p className="px-4 py-10 text-center text-sm text-secondary">{empty}</p>
+        <EmptyState icon={<Target />} title={empty} text="Oyunlar başlayandan sonra cədvəl dolacaq." />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        <div className="table-wrap">
+          <table className="data-table">
             <thead>
-              <tr className="border-b border-default text-caption uppercase text-tertiary">
-                <th className="px-3 py-2.5 text-center">#</th>
-                <th className="px-3 py-2.5">Oyunçu</th>
-                <th className="px-3 py-2.5">Komanda</th>
-                <th className="px-3 py-2.5 text-center">
+              <tr>
+                <th className="rank">#</th>
+                <th className="lead">Oyunçu</th>
+                <th className="hidden sm:table-cell">Komanda</th>
+                <th className="num">
                   {value === "goals" ? "Qol" : "Asist"}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-default">
+            <tbody>
               {rows.map((row, index) => (
-                <tr key={row.id} className="hover:bg-surface-2">
-                  <td className="px-3 py-2.5 text-center font-bold tabular-nums text-tertiary">
+                <tr key={row.id}>
+                  <td className="rank font-bold text-tertiary">
                     {index + 1}
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td className="lead">
                     <div className="flex items-center gap-2.5">
                       {row.photo ? (
                         <img
@@ -103,6 +104,7 @@ export function ChampionshipPlayerStatTable({
                         <span className="block font-semibold text-primary">
                           {playerDisplayName(row)}
                         </span>
+                        <span className="block text-xs text-tertiary sm:hidden">{row.teamName}</span>
                         {row.shirtNumber != null ? (
                           <span className="text-xs text-tertiary">
                             #{row.shirtNumber}
@@ -111,7 +113,7 @@ export function ChampionshipPlayerStatTable({
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td className="hidden sm:table-cell">
                     <div className="flex items-center gap-2">
                       {row.teamLogo ? (
                         <img
@@ -125,7 +127,7 @@ export function ChampionshipPlayerStatTable({
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 text-center text-base font-black tabular-nums text-primary">
+                  <td className="num text-base font-black text-primary">
                     {value === "goals" ? row.goals : row.assists}
                   </td>
                 </tr>

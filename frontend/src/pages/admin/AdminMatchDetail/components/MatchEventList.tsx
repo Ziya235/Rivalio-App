@@ -1,12 +1,7 @@
-import {
-  ArrowLeftRight,
-  CircleDot,
-  NotebookPen,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { ArrowLeftRight, CircleDot, NotebookPen, Pencil, Trash2, ListPlus } from "lucide-react";
 import type { Match, MatchEvent, MatchEventType } from "../../../../types/match";
 import { eventTitle, playerName } from "../helpers";
+import { EmptyState } from "../../../../components/ui";
 
 function eventIcon(type: MatchEventType) {
   switch (type) {
@@ -163,9 +158,7 @@ export function MatchEventList({
         <h2 className="text-base font-bold text-primary">Hadisələr</h2>
       </div>
       {ordered.length === 0 ? (
-        <p className="px-4 py-10 text-center text-sm text-secondary">
-          Hələ hadisə yoxdur. Qol və ya kart əlavə edərək başlayın.
-        </p>
+        <EmptyState icon={<ListPlus />} title="Hələ hadisə yoxdur" text="Qol və ya kart əlavə edərək başla." />
       ) : (
         <div className="grid grid-cols-2">
           <EventColumn

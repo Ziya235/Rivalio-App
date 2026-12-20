@@ -1,5 +1,6 @@
 import { AdminModal, ModalCancelButton } from "../../../../components/admin/AdminModal";
 import type { PlayoffTieGroup } from "../../../../types/championship";
+import { buttonClass } from "../../../../components/controls";
 
 export function TieBreakModal({
   tieGroups,
@@ -28,7 +29,7 @@ export function TieBreakModal({
             type="button"
             disabled={busy}
             onClick={onSubmit}
-            className="inline-flex items-center rounded-md bg-warning-solid px-3 py-2 text-sm font-semibold text-on-solid hover:brightness-90 disabled:opacity-50"
+            className={buttonClass("primary", "md")}
           >
             Sıralamanı təsdiq  et
           </button>

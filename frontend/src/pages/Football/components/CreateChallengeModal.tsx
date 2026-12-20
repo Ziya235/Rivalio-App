@@ -1,6 +1,6 @@
 import type { FormEvent } from "react";
-import { Button, Input, SelectField } from "../../../components/ui";
-import { Modal } from "./Modal";
+import { Input, SelectField } from "../../../components/ui";
+import { Modal, ModalCancelButton, ModalSubmitButton } from "./Modal";
 
 export function CreateChallengeModal({
   open,
@@ -43,12 +43,8 @@ export function CreateChallengeModal({
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>
-            Ləğv et
-          </Button>
-          <Button disabled={busy || !chVenue.trim()} onClick={() => void onSubmit()}>
-            Yarat
-          </Button>
+          <ModalCancelButton onClick={onClose} disabled={busy} />
+          <ModalSubmitButton label="Yarat" loading={busy} disabled={!chVenue.trim()} onClick={() => void onSubmit()} />
         </>
       }
     >

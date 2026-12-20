@@ -9,6 +9,7 @@ import {
 } from "../../../../components/admin/AdminModal";
 import type { Match } from "../../../../types/match";
 import { minKickoffLocal } from "../helpers";
+import { DateInput } from "../../../../components/DateInput";
 
 export function ScheduleMatchModal({
   match,
@@ -55,9 +56,8 @@ export function ScheduleMatchModal({
           </p>
         ) : null}
         <Field label="Oyun vaxtı" required>
-          <input
-            type="datetime-local"
-            className={inputClass}
+          <DateInput
+            withTime
             value={scheduleAt}
             min={minKickoffLocal()}
             onChange={(event) => onChangeAt(event.target.value)}

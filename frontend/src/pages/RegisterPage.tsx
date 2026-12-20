@@ -169,12 +169,13 @@ export default function RegisterPage() {
           {step === 1 && (
             <div className="space-y-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-primary">İstifadəçi adı *</label>
+                <label htmlFor="register-username" className="text-sm font-medium text-primary">İstifadəçi adı *</label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-tertiary">
                     <AtSign size={16} />
                   </span>
                   <input
+                    id="register-username"
                     type="text"
                     value={form.username}
                     onChange={(e) => handleUsernameChange(e.target.value)}
@@ -328,8 +329,9 @@ export default function RegisterPage() {
                 </p>
               </div>
               <div>
-                <label className="text-sm font-medium block mb-1.5 text-primary">Bio</label>
+                <label htmlFor="register-bio" className="text-sm font-medium block mb-1.5 text-primary">Bio</label>
                 <textarea
+                  id="register-bio"
                   value={form.bio}
                   onChange={(e) => update('bio', e.target.value)}
                   placeholder="Özünüz haqqında qısa məlumat..."

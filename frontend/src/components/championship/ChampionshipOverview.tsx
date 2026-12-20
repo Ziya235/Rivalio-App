@@ -13,6 +13,8 @@ import type { ChampionshipListItem, GroupStandingsBlock } from "../../types/cham
 import type { Match } from "../../types/match";
 import { TeamCrest } from "./ChampShared";
 import { useLiveClock } from "./useLiveClock";
+import { Badge } from "../ui";
+import { buttonClass } from "../controls";
 
 function pad(value: number): string {
   return String(value).padStart(2, "0");
@@ -181,7 +183,7 @@ export function ChampionshipOverview({
                     </p>
                     <p className="mt-0.5 text-center text-xs text-tertiary">{[dates, count].filter(Boolean).join(" · ") || "—"}</p>
                     {current ? (
-                      <span className="mt-1.5 rounded-full bg-inverse px-2 py-0.5 text-xs font-bold text-inverse">Cari mərhələ</span>
+                      <Badge className="mt-1.5">Cari mərhələ</Badge>
                     ) : null}
                   </div>
                 );
@@ -287,9 +289,9 @@ export function ChampionshipOverview({
         <section className="space-y-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h2 className="text-base font-extrabold text-primary">Qrup mərhələsi</h2>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${roundState.groupStageComplete || roundState.phase !== "group" ? "bg-brand-muted text-brand" : "bg-info-muted text-info"}`}>
+            <Badge variant={roundState.groupStageComplete || roundState.phase !== "group" ? "neutral" : "success"}>
               {roundState.groupStageComplete || roundState.phase !== "group" ? "Tamamlandı" : "Davam edir"}
-            </span>
+            </Badge>
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary">
               <span className="h-2 w-2 rounded-full bg-brand" />
               Pley-offa vəsiqə
@@ -393,10 +395,10 @@ function StageMatch({
           </span>
         </button>
         <div className="mt-3 flex justify-center gap-2">
-          <button type="button" onClick={onOpen} className="rounded-full border border-default bg-surface-1 px-3 py-1.5 text-xs font-bold text-primary">
+          <button type="button" onClick={onOpen} className={buttonClass("secondary", "sm")}>
             Oyuna gir
           </button>
-          <button type="button" disabled={refreshing} onClick={onRefresh} className="inline-flex items-center gap-1.5 rounded-full bg-inverse px-3 py-1.5 text-xs font-bold text-inverse disabled:opacity-50">
+          <button type="button" disabled={refreshing} onClick={onRefresh} className={buttonClass("primary", "sm")}>
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             Hesabı yenilə
           </button>
