@@ -6,6 +6,7 @@ import { makeStyles, useTheme } from "../theme/ThemeContext";
 import type { Match, MatchStatus } from "../types/match";
 import { formatDateTime } from "../utils/format";
 import { computeMatchClock, venueOf } from "../utils/matchClock";
+import { pickedWinnerName, winnerSide } from "../utils/winner";
 import { MATCH_STATUS_LABEL, STAGE_LABEL } from "../utils/status";
 import { LivePill, Pill, TeamCrest } from "./ui";
 
@@ -41,8 +42,10 @@ export const MatchCard = memo(function MatchCard({
   const scheduled = match.status === "SCHEDULED" || match.status === "POSTPONED";
   const live = match.status === "LIVE";
   const clock = live ? computeMatchClock(match, nowMs) : null;
-  const homeWon = match.status === "FINISHED" && match.homeScore > match.awayScore;
-  const awayWon = match.status === "FINISHED" && match.awayScore > match.homeScore;
+  const winner = winnerSide(match);
+  const homeWon = winner === "home";
+  const awayWon = winner === "away";
+  const pickedWinner = pickedWinnerName(match);
   const label = `${match.homeTeam.name} ${scheduled ? "qarşı" : `${match.homeScore}:${match.awayScore}`} ${match.awayTeam.name}`;
   const stage = showStage && match.stage ? `${STAGE_LABEL[match.stage]} · ` : "";
   const group = match.group?.name ? `${match.group.name} · ` : "";
@@ -84,6 +87,8 @@ export const MatchCard = memo(function MatchCard({
         faded={homeWon}
         highlight={highlightTeamIds?.has(match.awayTeamId)}
       />
+
+      {pickedWinner ? <Text style={styles.picked}>Qalib: {pickedWinner}</Text> : null}
 
       <View style={styles.bottom}>
         <Ionicons name="location-outline" size={13} color={c.textFaint} />
@@ -144,6 +149,7 @@ const useStyles = makeStyles((c) => ({
   faded: { color: c.textMuted },
   score: { ...display(22, "extrabold"), color: c.ink, minWidth: 22, textAlign: "right", fontVariant: ["tabular-nums"] },
   scoreEmpty: { color: c.textFaint },
+  picked: { fontSize: font.xs, fontFamily: ff.bold, color: c.brandInk },
   bottom: { flexDirection: "row", alignItems: "center", gap: 4 },
   venue: { flex: 1, fontSize: font.xs, fontFamily: ff.regular, color: c.textFaint },
   venueMissing: { color: c.amber },

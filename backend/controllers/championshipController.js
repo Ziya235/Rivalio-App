@@ -415,6 +415,7 @@ export const startPlayoffHandler = async (req, res) => {
     const data = await startPlayoff(req.params.championshipId, req.user.id, {
       playoffOnly: Boolean(req.body?.playoffOnly),
       tieBreakTeamIds: req.body?.tieBreakTeamIds,
+      tieBreakOrders: req.body?.tieBreakOrders,
     });
     return res.status(201).json({ success: true, data });
   } catch (error) {

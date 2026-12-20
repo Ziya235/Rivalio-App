@@ -16,6 +16,7 @@ import { useSocketEvent } from "../../context/RealtimeContext";
 import { useToast } from "../../context/ToastContext";
 import { useNow, usePolling } from "../../hooks/timers";
 import { useQuery } from "../../hooks/useQuery";
+import { useReloadOnFocus } from "../../hooks/useReloadOnFocus";
 import type { RootScreenProps } from "../../navigation/types";
 import { cardShadow, display, ff, font, radius, spacing } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
@@ -56,6 +57,9 @@ export function AdminLeagueDetailScreen({ route, navigation }: RootScreenProps<"
   const reloadAll = useCallback(async () => {
     await Promise.all([league.reload(), standings.reload(), matches.reload(), players.reload(), invites.reload(), joins.reload()]);
   }, [league, standings, matches, players, invites, joins]);
+
+  // Coming back from a match: its result changes the table, fixtures and stats.
+  useReloadOnFocus(() => void reloadAll());
 
   // Captains answering invites / sending join requests arrive as notifications.
   useSocketEvent("notification_received", ({ notification }) => {

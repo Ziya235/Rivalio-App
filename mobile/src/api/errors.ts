@@ -140,8 +140,84 @@ const TRANSLATIONS: Record<string, string> = {
     "Yalnız pley-off formatında qrup mərhələsi yoxdur",
   "You can only manage your own league": "Yalnız öz liqanızı idarə edə bilərsiniz",
   "You can only manage your own championships": "Yalnız öz çempionatlarınızı idarə edə bilərsiniz",
+  "Invalid email address": "Email düzgün deyil",
+  "Name cannot be empty": "Ad boş ola bilməz",
+  "League name is required": "Liqanın adını yazın",
+  "Championship name is required": "Çempionatın adını yazın",
+  "Finish the final match before finishing the championship.": "Çempionatı bitirmək üçün əvvəlcə final oyunu bitməlidir",
+  "Championship can only be finished after the playoff stage.": "Çempionatı yalnız pley-off mərhələsindən sonra bitirmək olar",
+  "Playoff already in progress — cannot regenerate": "Pley-off artıq başlayıb, yenidən qurmaq olmaz",
+  "Playoff can only start from draft or registration": "Pley-off yalnız çempionat başlamazdan əvvəl qurula bilər",
+  "Playoff-only championship maxTeams must be 4, 8, or 16": "Yalnız pley-off formatında 4, 8 və ya 16 komanda olmalıdır",
+  "Playoff-only championship requires exactly 4, 8, or 16 teams": "Yalnız pley-off formatında 4, 8 və ya 16 komanda olmalıdır",
+  "Playoff-only championships do not use groups": "Yalnız pley-off formatında qrup olmur",
+  "Create a playoff-only championship to skip groups (format: PLAYOFF_ONLY)": "Qrupsuz başlamaq üçün “Yalnız pley-off” formatında çempionat yaradın",
+  "Set the match date, time, and location before starting it.": "Oyunu başlatmaq üçün əvvəlcə tarix, saat və məkan təyin edin",
+  "Events can only be added while the match is live or being edited.": "Hadisəni yalnız oyun canlı olanda və ya redaktə zamanı əlavə etmək olar",
+  "This match can no longer be edited because the next championship stage has already started.": "Növbəti mərhələ başladığı üçün bu oyunu dəyişmək olmaz",
+  "teamId is required for this event type": "Hadisə üçün komanda seçin",
+  "teamId must be one of the match teams": "Komanda bu oyunda iştirak etmir",
+  "Event not found": "Hadisə tapılmadı",
+  "No fields to update": "Dəyişiklik yoxdur",
+  "Teams must be different": "Komandalar fərqli olmalıdır",
+  "Groups can only be created before group stage starts": "Qruplar yalnız qrup mərhələsindən əvvəl yaradıla bilər",
+  "Group not found": "Qrup tapılmadı",
+  "No groups found": "Qrup tapılmadı",
+  "Group count must be at least 1": "Ən azı 1 qrup olmalıdır",
+  "This pairing already exists in the group": "Bu oyun qrupda artıq var",
+  "Both teams must be in the selected group": "Hər iki komanda seçilmiş qrupda olmalıdır",
+  "Team must be added to championship first": "Əvvəlcə komandanı çempionata əlavə edin",
+  "Team is not in this championship": "Komanda bu çempionatda deyil",
+  "Team not in this group": "Komanda bu qrupda deyil",
+  "Team not found in this league": "Komanda bu liqada deyil",
+  "Teams cannot be removed after the league has started.": "Liqa başladıqdan sonra komandanı çıxarmaq olmaz",
+  "This championship is no longer accepting team invitations.": "Çempionat artıq başlayıb, komanda dəvət etmək olmaz",
+  "This championship is no longer accepting team requests.": "Çempionat artıq başlayıb, qoşulma sorğuları bağlıdır",
+  "This league is no longer accepting team invitations.": "Liqa artıq başlayıb, komanda dəvət etmək olmaz",
+  "This league is no longer accepting team requests.": "Liqa artıq başlayıb, qoşulma sorğuları bağlıdır",
+  "Cannot create matches in current status": "Çempionatın hazırkı mərhələsində oyun yaratmaq olmaz",
+  "Cannot generate matches in current status": "Çempionatın hazırkı mərhələsində oyun yaratmaq olmaz",
+  "Invite not found": "Dəvət tapılmadı",
+  "Invitation not found": "Dəvət tapılmadı",
+  "Request not found": "Sorğu tapılmadı",
+  "Friend request not found": "Dostluq sorğusu tapılmadı",
+  "Friendship not found": "Bu istifadəçi ilə dost deyilsiniz",
+  "Conversation not found": "Söhbət tapılmadı",
+  "Notification not found": "Bildiriş tapılmadı",
+  "Player not found": "Oyunçu tapılmadı",
+  "Player not found in this team": "Oyunçu bu komandada deyil",
+  "Challenge not found": "Oyun təklifi tapılmadı",
+  "Player search not found": "Oyunçu axtarışı tapılmadı",
+  "Host team not found": "Komanda tapılmadı",
+  "Away team not found": "Rəqib komanda tapılmadı",
+  "Only the team captain can do this": "Bunu yalnız komanda kapitanı edə bilər",
+  "Only the team captain can add players": "Oyunçunu yalnız komanda kapitanı əlavə edə bilər",
+  "Only the host captain can close this listing": "Axtarışı yalnız kapitan bağlaya bilər",
+  "Only open listings can be closed": "Yalnız açıq axtarışı bağlamaq olar",
+  "Only the league admin can respond": "Yalnız liqanın admini cavab verə bilər",
+  "Only the championship admin can respond": "Yalnız çempionatın admini cavab verə bilər",
+  "You can only cancel invites for your own league": "Yalnız öz liqanızın dəvətini ləğv edə bilərsiniz",
+  "You can only invite teams to your own league": "Yalnız öz liqanıza komanda dəvət edə bilərsiniz",
+  "You can only manage matches in your own league": "Yalnız öz liqanızın oyunlarını idarə edə bilərsiniz",
+  "You can only manage matches in your own championship": "Yalnız öz çempionatınızın oyunlarını idarə edə bilərsiniz",
+  "You cannot start a conversation with yourself": "Özünüzə yaza bilməzsiniz",
+  "Football is currently disabled": "Futbol bölməsi hazırda bağlıdır",
+  "Sport is not available": "Bu idman növü hazırda əlçatan deyil",
+  "username is required": "İstifadəçi adını yazın",
+  "Valid scheduledAt required": "Tarix və vaxt seçin",
+  "Invalid scheduledAt": "Tarix və vaxt düzgün deyil",
+  "Invalid startDate": "Başlama tarixi düzgün deyil",
+  "Invalid endDate": "Bitmə tarixi düzgün deyil",
   "Internal server error": GENERIC.server,
 };
+
+// Backend messages that carry a number.
+const TRANSLATED_PATTERNS: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
+  [/^Add exactly (\d+) teams before starting playoff \(currently (\d+)\)$/, (m) => `Pley-off üçün ${m[1]} komanda lazımdır, hazırda ${m[2]} komanda var`],
+  [/^Playoff-only requires exactly 4, 8, or 16 teams \(currently (\d+)\)$/, (m) => `Pley-off üçün 4, 8 və ya 16 komanda lazımdır, hazırda ${m[1]} komanda var`],
+  [/^Top (\d+) qualify cannot be greater than group capacity (\d+)$/, (m) => `Qrupda ${m[2]} yer var, ondan ${m[1]} komanda keçə bilməz`],
+  [/^Message cannot exceed (\d+) characters$/, (m) => `Mesaj ${m[1]} simvoldan uzun ola bilməz`],
+];
 
 const AZ_CHARS = /[əıŞşÇçĞğÖöÜüƏİ]/;
 
@@ -162,6 +238,10 @@ export function friendlyMessage(kind: ApiErrorKind, serverMessage: string | null
   if (serverMessage) {
     const translated = TRANSLATIONS[serverMessage.trim()];
     if (translated) return translated;
+    for (const [pattern, translate] of TRANSLATED_PATTERNS) {
+      const match = serverMessage.trim().match(pattern);
+      if (match) return translate(match);
+    }
     if (AZ_CHARS.test(serverMessage)) return serverMessage;
     if (serverMessage.startsWith("Missing permission")) return GENERIC.forbidden;
   }

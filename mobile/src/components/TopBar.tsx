@@ -66,11 +66,12 @@ export function ThemeToggleButton() {
   );
 }
 
-type GuestLink = { icon: IconName; label: string; route: "Landing" | "GuestSports" | "About" | "Faq" };
+type GuestLink = { icon: IconName; label: string; route: "Landing" | "GuestSports" | "PublicLeagues" | "About" | "Faq" };
 
 const GUEST_LINKS: GuestLink[] = [
   { icon: "home-outline", label: "Ana Səhifə", route: "Landing" },
   { icon: "football-outline", label: "İdmanlar", route: "GuestSports" },
+  { icon: "trophy-outline", label: "Liqalar", route: "PublicLeagues" },
   { icon: "people-outline", label: "Haqqımızda", route: "About" },
   { icon: "help-circle-outline", label: "FAQ", route: "Faq" },
 ];

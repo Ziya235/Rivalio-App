@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -24,7 +24,7 @@ import { realtime } from "../../sockets/socket";
 import { ff, font, radius, spacing } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
 import type { ChatMessage, ConversationSummary, UserPresence } from "../../types/chat";
-import { formatLastSeen, formatTime, fullName } from "../../utils/format";
+import { formatChatDay, formatLastSeen, formatTime, fullName, isSameDay } from "../../utils/format";
 
 const PAGE_SIZE = 30;
 const MAX_LENGTH = 5000; // backend MAX_MESSAGE_LENGTH
@@ -258,8 +258,6 @@ export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThr
     typingTimer.current = setTimeout(() => realtime.emit("typing_stop", { conversationId }), 1200);
   };
 
-  const data = useMemo(() => messages, [messages]);
-
   if (loading) return <LoadingView />;
   if (error && messages.length === 0) {
     return <ErrorState error={error} message={error.kind === "forbidden" ? "Bu əməliyyat üçün dost olmalısınız" : undefined} onRetry={() => conversationId && void loadLatest(conversationId)} />;
@@ -275,7 +273,7 @@ export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThr
           </View>
         ) : null}
         <FlatList
-          data={data}
+          data={messages}
           inverted
           keyExtractor={(m) => m.clientMessageId ?? String(m.id)}
           contentContainerStyle={styles.list}
@@ -289,7 +287,21 @@ export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThr
               <Text style={styles.empty}>Söhbətə başlayın 👋</Text>
             </View>
           }
-          renderItem={({ item }) => <Bubble message={item} mine={item.senderId === user.id} onRetry={() => send(item.content, item)} />}
+          renderItem={({ item, index }) => {
+            // Newest first, so the next item is the older message shown above.
+            const older = messages[index + 1];
+            const startsDay = older ? !isSameDay(older.createdAt, item.createdAt) : !hasMore;
+            return (
+              <View>
+                {startsDay ? (
+                  <View style={styles.day}>
+                    <Text style={styles.dayText}>{formatChatDay(item.createdAt)}</Text>
+                  </View>
+                ) : null}
+                <Bubble message={item} mine={item.senderId === user.id} onRetry={() => send(item.content, item)} />
+              </View>
+            );
+          }}
         />
         <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
           <TextInput
@@ -350,6 +362,8 @@ const useStyles = makeStyles((c) => ({
   list: { padding: spacing.md, gap: 6, flexGrow: 1 },
   emptyWrap: { flex: 1, alignItems: "center", justifyContent: "center", transform: [{ scaleY: -1 }] },
   empty: { color: c.textMuted, padding: spacing.xl, fontFamily: ff.regular },
+  day: { alignSelf: "center", marginVertical: spacing.sm, paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: c.cardMuted },
+  dayText: { fontSize: font.xs, fontFamily: ff.semibold, color: c.textMuted },
   bubbleRow: { flexDirection: "row" },
   bubble: { maxWidth: "80%", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
   mine: { backgroundColor: c.brand, borderBottomRightRadius: 6 },

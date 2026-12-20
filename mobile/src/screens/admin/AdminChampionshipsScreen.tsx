@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, SkeletonList } from "../../components/states";
 import { Button, Card, IconTile, InfoBox, Pill, Row, TeamCrest, TextField } from "../../components/ui";
 import { useToast } from "../../context/ToastContext";
 import { useQuery } from "../../hooks/useQuery";
+import { useReloadOnFocus } from "../../hooks/useReloadOnFocus";
 import { ff, font, spacing } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
 import type { ChampionshipFormat } from "../../types/championship";
@@ -26,6 +27,7 @@ export function AdminChampionshipsScreen() {
   const refreshTint = useRefreshTint();
   const [createOpen, setCreateOpen] = useState(false);
   const query = useQuery("admin:championships", () => adminChampionshipsApi.list());
+  useReloadOnFocus(() => void query.reload());
   const rows = query.data ?? [];
 
   return (

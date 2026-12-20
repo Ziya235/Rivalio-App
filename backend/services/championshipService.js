@@ -11,7 +11,7 @@ import {
   groupLetterFromName,
   nextStageAfter,
   parsePlayoffNotes,
-  pickGroupTopTwo,
+  pickGroupsTopTwo,
   playoffNotes,
 } from "../utils/championshipBracket.js";
 import {
@@ -841,17 +841,18 @@ export async function listChampionshipTeams(championshipId, userId) {
 }
 
 function nextGroupNames(existingNames, count) {
-  const used = new Set(existingNames);
+  // Groups created before the rename are still called "Group A".
+  const used = new Set(existingNames.map((name) => name.replace(/^Group /, "Qrup ")));
   const names = [];
   let i = 0;
   while (names.length < count && i < 26) {
-    const name = `Group ${String.fromCharCode(65 + i)}`;
+    const name = `Qrup ${String.fromCharCode(65 + i)}`;
     if (!used.has(name)) names.push(name);
     i += 1;
   }
   let extra = 1;
   while (names.length < count) {
-    const name = `Group ${extra}`;
+    const name = `Qrup ${extra}`;
     if (!used.has(name)) names.push(name);
     extra += 1;
   }
@@ -1709,19 +1710,17 @@ async function assertGroupStageComplete(championshipId) {
   }
 }
 
-async function loadPlayoffGroups(championshipId, userId, tieBreakTeamIds = []) {
+async function loadPlayoffGroups(championshipId, userId, tieOrders = []) {
   await assertGroupStageComplete(championshipId);
   const standingsByGroup = await getChampionshipStandings(championshipId, userId);
   if (![2, 3, 4].includes(standingsByGroup.length)) {
     throw httpError("Playoff 2, 3 və ya 4 qrup üçün avtomatik formalaşır");
   }
 
+  const picks = pickGroupsTopTwo(standingsByGroup, tieOrders);
+
   return standingsByGroup.map((block, index) => {
-    const { first, second } = pickGroupTopTwo(
-      block.standings,
-      block.groupName,
-      tieBreakTeamIds,
-    );
+    const { first, second } = picks[index];
     return {
       groupId: block.groupId,
       name: block.groupName,
@@ -1749,6 +1748,12 @@ function parseTieBreakIds(raw) {
     ids.push(id);
   }
   return ids;
+}
+
+/** One order per resolved tie; older clients send a single flat list. */
+function parseTieOrders(orders, flatIds) {
+  const lists = Array.isArray(orders) ? orders : [];
+  return [flatIds, ...lists].map(parseTieBreakIds).filter((ids) => ids.length > 1);
 }
 
 function winnerSeedAndLabel(match, meta) {
@@ -1805,10 +1810,10 @@ async function createPlayoffSlotMatch(tx, { championshipId, userId, row }) {
 export async function startPlayoff(
   championshipId,
   userId,
-  { playoffOnly = false, tieBreakTeamIds = [] } = {},
+  { playoffOnly = false, tieBreakTeamIds, tieBreakOrders } = {},
 ) {
   const c = await getOwnedChampionship(championshipId, userId);
-  const resolvedTieBreak = parseTieBreakIds(tieBreakTeamIds);
+  const tieOrders = parseTieOrders(tieBreakOrders, tieBreakTeamIds);
 
   if (playoffOnly && c.format !== "PLAYOFF_ONLY") {
     throw httpError(
@@ -1844,8 +1849,8 @@ export async function startPlayoff(
     if (!["GROUP_STAGE", "PLAYOFF"].includes(c.status)) {
       throw httpError("Finish group stage before playoffs");
     }
-    const groups = await loadPlayoffGroups(c.id, userId, resolvedTieBreak);
-    plan = buildGroupPlayoffPlan(groups, { tieBreakTeamIds: resolvedTieBreak });
+    const groups = await loadPlayoffGroups(c.id, userId, tieOrders);
+    plan = buildGroupPlayoffPlan(groups, { tieOrders });
     qualifiedTeamIds = plan.seeds.map((s) => s.teamId);
   }
 

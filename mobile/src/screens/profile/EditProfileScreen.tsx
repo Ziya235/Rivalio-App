@@ -9,6 +9,7 @@ import { useToast } from "../../context/ToastContext";
 import type { RootScreenProps } from "../../navigation/types";
 import { spacing } from "../../theme";
 import { toDateOnly } from "../../utils/format";
+import { EMAIL_ERROR, isValidEmail } from "../../utils/validation";
 
 const USERNAME_REGEX = /^[a-z0-9._]{3,30}$/;
 
@@ -30,6 +31,7 @@ export function EditProfileScreen({ navigation }: RootScreenProps<"EditProfile">
   const save = async () => {
     if (!USERNAME_REGEX.test(username)) return setError("İstifadəçi adı 3–30 simvol: kiçik hərf, rəqəm, nöqtə, alt xətt");
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !dob) return setError("Vacib sahələri doldurun");
+    if (!isValidEmail(email.trim())) return setError(EMAIL_ERROR);
     setSaving(true);
     setError(null);
     try {

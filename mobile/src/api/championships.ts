@@ -73,7 +73,7 @@ export const adminChampionshipsApi = {
   startGroupStage(id: number) {
     return api.post<Championship>(`/api/championships/${id}/start-group-stage`, {});
   },
-  startPlayoff(id: number, payload: { playoffOnly: boolean; tieBreakTeamIds?: number[] }) {
+  startPlayoff(id: number, payload: { playoffOnly: boolean; tieBreakOrders?: number[][] }) {
     return api.post<unknown>(`/api/championships/${id}/start-playoff`, payload);
   },
   addTeam(id: number, teamId: number) {

@@ -1,9 +1,15 @@
-import type { RefObject } from "react";
+import { Fragment, type RefObject } from "react";
 import { ArrowDown, ArrowLeft, Send } from "lucide-react";
 import { Avatar } from "../../../components/ui";
 import type { ChatMessage, ConversationSummary } from "../../../api/chat";
 import type { ChatTheme } from "../theme";
-import { displayName, formatLastSeen, formatMessageTime } from "../helpers";
+import {
+  displayName,
+  formatChatDay,
+  formatLastSeen,
+  formatMessageTime,
+  isSameDay,
+} from "../helpers";
 
 export function ChatThread({
   theme,
@@ -113,11 +119,20 @@ export function ChatThread({
             Mesajlar yüklənir...
           </p>
         ) : (
-          messages.map((message) => {
+          messages.map((message, index) => {
             const isMine = message.senderId === currentUserId;
+            const previous = messages[index - 1];
+            const startsDay = previous
+              ? !isSameDay(previous.createdAt, message.createdAt)
+              : !hasMore;
             return (
+              <Fragment key={`${message.id}-${message.clientMessageId ?? "server"}`}>
+              {startsDay ? (
+                <p className={`py-1 text-center text-xs font-medium ${theme.mutedText}`}>
+                  {formatChatDay(message.createdAt)}
+                </p>
+              ) : null}
               <div
-                key={`${message.id}-${message.clientMessageId ?? "server"}`}
                 className={`flex ${isMine ? "justify-end" : "justify-start"}`}
               >
                 <div
@@ -140,6 +155,7 @@ export function ChatThread({
                   </div>
                 </div>
               </div>
+              </Fragment>
             );
           })
         )}

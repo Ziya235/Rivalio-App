@@ -19,6 +19,7 @@ import { buildLinking } from "./linking";
 import type { AdminTabParamList, RootStackParamList, UserTabParamList } from "./types";
 import { LandingScreen } from "../screens/guest/LandingScreen";
 import { SportsScreen } from "../screens/guest/SportsScreen";
+import { PublicLeaguesScreen } from "../screens/guest/PublicLeaguesScreen";
 import { AboutScreen } from "../screens/guest/AboutScreen";
 import { FaqScreen } from "../screens/guest/FaqScreen";
 import { LoginScreen } from "../screens/auth/LoginScreen";
@@ -229,6 +230,10 @@ export function RootNavigator() {
           <>
             <Stack.Screen name="Landing" component={LandingScreen} options={{ headerShown: false }} />
             <Stack.Screen name="GuestSports" component={SportsScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="PublicLeagues" component={PublicLeaguesScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="LeagueDetail" component={LeagueDetailScreen} options={{ title: "Liqa" }} />
+            <Stack.Screen name="LeagueTeam" component={LeagueTeamScreen} options={{ title: "Komanda" }} />
+            <Stack.Screen name="MatchDetail" component={MatchDetailScreen} options={{ title: "Oyun" }} />
             <Stack.Screen name="About" component={AboutScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Faq" component={FaqScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />

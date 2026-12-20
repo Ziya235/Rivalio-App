@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef } from "react";
+import { View } from "react-native";
 import { matchesApi } from "../../api/matches";
 import { ScrollScreen } from "../../components/Screen";
 import { ErrorState, LoadingView } from "../../components/states";
-import { SectionTitle } from "../../components/ui";
+import { InfoBox, SectionTitle } from "../../components/ui";
 import { useNow, usePolling } from "../../hooks/timers";
 import { useQuery } from "../../hooks/useQuery";
 import type { RootScreenProps } from "../../navigation/types";
+import { spacing } from "../../theme";
 import { computeMatchClock, serverOffset } from "../../utils/matchClock";
+import { pickedWinnerName } from "../../utils/winner";
 import { EventsTimeline, MatchScoreboard } from "./MatchParts";
 
 /**
@@ -39,9 +42,16 @@ export function MatchDetailScreen({ route, navigation }: RootScreenProps<"MatchD
   if (query.loading) return <LoadingView />;
   if (query.error || !match) return <ErrorState error={query.error} onRetry={query.refresh} />;
 
+  const pickedWinner = pickedWinnerName(match);
+
   return (
     <ScrollScreen refreshing={query.refreshing} onRefresh={query.refresh}>
       <MatchScoreboard match={match} clock={clock} />
+      {pickedWinner ? (
+        <View style={{ marginTop: spacing.md }}>
+          <InfoBox tone="lime">{`Qalib: ${pickedWinner}`}</InfoBox>
+        </View>
+      ) : null}
       <SectionTitle count={match.events?.length ?? 0}>Hadisələr</SectionTitle>
       <EventsTimeline match={match} />
     </ScrollScreen>

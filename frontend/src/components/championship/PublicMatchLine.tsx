@@ -2,6 +2,7 @@ import { Radio } from "lucide-react";
 import { livePlayingMinute } from "../../lib/matchClock";
 import { formatChampDate, formatChampTime, venueOf } from "../../lib/championshipUi";
 import { parsePlayoffNotes } from "../../lib/playoffBracket";
+import { penaltyWinnerName } from "../../lib/playoff";
 import type { Match } from "../../types/match";
 import { TeamCrest } from "./ChampShared";
 
@@ -31,6 +32,7 @@ export function PublicMatchLine({
   const scheduled = match.status === "SCHEDULED" || match.status === "POSTPONED";
   const meta = parsePlayoffNotes(match.notes);
   const place = placeLabel(match);
+  const pickedWinner = penaltyWinnerName(match);
 
   return (
     <button
@@ -60,6 +62,11 @@ export function PublicMatchLine({
           <span className={`block text-base font-black tabular-nums ${scheduled ? "text-slate-300" : "text-ink"}`}>
             {scheduled ? "— : —" : `${match.homeScore} : ${match.awayScore}`}
           </span>
+          {pickedWinner ? (
+            <span className="mt-0.5 block max-w-[7rem] truncate text-[10px] font-semibold text-lime-700">
+              Qalib: {pickedWinner}
+            </span>
+          ) : null}
           {minute != null ? (
             <span className="mt-0.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-rose-600">
               <Radio className="h-3 w-3 animate-pulse" />

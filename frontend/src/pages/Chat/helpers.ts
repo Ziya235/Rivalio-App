@@ -22,6 +22,32 @@ export function formatMessageTime(value: string) {
   return date.toLocaleTimeString("az", { hour: "2-digit", minute: "2-digit" });
 }
 
+const AZ_MONTHS = [
+  "yanvar", "fevral", "mart", "aprel", "may", "iyun",
+  "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr",
+];
+
+const dayStart = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+export function isSameDay(a: string, b: string) {
+  return dayStart(new Date(a)) === dayStart(new Date(b));
+}
+
+/** Day separator: "Bu gün", "Dünən", "18 dekabr", "18 dekabr 2025". */
+export function formatChatDay(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const now = new Date();
+  const days = Math.round((dayStart(now) - dayStart(date)) / 86_400_000);
+  if (days === 0) return "Bu gün";
+  if (days === 1) return "Dünən";
+  const label = `${date.getDate()} ${AZ_MONTHS[date.getMonth()]}`;
+  return date.getFullYear() === now.getFullYear()
+    ? label
+    : `${label} ${date.getFullYear()}`;
+}
+
 export function formatListTime(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";

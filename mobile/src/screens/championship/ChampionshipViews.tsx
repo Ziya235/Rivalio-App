@@ -13,6 +13,7 @@ import { makeStyles, useTheme } from "../../theme/ThemeContext";
 import type { Championship, ChampionshipPlayerStat, GroupStandingsBlock } from "../../types/championship";
 import type { Match } from "../../types/match";
 import { formatDate } from "../../utils/format";
+import { pickedWinnerName, winnerSide } from "../../utils/winner";
 import { buildRounds, groupStageRounds, playoffColumns, type PlayoffColumn } from "../../utils/rounds";
 import {
   championshipPhase,
@@ -226,12 +227,8 @@ function Bracket({ columns, finished }: { columns: PlayoffColumn[]; finished: bo
   const { c } = useTheme();
   const styles = useStyles();
   const final = columns.find((col) => col.stage === "FINAL")?.matches[0];
-  const champion =
-    finished && final && final.status === "FINISHED" && final.homeScore !== final.awayScore
-      ? final.homeScore > final.awayScore
-        ? final.homeTeam
-        : final.awayTeam
-      : null;
+  const finalWinner = finished && final ? winnerSide(final) : null;
+  const champion = final && finalWinner ? (finalWinner === "home" ? final.homeTeam : final.awayTeam) : null;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -spacing.lg }} contentContainerStyle={styles.bracket}>
       {columns.map((col) => (
@@ -239,9 +236,10 @@ function Bracket({ columns, finished }: { columns: PlayoffColumn[]; finished: bo
           <Text style={[styles.roundLabel, col.current && { color: c.brandInk }]}>{col.label}</Text>
           <View style={styles.roundStack}>
             {col.matches.map((m) => {
-              const done = m.status === "FINISHED";
-              const homeWin = done && m.homeScore > m.awayScore;
-              const awayWin = done && m.awayScore > m.homeScore;
+              const winner = winnerSide(m);
+              const homeWin = winner === "home";
+              const awayWin = winner === "away";
+              const picked = pickedWinnerName(m) != null;
               return (
                 <View key={m.id} style={[styles.box, m.status === "LIVE" && styles.boxLive]}>
                   {[
@@ -253,6 +251,7 @@ function Bracket({ columns, finished }: { columns: PlayoffColumn[]; finished: bo
                       <Text style={[styles.boxTeam, side.win && styles.boxWin, side.lose && styles.boxLose]} numberOfLines={1}>
                         {side.team.name}
                       </Text>
+                      {picked && side.win ? <Ionicons name="checkmark-circle" size={14} color={c.brandInk} accessibilityLabel="Qalib" /> : null}
                       <Text style={[styles.boxScore, side.lose && styles.boxLose]}>{m.status === "SCHEDULED" || m.status === "POSTPONED" ? "–" : side.score}</Text>
                     </View>
                   ))}

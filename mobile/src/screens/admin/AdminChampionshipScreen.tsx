@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -14,6 +14,7 @@ import { useSocketEvent } from "../../context/RealtimeContext";
 import { useToast } from "../../context/ToastContext";
 import { useNow, usePolling } from "../../hooks/timers";
 import { useQuery } from "../../hooks/useQuery";
+import { useReloadOnFocus } from "../../hooks/useReloadOnFocus";
 import type { RootScreenProps } from "../../navigation/types";
 import { cardShadow, ff, font, radius, spacing } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
@@ -49,7 +50,8 @@ export function AdminChampionshipScreen({ route, navigation }: RootScreenProps<"
   const champ = useQuery(`admin:champ:${id}`, () => adminChampionshipsApi.get(id));
   const joins = useQuery(`admin:champ:${id}:joins`, () => adminChampionshipsApi.joinRequests(id).catch(() => []));
   const [busy, setBusy] = useState(false);
-  const [ties, setTies] = useState<{ groups: PlayoffTieGroup[]; playoffOnly: boolean } | null>(null);
+  // `orders`: ties already settled in this attempt, sent again with each new answer.
+  const [ties, setTies] = useState<{ groups: PlayoffTieGroup[]; playoffOnly: boolean; orders: number[][] } | null>(null);
 
   useSocketEvent("notification_received", ({ notification }) => {
     if (notification.type === "CHAMPIONSHIP_JOIN_REQUEST" || notification.type === "CHAMPIONSHIP_INVITE") {
@@ -58,21 +60,26 @@ export function AdminChampionshipScreen({ route, navigation }: RootScreenProps<"
     }
   });
 
+  useReloadOnFocus(() => {
+    void champ.reload();
+    void joins.reload();
+  });
+
   useEffect(() => {
     if (champ.data) navigation.setOptions({ title: champ.data.name });
   }, [navigation, champ.data]);
 
   const startPlayoff = useCallback(
-    async (playoffOnly: boolean, tieBreakTeamIds?: number[]) => {
+    async (playoffOnly: boolean, tieBreakOrders: number[][] = []) => {
       setBusy(true);
       try {
-        await adminChampionshipsApi.startPlayoff(id, { playoffOnly, tieBreakTeamIds });
+        await adminChampionshipsApi.startPlayoff(id, { playoffOnly, tieBreakOrders });
         setTies(null);
         toast.success("Pley-off başladı");
         await champ.reload();
       } catch (err) {
         if (err instanceof ApiError && err.code === "PLAYOFF_TIE" && err.ties?.length) {
-          setTies({ groups: err.ties, playoffOnly });
+          setTies({ groups: err.ties, playoffOnly, orders: tieBreakOrders });
           toast.info(err.message);
         } else {
           toast.error(errorMessage(err, "Əməliyyat uğursuz oldu"));
@@ -100,7 +107,7 @@ export function AdminChampionshipScreen({ route, navigation }: RootScreenProps<"
         groups={ties?.groups ?? null}
         busy={busy}
         onClose={() => setTies(null)}
-        onSubmit={(ids) => void startPlayoff(ties?.playoffOnly ?? false, ids)}
+        onSubmit={(orders) => ties && void startPlayoff(ties.playoffOnly, [...ties.orders, ...orders])}
       />
     </>
   );
@@ -111,7 +118,7 @@ type CommonProps = {
   busy: boolean;
   setBusy: (b: boolean) => void;
   reload: () => Promise<void>;
-  startPlayoff: (playoffOnly: boolean, tieBreakTeamIds?: number[]) => Promise<void>;
+  startPlayoff: (playoffOnly: boolean) => Promise<void>;
 };
 
 function SetupView({
@@ -490,6 +497,24 @@ function ManageView({ championship: c, busy, setBusy, reload, startPlayoff }: Co
     void standings.reload();
   }, hasLive);
 
+  const reloadMatches = () => {
+    void matches.reload();
+    void standings.reload();
+    void stats.reload();
+  };
+  useReloadOnFocus(reloadMatches);
+
+  // Starting the playoff (with or without a tie-break) creates its matches.
+  const reloadRef = useRef(reloadMatches);
+  reloadRef.current = reloadMatches;
+  const previousStatus = useRef(c.status);
+  useEffect(() => {
+    if (previousStatus.current === c.status) return;
+    previousStatus.current = c.status;
+    reloadRef.current();
+    if (c.status === "PLAYOFF") setTab("playoff");
+  }, [c.status]);
+
   const readOnly = championshipPhase(c.status) === "FINISHED";
   const groupDone = useMemo(() => isGroupStageComplete(list), [list]);
   const tabs = championshipTabs(c);
@@ -541,8 +566,6 @@ function ManageView({ championship: c, busy, setBusy, reload, startPlayoff }: Co
             onPress={async () => {
               if (await confirm({ title: "Qrup mərhələsini bitirib playoff başlatmaq istəyirsiniz?", confirmLabel: "Başlat" })) {
                 await startPlayoff(false);
-                await matches.reload();
-                setTab("playoff");
               }
             }}
           />
