@@ -1,3 +1,4 @@
+import { BallLoader } from '../../../components/BallLoader'
 import { Badge } from '../../../components/ui'
 import type { League } from '../../../types/league'
 import { TeamLogo } from './TeamLogo'
@@ -18,7 +19,7 @@ export function LeaguesTab({
   onOpenLeague: (id: number) => void
 }) {
   if (loading) {
-    return <p className={`text-sm ${light ? 'text-gray-400' : 'text-white/40'}`}>Yüklənir...</p>
+    return <p className={`text-sm ${light ? 'text-gray-400' : 'text-white/40'}`}><BallLoader /></p>
   }
   if (error) {
     return <p className="text-sm text-red-400">{error}</p>

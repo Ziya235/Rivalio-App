@@ -169,6 +169,10 @@ export function SocketProvider({ children }: { children: ReactNode }) {
             );
             setUnreadCount(payload.unreadCount);
           }),
+          // An invite/request was answered, maybe on another page or device.
+          subscribeSocketEvent("notifications_changed", () => {
+            void refreshNotifications();
+          }),
           subscribeSocketEvent("friend_request_received", () => {
             refreshNotifications();
           }),
@@ -177,7 +181,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
           }),
           subscribeSocketEvent("friend_request_resolved", (payload: {
             friendRequestId: number;
-            status: "ACCEPTED" | "REJECTED";
+            status: "ACCEPTED" | "REJECTED" | "CANCELLED";
           }) => {
             setNotifications((current) =>
               current.map((item) =>

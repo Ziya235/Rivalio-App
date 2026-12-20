@@ -273,40 +273,35 @@ export function teamPlayerInviteParts(
 export function isPendingFriendRequest(notification: AppNotification) {
   return (
     notification.type === "FRIEND_REQUEST" &&
-    (notification.friendRequestStatus === "PENDING" ||
-      notification.friendRequestStatus == null)
+    notification.friendRequestStatus === "PENDING"
   );
 }
 
 export function isPendingChampionshipInvite(notification: AppNotification) {
   return (
     notification.type === "CHAMPIONSHIP_INVITE" &&
-    (notification.championshipInviteStatus === "PENDING" ||
-      notification.championshipInviteStatus == null)
+    notification.championshipInviteStatus === "PENDING"
   );
 }
 
 export function isPendingLeagueInvite(notification: AppNotification) {
   return (
     notification.type === "LEAGUE_INVITE" &&
-    (notification.leagueInviteStatus === "PENDING" ||
-      notification.leagueInviteStatus == null)
+    notification.leagueInviteStatus === "PENDING"
   );
 }
 
 export function isPendingJoinRequest(notification: AppNotification) {
   return (
     notification.type === "JOIN_REQUEST" &&
-    (notification.joinRequestStatus === "PENDING" ||
-      notification.joinRequestStatus == null)
+    notification.joinRequestStatus === "PENDING"
   );
 }
 
 export function isPendingChampionshipJoinRequest(notification: AppNotification) {
   return (
     notification.type === "CHAMPIONSHIP_JOIN_REQUEST" &&
-    (notification.championshipJoinRequestStatus === "PENDING" ||
-      notification.championshipJoinRequestStatus == null)
+    notification.championshipJoinRequestStatus === "PENDING"
   );
 }
 

@@ -93,6 +93,10 @@ export function rejectFriendRequest(requestId: number): Promise<FriendRequest> {
   });
 }
 
+export function cancelFriendRequest(requestId: number): Promise<unknown> {
+  return apiFetch(`/api/friends/requests/${requestId}`, { method: "DELETE" });
+}
+
 export function removeFriend(userId: number): Promise<{ success: boolean }> {
   return apiFetch(`/api/friends/${userId}`, { method: "DELETE" });
 }

@@ -1,3 +1,4 @@
+import { BallLoader } from '../../../components/BallLoader'
 import { MessageCircle, UserMinus } from 'lucide-react'
 import { Avatar, Badge, Button } from '../../../components/ui'
 import type { FriendListItem, FriendRequest } from '../../../api/friends'
@@ -36,7 +37,7 @@ export function FriendsTab({
     : 'bg-[#101017] card-border'
 
   if (loading) {
-    return <p className={`text-sm ${light ? 'text-gray-400' : 'text-white/40'}`}>Yüklənir...</p>
+    return <p className={`text-sm ${light ? 'text-gray-400' : 'text-white/40'}`}><BallLoader /></p>
   }
   if (error) {
     return <p className="text-sm text-red-400">{error}</p>

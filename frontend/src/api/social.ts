@@ -232,6 +232,14 @@ export function respondChallengeRequest(
   });
 }
 
+export function cancelChallenge(challengeId: number): Promise<unknown> {
+  return apiFetch(`/api/challenges/${challengeId}`, { method: "DELETE" });
+}
+
+export function cancelPlayerSearch(searchId: number): Promise<unknown> {
+  return apiFetch(`/api/player-searches/${searchId}`, { method: "DELETE" });
+}
+
 export function cancelChallengeRequest(requestId: number): Promise<unknown> {
   return apiFetch(`/api/challenge-requests/${requestId}/cancel`, {
     method: "POST",

@@ -5,7 +5,10 @@ import {
   MATCH_ERRORS,
   isChampionshipAcceptingTeams,
 } from "../utils/matchEditPolicy.js";
-import { createNotification } from "../services/notificationService.js";
+import {
+  createNotification,
+  markEntityNotificationsRead as markNotificationsRead,
+} from "../services/notificationService.js";
 
 async function notifyChampionshipJoinRequest(userId, actorId, requestId) {
   if (!userId || userId === actorId) return;
@@ -19,17 +22,6 @@ async function notifyChampionshipJoinRequest(userId, actorId, requestId) {
   } catch (error) {
     console.log("Error notifying championship join request:", error);
   }
-}
-
-async function markNotificationsRead(userId, type, entityId) {
-  await prisma.notification.updateMany({
-    where: {
-      userId,
-      type,
-      entityId: String(entityId),
-    },
-    data: { isRead: true },
-  });
 }
 
 const joinInclude = {

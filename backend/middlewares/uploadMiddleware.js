@@ -2,6 +2,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
+import { isImageContent } from "../utils/imageContent.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const uploadsDir = path.join(__dirname, "../uploads");
@@ -31,12 +32,52 @@ const fileFilter = (_req, file, cb) => {
   cb(null, true);
 };
 
-export const uploadUserImage = multer({
+const receiveImage = multer({
   storage,
   fileFilter,
   limits: {
     fileSize: 5 * 1024 * 1024,
   },
 }).single("image");
+
+const HEADER_BYTES = 16;
+
+async function readHeader(filePath) {
+  const file = await fs.promises.open(filePath, "r");
+  try {
+    const { buffer, bytesRead } = await file.read(
+      Buffer.alloc(HEADER_BYTES),
+      0,
+      HEADER_BYTES,
+      0,
+    );
+    return buffer.subarray(0, bytesRead);
+  } finally {
+    await file.close();
+  }
+}
+
+/**
+ * The client controls the MIME type, so the saved file's own bytes decide
+ * whether it is an image. Anything else is deleted again.
+ */
+export const uploadUserImage = (req, res, next) => {
+  receiveImage(req, res, async (err) => {
+    if (err || !req.file) return next(err);
+
+    let failure = null;
+    try {
+      if (!isImageContent(await readHeader(req.file.path))) {
+        failure = new Error("Fayl şəkil deyil (JPG, PNG, WEBP və ya GIF seçin)");
+      }
+    } catch (readError) {
+      failure = readError;
+    }
+    if (!failure) return next();
+
+    await fs.promises.unlink(req.file.path).catch(() => {});
+    return next(failure);
+  });
+};
 
 export const uploadImage = uploadUserImage;

@@ -338,6 +338,80 @@ export const listPlayerSearches = async (req, res) => {
   }
 };
 
+export const cancelPlayerSearch = async (req, res) => {
+  try {
+    const searchId = parsePositiveInt(req.params.searchId);
+    if (!searchId) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid search id",
+      });
+    }
+
+    const search = await prisma.playerSearch.findUnique({
+      where: { id: searchId },
+      include: {
+        hostTeam: { select: { captainId: true } },
+        requests: {
+          where: { status: { in: ["PENDING", "ACCEPTED"] } },
+          select: { userId: true },
+        },
+      },
+    });
+
+    if (!search) {
+      return res.status(404).json({
+        success: false,
+        message: "Player search not found",
+      });
+    }
+
+    if (
+      search.createdById !== req.user.id &&
+      search.hostTeam.captainId !== req.user.id
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Only the host captain can close this listing",
+      });
+    }
+
+    if (search.status !== "OPEN") {
+      return res.status(400).json({
+        success: false,
+        message: "Only open listings can be closed",
+      });
+    }
+
+    await prisma.$transaction([
+      prisma.playerSearchRequest.updateMany({
+        where: { playerSearchId: searchId, status: "PENDING" },
+        data: { status: "CANCELLED", respondedAt: new Date() },
+      }),
+      prisma.playerSearch.update({
+        where: { id: searchId },
+        data: { status: "CANCELLED" },
+      }),
+    ]);
+
+    emitSocialRequestsChanged([
+      search.hostTeam.captainId,
+      ...search.requests.map((row) => row.userId),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: "Player search closed",
+    });
+  } catch (error) {
+    console.log("Error in cancelPlayerSearch:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
 export const requestJoinPlayerSearch = async (req, res) => {
   try {
     await expirePastListings();

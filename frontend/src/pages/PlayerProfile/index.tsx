@@ -1,3 +1,4 @@
+import { BallLoader } from '../../components/BallLoader'
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { Tabs } from '../../components/ui'
@@ -94,7 +95,7 @@ export default function PlayerProfilePage() {
   if (authLoading || loading) {
     return (
       <div className={`min-h-screen pt-16 flex items-center justify-center ${bg}`}>
-        <p className={`text-sm ${light ? 'text-gray-500' : 'text-white/50'}`}>Yüklənir...</p>
+        <p className={`text-sm ${light ? 'text-gray-500' : 'text-white/50'}`}><BallLoader /></p>
       </div>
     )
   }

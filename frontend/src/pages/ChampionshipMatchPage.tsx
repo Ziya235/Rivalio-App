@@ -1,3 +1,4 @@
+import { BallLoader } from "../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, Radio } from "lucide-react";
@@ -13,6 +14,7 @@ import {
   venueOf,
 } from "../lib/championshipUi";
 import type { Match, MatchEvent } from "../types/match";
+import { penaltyWinnerName } from "../lib/playoff";
 import { computeMatchClock } from "../lib/matchClock";
 
 function playerLabel(
@@ -155,7 +157,7 @@ export default function ChampionshipMatchPage() {
   if (loading) {
     return (
       <p className={`min-h-screen pt-24 text-center text-gray-400 ${bg}`}>
-        Yüklənir...
+        <BallLoader />
       </p>
     );
   }
@@ -192,6 +194,7 @@ export default function ChampionshipMatchPage() {
       event.teamId !== match.homeTeamId && event.teamId !== match.awayTeamId,
   );
   const hasEvents = events.length > 0;
+  const penaltyWinner = penaltyWinnerName(match);
 
   return (
     <div className={`min-h-screen overflow-x-hidden pt-24 pb-20 ${bg}`}>
@@ -253,6 +256,11 @@ export default function ChampionshipMatchPage() {
                   {match.homeScore} - {match.awayScore}
                 </p>
               )}
+              {penaltyWinner ? (
+                <p className="mt-1 text-xs font-semibold text-emerald-600">
+                  Qalib: {penaltyWinner}
+                </p>
+              ) : null}
             </div>
             <div className="flex flex-col items-center gap-2 text-center">
               <TeamCrest

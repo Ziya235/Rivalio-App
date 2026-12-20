@@ -1,3 +1,4 @@
+import { BallLoader } from "../../components/BallLoader";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -450,7 +451,7 @@ export function AdminMatchesPage() {
 
       {loading ? (
         <p className="rounded-xl border border-slate-200 bg-white px-4 py-14 text-center text-sm text-slate-500 shadow-sm">
-          Yüklənir...
+          <BallLoader />
         </p>
       ) : error ? (
         <p className="rounded-xl border border-slate-200 bg-white px-4 py-14 text-center text-sm text-rose-600 shadow-sm">

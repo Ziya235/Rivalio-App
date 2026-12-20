@@ -1,3 +1,4 @@
+import { BallLoader } from "../../../components/BallLoader";
 ﻿import { type FormEvent, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AdminPageShell } from "../../../components/admin/AdminLayout";
@@ -206,7 +207,7 @@ export function AdminChampionshipDetailPage() {
   if (loading) {
     return (
       <AdminPageShell title="Çempionat">
-        <p className="py-16 text-center text-sm text-slate-500">Yüklənir...</p>
+        <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>
       </AdminPageShell>
     );
   }

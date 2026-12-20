@@ -63,6 +63,12 @@ export const SPORTS = [
   },
 ]
 
+// Hər iki siyahı eyni rəqəmləri göstərsin deyə saylar SPORTS-dan götürülür.
+function sportCounts(id: string) {
+  const { players, teams, leagues } = SPORTS.find((sport) => sport.id === id)!
+  return { players, teams, leagues }
+}
+
 export const SPORTS1 = [
   {
     id: 'football',
@@ -71,9 +77,7 @@ export const SPORTS1 = [
     description: 'Komandanı qur, rəqiblər tap və yerli liqalarda mübarizə apar.',
     status: 'Ən populyar',
     teamSize: '6v6 — 11v11',
-    players: 312,
-    teams: 54,
-    leagues: 6,
+    ...sportCounts('football'),
     color: '#22c55e',
     image: footballImg,
   },
@@ -84,9 +88,7 @@ export const SPORTS1 = [
     description: 'Səviyyənə uyğun rəqib tap və fərdi matçlarda gücünü göstər.',
     status: 'Aktiv',
     teamSize: '1v1 — 2v2',
-    players: 312,
-    teams: 54,
-    leagues: 6,
+    ...sportCounts('tennis'),
     color: '#eab308',
     image: tennisImg,
   },
@@ -97,9 +99,7 @@ export const SPORTS1 = [
     description: 'Rəqibini tap, sürətli matçlara qoşul və reytinqdə yüksəl.',
     status: 'Aktiv',
     teamSize: '1v1 — 2v2',
-    players: 312,
-    teams: 54,
-    leagues: 6,
+    ...sportCounts('table-tennis'),
     color: '#3b82f6',
     image: tableTennisImg,
   },
@@ -110,9 +110,7 @@ export const SPORTS1 = [
     description: 'Komanda yığ, oyun təşkil et və turnirlərdə iştirak et.',
     status: 'Yeni',
     teamSize: '4v4 — 6v6',
-    players: 312,
-    teams: 54,
-    leagues: 6,
+    ...sportCounts('volleyball'),
     color: '#a855f7',
     image: volleyballImg,
   },
@@ -123,9 +121,7 @@ export const SPORTS1 = [
     description: 'Komanda yarat, meydançaya çıx və digər komandalarla yarış.',
     status: 'Populyar',
     teamSize: '3v3 — 5v5',
-    players: 312,
-    teams: 54,
-    leagues: 6,
+    ...sportCounts('basketball'),
     color: '#f97316',
     image: basketballImg,
   },

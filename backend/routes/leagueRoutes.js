@@ -1,6 +1,7 @@
 import express from "express";
 import {
   createLeague,
+  deleteLeague,
   finishLeague,
   startLeague,
 } from "../controllers/leagueController.js";
@@ -32,6 +33,14 @@ router.post(
   adminMiddleware,
   permissionMiddleware("football", "update"),
   finishLeague,
+);
+
+router.delete(
+  "/:leagueId",
+  authMiddleware,
+  adminMiddleware,
+  permissionMiddleware("football", "update"),
+  deleteLeague,
 );
 
 export default router;

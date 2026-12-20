@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MessageCircle, UserMinus, UserPlus } from "lucide-react";
+import { MessageCircle, UserMinus, UserPlus, X } from "lucide-react";
 import { Button } from "../components/ui";
 import {
   acceptFriendRequest,
+  cancelFriendRequest,
   fetchFriendshipStatus,
   rejectFriendRequest,
   removeFriend,
@@ -105,6 +106,20 @@ export default function FriendActions({
           }
         >
           Sorğu göndərilib
+        </Button>
+      )}
+
+      {status?.status === "OUTGOING_PENDING" && (
+        <Button
+          size="sm"
+          variant="danger"
+          disabled={actionLoading}
+          onClick={() =>
+            runAction(() => cancelFriendRequest(status.request.id))
+          }
+        >
+          <X size={14} />
+          Ləğv et
         </Button>
       )}
 

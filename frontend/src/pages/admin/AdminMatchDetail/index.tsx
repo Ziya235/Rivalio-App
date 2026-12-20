@@ -1,3 +1,4 @@
+import { BallLoader } from "../../../components/BallLoader";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -9,6 +10,7 @@ import {
   Pencil,
   Play,
   Square,
+  Trophy,
   TriangleAlert,
 } from "lucide-react";
 import { AdminPageShell } from "../../../components/admin/AdminLayout";
@@ -23,6 +25,7 @@ import {
 import { fetchTeam } from "../../../api/leagues";
 import { fetchTeam as fetchTeamDetail } from "../../../api/teams";
 import { MATCH_CLOCK_MAX_MINUTES, computeMatchClock } from "../../../lib/matchClock";
+import { isDrawnPlayoff } from "../../../lib/playoff";
 import type { TeamPlayer } from "../../../types/league";
 import type { Match, MatchEvent, MatchEventType, MatchStatus } from "../../../types/match";
 import { EVENT_MINUTE_MAX, EVENT_MINUTE_MIN, type EventModalKind, eventKindFromType } from "./constants";
@@ -57,7 +60,10 @@ export function AdminMatchDetailPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [editingEvent, setEditingEvent] = useState<MatchEvent | null>(null);
-  const [confirmKind, setConfirmKind] = useState<"start" | "finish" | "edit" | null>(null);
+  const [confirmKind, setConfirmKind] = useState<
+    "start" | "finish" | "edit" | "winner" | null
+  >(null);
+  const [winnerTeamId, setWinnerTeamId] = useState<number | null>(null);
   const [fetchedAt, setFetchedAt] = useState(() => Date.now());
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -205,7 +211,24 @@ export function AdminMatchDetailPage() {
     setEventKind(kind);
   };
 
-  const patchStatus = async (status: MatchStatus) => {
+  const openWinnerConfirm = (kind: "finish" | "winner") => {
+    setWinnerTeamId(match?.winnerTeamId ?? null);
+    setConfirmKind(kind);
+  };
+
+  const saveWinner = async (winner: number) => {
+    if (!match) return;
+    setBusy(true);
+    try {
+      applyMatch(await updateMatch(match.id, { winnerTeamId: winner }));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Yenilənmədi");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const patchStatus = async (status: MatchStatus, winner?: number) => {
     if (!match) return;
     if (
       status === "LIVE" &&
@@ -216,7 +239,7 @@ export function AdminMatchDetailPage() {
     }
     setBusy(true);
     try {
-      applyMatch(await updateMatch(match.id, { status }));
+      applyMatch(await updateMatch(match.id, { status, winnerTeamId: winner }));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Yenilənmədi");
     } finally {
@@ -328,7 +351,7 @@ export function AdminMatchDetailPage() {
   };
 
   if (loading) {
-    return <p className="py-16 text-center text-sm text-slate-500">Yüklənir...</p>;
+    return <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>;
   }
 
   if (error || !match) {
@@ -343,6 +366,17 @@ export function AdminMatchDetailPage() {
   }
 
   const events = match.events ?? [];
+  const drawnPlayoff = isDrawnPlayoff(match);
+  const championshipClosed = ["FINISHED", "COMPLETED"].includes(
+    match.championship?.status ?? "",
+  );
+  const canPickWinner =
+    drawnPlayoff &&
+    match.status === "FINISHED" &&
+    !championshipClosed &&
+    (!match.winnerTeamId || editMode);
+  const askWinner =
+    confirmKind === "winner" || (confirmKind === "finish" && drawnPlayoff);
   const canManageEvents =
     (match.status === "LIVE" || (match.status === "FINISHED" && editMode)) &&
     Boolean(match.eventsWritable ?? true) &&
@@ -401,11 +435,22 @@ export function AdminMatchDetailPage() {
             <button
               type="button"
               disabled={busy}
-              onClick={() => setConfirmKind("finish")}
+              onClick={() => openWinnerConfirm("finish")}
               className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
             >
               <Square className="h-3.5 w-3.5" />
               Oyunu bitir
+            </button>
+          ) : null}
+          {canPickWinner ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => openWinnerConfirm("winner")}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              <Trophy className="h-4 w-4" />
+              {match.winnerTeamId ? "Qalibi dəyiş" : "Qalibi seç"}
             </button>
           ) : null}
           {match.status === "FINISHED" && match.canEdit && !editMode ? (
@@ -573,7 +618,9 @@ export function AdminMatchDetailPage() {
             ? "Oyunu başlat"
             : confirmKind === "finish"
               ? "Oyunu bitir"
-              : "Oyunu redaktə et"
+              : confirmKind === "winner"
+                ? "Qalibi seç"
+                : "Oyunu redaktə et"
         }
         onClose={() => !busy && setConfirmKind(null)}
         footer={
@@ -581,14 +628,20 @@ export function AdminMatchDetailPage() {
             <ModalCancelButton onClick={() => setConfirmKind(null)} disabled={busy} />
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || (askWinner && !winnerTeamId)}
               onClick={() => {
                 if (confirmKind === "start") {
                   setConfirmKind(null);
                   void patchStatus("LIVE");
                 } else if (confirmKind === "finish") {
                   setConfirmKind(null);
-                  void patchStatus("FINISHED");
+                  void patchStatus(
+                    "FINISHED",
+                    drawnPlayoff ? (winnerTeamId ?? undefined) : undefined,
+                  );
+                } else if (confirmKind === "winner" && winnerTeamId) {
+                  setConfirmKind(null);
+                  void saveWinner(winnerTeamId);
                 } else if (confirmKind === "edit") {
                   setEditMode(true);
                   setConfirmKind(null);
@@ -606,8 +659,37 @@ export function AdminMatchDetailPage() {
             ? "Oyunu başlatmaq istədiyinizə əminsiniz? Canlı vaxt server vaxtından etibarən sayılacaq."
             : confirmKind === "finish"
               ? "Oyunu bitirmək istədiyinizə əminsiniz? Nəticə yekun hesab olunacaq. Sonradan redaktə rejimindən dəyişiklik edə bilərsiniz."
-              : "Bu bitmiş oyunu redaktə etmək istədiyinizə əminsiniz? Statistika hadisələrə görə yenidən hesablanacaq."}
+              : confirmKind === "winner"
+                ? "Pley-off oyunu heç-heçə bitib."
+                : "Bu bitmiş oyunu redaktə etmək istədiyinizə əminsiniz? Statistika hadisələrə görə yenidən hesablanacaq."}
         </p>
+        {askWinner ? (
+          <fieldset className="mt-4">
+            <legend className="mb-2 text-sm font-semibold text-ink">
+              Hesab bərabərdir. Penaltilər və ya əlavə vaxt üzrə qalibi seçin:
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {[match.homeTeam, match.awayTeam].map((team) => (
+                <label
+                  key={team.id}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold ${
+                    winnerTeamId === team.id
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-800"
+                      : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="playoff-winner"
+                    checked={winnerTeamId === team.id}
+                    onChange={() => setWinnerTeamId(team.id)}
+                  />
+                  {team.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
       </AdminModal>
     </AdminPageShell>
   );

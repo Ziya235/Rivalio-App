@@ -101,7 +101,7 @@ export type Match = {
   serverNow?: string;
   createdAt: string;
   updatedAt: string;
-  championship?: { id: number; name: string } | null;
+  championship?: { id: number; name: string; status?: string } | null;
   league?: MatchLeagueInfo | null;
   group?: { id: number; name: string } | null;
   homeTeam: MatchTeam;

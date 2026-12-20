@@ -1,3 +1,4 @@
+import { BallLoader } from "../../components/BallLoader";
 import { useMemo } from "react";
 import { Navigate, useOutletContext } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
@@ -15,7 +16,7 @@ export default function ChatPage() {
   if (chat.authLoading) {
     return (
       <div className={`${theme.bg} min-h-screen pt-24 text-center ${theme.softText}`}>
-        Yüklənir...
+        <BallLoader />
       </div>
     );
   }

@@ -1,3 +1,4 @@
+import { BallLoader } from '../../components/BallLoader'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -159,7 +160,7 @@ export default function MyProfilePage() {
   if (isLoading) {
     return (
       <div className={`min-h-screen pt-16 flex items-center justify-center ${bg}`}>
-        <p className={`text-sm ${light ? 'text-gray-500' : 'text-white/50'}`}>Yüklənir...</p>
+        <p className={`text-sm ${light ? 'text-gray-500' : 'text-white/50'}`}><BallLoader /></p>
       </div>
     )
   }
@@ -229,6 +230,10 @@ export default function MyProfilePage() {
       !profileForm.dateOfBirth
     ) {
       setError('Mütləq sahələr boş ola bilməz')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(profileForm.email.trim())) {
+      setError('Düzgün email ünvanı daxil edin')
       return
     }
 

@@ -5,7 +5,8 @@ import { fullName } from "./format";
 
 // Wording ported from frontend/src/lib/notificationDisplay.ts.
 
-const isPending = (s: string | null | undefined) => s === "PENDING" || s == null;
+// null means the invite/request no longer exists, so there is nothing to answer.
+const isPending = (s: string | null | undefined) => s === "PENDING";
 
 export type MessagePart = { text: string; strong?: boolean };
 

@@ -1,3 +1,4 @@
+import { BallLoader } from "../../../components/BallLoader";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -8,6 +9,7 @@ import {
   Plus,
   Search,
   Target,
+  Trash2,
   X,
 } from "lucide-react";
 import { AdminPageShell } from "../../../components/admin/AdminLayout";
@@ -21,6 +23,7 @@ import {
 } from "../../../components/admin/AdminModal";
 import {
   cancelLeagueInvite,
+  deleteLeague,
   deleteTeam,
   fetchLeagueInvites,
   fetchLeagueJoinRequests,
@@ -112,6 +115,9 @@ export function AdminLeagueDetailPage() {
   const [finishOpen, setFinishOpen] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
   const [scheduleMatch, setScheduleMatch] = useState<Match | null>(null);
   const [scheduleAt, setScheduleAt] = useState("");
   const [scheduleVenue, setScheduleVenue] = useState("");
@@ -444,6 +450,18 @@ export function AdminLeagueDetailPage() {
     }
   };
 
+  const handleDeleteLeague = async () => {
+    setRemoving(true);
+    setRemoveError(null);
+    try {
+      await deleteLeague(leagueId);
+      navigate("/admin/football/leagues", { replace: true });
+    } catch (err) {
+      setRemoveError(err instanceof Error ? err.message : "Liqa silinmədi");
+      setRemoving(false);
+    }
+  };
+
   const handleFinishLeague = async () => {
     if (finishLock.current || hasUnfinishedMatches(matches)) return;
     finishLock.current = true;
@@ -462,7 +480,7 @@ export function AdminLeagueDetailPage() {
   };
 
   if (loading) {
-    return <p className="py-16 text-center text-sm text-slate-500">Yüklənir...</p>;
+    return <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>;
   }
 
   if (error || !league) {
@@ -533,6 +551,17 @@ export function AdminLeagueDetailPage() {
               Liqanı bitir
             </button>
           ) : null}
+          <button
+            type="button"
+            onClick={() => {
+              setRemoveError(null);
+              setRemoveOpen(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50"
+          >
+            <Trash2 className="h-4 w-4" />
+            Liqanı sil
+          </button>
         </div>
       }
     >
@@ -940,6 +969,34 @@ export function AdminLeagueDetailPage() {
         onClose={() => setFinishOpen(false)}
         onConfirm={() => void handleFinishLeague()}
       />
+
+      <AdminModal
+        open={removeOpen}
+        title="Liqanı sil"
+        onClose={() => !removing && setRemoveOpen(false)}
+        footer={
+          <>
+            <ModalCancelButton onClick={() => setRemoveOpen(false)} disabled={removing} />
+            <button
+              type="button"
+              disabled={removing}
+              onClick={() => void handleDeleteLeague()}
+              className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+            >
+              {removing ? "Silinir..." : "Sil"}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm leading-relaxed text-slate-700">
+          <span className="font-semibold text-ink">{league.name}</span> liqası bütün
+          oyunları, nəticələri və dəvətləri ilə birlikdə həmişəlik silinəcək. Bu
+          əməliyyatı geri qaytarmaq mümkün deyil.
+        </p>
+        {removeError ? (
+          <p className="mt-3 text-sm font-medium text-rose-600">{removeError}</p>
+        ) : null}
+      </AdminModal>
 
       <AdminModal
         open={scheduleMatch != null}

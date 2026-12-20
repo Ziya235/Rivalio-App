@@ -1,3 +1,4 @@
+import { BallLoader } from "../../../components/BallLoader";
 import { Search } from "lucide-react";
 import { Avatar } from "../../../components/ui";
 import type { ChatTheme } from "../theme";
@@ -54,7 +55,7 @@ export function FriendSidebar({
 
       <div className="flex-1 overflow-y-auto">
         {loading ? (
-          <p className={`px-4 py-6 text-sm ${theme.softText}`}>Yüklənir...</p>
+          <p className={`px-4 py-6 text-sm ${theme.softText}`}><BallLoader /></p>
         ) : items.length === 0 ? (
           <p className={`px-4 py-6 text-sm ${theme.softText}`}>
             {search.trim()

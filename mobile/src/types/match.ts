@@ -86,7 +86,7 @@ export type Match = {
   serverNow?: string;
   createdAt: string;
   updatedAt: string;
-  championship?: { id: number; name: string } | null;
+  championship?: { id: number; name: string; status?: string } | null;
   league?: { id: number; name: string; logo: string | null; season: string | null } | null;
   group?: { id: number; name: string } | null;
   homeTeam: MatchTeam;
@@ -110,4 +110,6 @@ export type UpdateMatchPayload = {
   scheduledAt?: string;
   venue?: string | null;
   status?: MatchStatus;
+  /** Winner of a drawn playoff match (penalties / extra time). */
+  winnerTeamId?: number;
 };

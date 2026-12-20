@@ -1,3 +1,4 @@
+import { BallLoader } from "../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Bell,
@@ -137,6 +138,12 @@ export default function NotificationsPage() {
     patchNotification,
     markLocalNotificationRead,
   } = useSocket();
+
+  // The context only refreshes on socket events; a missed one would leave
+  // answered invites with their buttons.
+  useEffect(() => {
+    refreshNotifications().catch(() => {});
+  }, [refreshNotifications]);
 
   const loadExtras = useCallback(async () => {
     if (!user) {
@@ -338,7 +345,7 @@ export default function NotificationsPage() {
         </div>
 
         {loading && entries.length === 0 ? (
-          <p className={`${soft} text-center py-12`}>Yüklənir...</p>
+          <p className={`${soft} text-center py-12`}><BallLoader /></p>
         ) : error ? (
           <p className="text-rose-400 text-center py-12">{error}</p>
         ) : entries.length === 0 ? (

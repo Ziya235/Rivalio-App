@@ -35,10 +35,20 @@ export const MATCH_ERRORS = {
     "Events can only be added while the match is live or being edited.",
   MATCH_NOT_SCHEDULED: "Only a scheduled match can be started.",
   MATCH_NOT_LIVE: "Only a live match can be finished.",
+  PLAYOFF_NEED_WINNER:
+    "Pley-off oyunu heç-heçə bitə bilməz. Penaltilər və ya əlavə vaxt üzrə qalibi seçin.",
+  PLAYOFF_FEEDER_UNDECIDED:
+    "Əvvəlki mərhələnin oyununda qalib müəyyən olunmayıb. Əvvəlcə qalibi seçin.",
+  WINNER_NOT_IN_MATCH: "Qalib oyunun komandalarından biri olmalıdır.",
+  WINNER_SCORE_MISMATCH: "Seçilən qalib oyunun hesabına uyğun deyil.",
+  LEAGUE_UNFINISHED_MATCHES:
+    "Liqada hələ tamamlanmamış oyunlar var. Liqanı bitirmək üçün bütün oyunlar tamamlanmalıdır.",
   MATCH_NEED_KICKOFF:
     "Set the match date, time, and location before starting it.",
   CHAMPIONSHIP_FINISH_NEED_FINAL:
     "Finish the final match before finishing the championship.",
+  CHAMPIONSHIP_FINISH_NEED_WINNER:
+    "Final oyununun qalibi müəyyən olunmayıb. Əvvəlcə qalibi seçin.",
   CHAMPIONSHIP_PENDING_INVITES:
     "Gözləyən dəvətlər var. Əvvəlcə dəvətlər qəbul olunmalı və ya ləğv edilməlidir.",
   CHAMPIONSHIP_NOT_ACCEPTING_REQUESTS:
@@ -53,6 +63,21 @@ export const MATCH_ERRORS = {
 
 export function isChampionshipFinished(status) {
   return status === "COMPLETED" || status === "FINISHED";
+}
+
+export function isPlayoffStage(stage) {
+  return Boolean(stage) && stage !== "GROUP_STAGE";
+}
+
+/** True once the league/championship is over: nothing about a match may change. */
+export function isCompetitionClosed(ctx = {}) {
+  if (ctx.kind === "league") {
+    return ctx.leagueStatus === "FINISHED" || ctx.leagueStatus === "CANCELLED";
+  }
+  if (ctx.kind === "championship") {
+    return isChampionshipFinished(ctx.championshipStatus);
+  }
+  return false;
 }
 
 export function isLeagueAcceptingTeams(status) {
@@ -256,4 +281,47 @@ export function championshipWinnerId(match, homeScore, awayScore) {
   if (homeScore > awayScore) return match.homeTeamId;
   if (awayScore > homeScore) return match.awayTeamId;
   return null;
+}
+
+/**
+ * Winner to store when a match is finished or its result is corrected.
+ * A drawn playoff match needs an explicit winner (penalties / extra time);
+ * `error` is set when that choice is missing or invalid.
+ */
+export function resolveMatchWinner(match, homeScore, awayScore, requested) {
+  const byScore = championshipWinnerId(match, homeScore, awayScore);
+  if (byScore === undefined) return { winnerTeamId: undefined };
+
+  const chosen =
+    requested == null || requested === "" ? null : Number(requested);
+  if (
+    chosen !== null &&
+    chosen !== match.homeTeamId &&
+    chosen !== match.awayTeamId
+  ) {
+    return { error: MATCH_ERRORS.WINNER_NOT_IN_MATCH };
+  }
+
+  const canPick = byScore === null && isPlayoffStage(match.stage);
+  if (canPick) {
+    return chosen === null
+      ? { error: MATCH_ERRORS.PLAYOFF_NEED_WINNER, code: "PLAYOFF_NEED_WINNER" }
+      : { winnerTeamId: chosen };
+  }
+  return chosen !== null && chosen !== byScore
+    ? { error: MATCH_ERRORS.WINNER_SCORE_MISMATCH }
+    : { winnerTeamId: byScore };
+}
+
+/**
+ * Winner after an event edit on a finished match. A picked winner survives
+ * edits that leave a drawn playoff score drawn, and is dropped when a decisive
+ * score turns into a draw (the admin has to pick again).
+ */
+export function winnerAfterScoreChange(match, homeScore, awayScore) {
+  const byScore = championshipWinnerId(match, homeScore, awayScore);
+  if (byScore !== null || !isPlayoffStage(match.stage)) return byScore;
+  return match.homeScore === match.awayScore
+    ? match.winnerTeamId ?? null
+    : null;
 }

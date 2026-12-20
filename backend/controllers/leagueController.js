@@ -2,7 +2,8 @@ import { prisma } from "../config/db.js";
 import { getSportByCode } from "../utils/sports.js";
 import { MATCH_ERRORS } from "../utils/matchEditPolicy.js";
 import { replaceLeagueSchedule } from "../utils/leagueFixtures.js";
-import { applyGamesPlayedForMatch } from "../utils/userStats.js";
+import { revertLeagueUserGoalStats } from "../utils/userStats.js";
+import { COMPETITION_NAME_MIN, cleanText } from "../utils/validation.js";
 
 const parsePositiveInt = (value) => {
   const n = Number(value);
@@ -66,12 +67,21 @@ const resolveMatchFormat = (value) => {
 
 export const createLeague = async (req, res) => {
   try {
-    const { name, logo, season, visibility, description, matchFormat } = req.body;
+    const { logo, visibility, description, matchFormat } = req.body;
+    const name = cleanText(req.body.name);
+    const season = cleanText(req.body.season) || null;
 
     if (!name) {
       return res.status(400).json({
         success: false,
         message: "League name is required",
+      });
+    }
+
+    if (name.length < COMPETITION_NAME_MIN) {
+      return res.status(400).json({
+        success: false,
+        message: `Liqa adı ən azı ${COMPETITION_NAME_MIN} hərf olmalıdır`,
       });
     }
 
@@ -106,11 +116,26 @@ export const createLeague = async (req, res) => {
       });
     }
 
+    const duplicate = await prisma.league.findFirst({
+      where: {
+        name: { equals: name, mode: "insensitive" },
+        season,
+        status: { notIn: ["FINISHED", "CANCELLED"] },
+      },
+      select: { id: true },
+    });
+    if (duplicate) {
+      return res.status(409).json({
+        success: false,
+        message: "Bu adda və mövsümdə liqa artıq mövcuddur",
+      });
+    }
+
     const league = await prisma.league.create({
       data: {
         name,
         logo: logo || null,
-        season: season || null,
+        season,
         description: description || null,
         visibility: visibility || "PRIVATE",
         matchFormat: format,
@@ -215,6 +240,34 @@ export const startLeague = async (req, res) => {
   }
 };
 
+/** Permanently removes the league with its matches, events and invites. */
+export const deleteLeague = async (req, res) => {
+  try {
+    const leagueId = parsePositiveInt(req.params.leagueId);
+    const league = await assertOwnedLeague(req, res, leagueId);
+    if (!league) return;
+
+    await prisma.$transaction(
+      async (tx) => {
+        await revertLeagueUserGoalStats(tx, leagueId);
+        await tx.league.delete({ where: { id: leagueId } });
+      },
+      { maxWait: 10_000, timeout: 30_000 },
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "League deleted successfully",
+    });
+  } catch (error) {
+    console.log("Error in deleteLeague:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
 export const finishLeague = async (req, res) => {
   try {
     const leagueId = parsePositiveInt(req.params.leagueId);
@@ -231,33 +284,20 @@ export const finishLeague = async (req, res) => {
       });
     }
 
-    const now = new Date();
-    const updated = await prisma.$transaction(async (tx) => {
-      const liveMatches = await tx.match.findMany({
-        where: { leagueId, status: "LIVE" },
-        select: {
-          id: true,
-          homeTeamId: true,
-          awayTeamId: true,
-          statsApplied: true,
-        },
+    const unfinished = await prisma.match.count({
+      where: { leagueId, status: { notIn: ["FINISHED", "CANCELLED"] } },
+    });
+    if (unfinished > 0) {
+      return res.status(400).json({
+        success: false,
+        message: MATCH_ERRORS.LEAGUE_UNFINISHED_MATCHES,
       });
-      for (const match of liveMatches) {
-        await tx.match.update({
-          where: { id: match.id },
-          data: {
-            status: "FINISHED",
-            finishedAt: now,
-          },
-        });
-        await applyGamesPlayedForMatch(tx, match);
-      }
+    }
 
-      return tx.league.update({
-        where: { id: leagueId },
-        data: { status: "FINISHED" },
-        include: leagueDetailInclude,
-      });
+    const updated = await prisma.league.update({
+      where: { id: leagueId },
+      data: { status: "FINISHED" },
+      include: leagueDetailInclude,
     });
 
     return res.status(200).json({

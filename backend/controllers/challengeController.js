@@ -205,6 +205,7 @@ export const requestChallenge = async (req, res) => {
 
     const challenge = await prisma.challenge.findUnique({
       where: { id: challengeId },
+      include: { team: { select: { captainId: true } } },
     });
 
     if (!challenge || challenge.status !== "OPEN") {
@@ -214,10 +215,14 @@ export const requestChallenge = async (req, res) => {
       });
     }
 
-    if (challenge.teamId === tid) {
+    if (
+      challenge.teamId === tid ||
+      challenge.team.captainId === req.user.id ||
+      challenge.createdById === req.user.id
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Cannot challenge your own team",
+        message: "Öz elanınıza sorğu göndərə bilməzsiniz",
       });
     }
 
@@ -578,6 +583,13 @@ export const cancelChallenge = async (req, res) => {
 
     const challenge = await prisma.challenge.findUnique({
       where: { id: challengeId },
+      include: {
+        team: { select: { captainId: true } },
+        requests: {
+          where: { status: "PENDING" },
+          select: { requestedById: true },
+        },
+      },
     });
 
     if (!challenge) {
@@ -587,7 +599,10 @@ export const cancelChallenge = async (req, res) => {
       });
     }
 
-    if (challenge.createdById !== req.user.id) {
+    if (
+      challenge.createdById !== req.user.id &&
+      challenge.team.captainId !== req.user.id
+    ) {
       return res.status(403).json({
         success: false,
         message: "Only the creator can cancel",
@@ -619,6 +634,11 @@ export const cancelChallenge = async (req, res) => {
         include: challengeInclude,
       });
     });
+
+    emitSocialRequestsChanged([
+      challenge.team.captainId,
+      ...challenge.requests.map((row) => row.requestedById),
+    ]);
 
     return res.status(200).json({
       success: true,

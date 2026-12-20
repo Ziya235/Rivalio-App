@@ -1,3 +1,4 @@
+import { BallLoader } from "../../../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Medal, Trophy } from "lucide-react";
@@ -69,7 +70,7 @@ export function AdminChampionshipsPage() {
       </div>
 
       {loading ? (
-        <p className="py-16 text-center text-sm text-slate-500">Yüklənir...</p>
+        <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>
       ) : error ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
           {error}

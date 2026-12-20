@@ -1,3 +1,4 @@
+import { BallLoader } from "../../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Link,
@@ -159,7 +160,7 @@ export default function LeagueDetailPage() {
       <p
         className={`min-h-screen pt-24 text-center ${bg} ${light ? "text-gray-400" : "text-white/40"}`}
       >
-        Yüklənir...
+        <BallLoader />
       </p>
     );
   }
@@ -173,7 +174,7 @@ export default function LeagueDetailPage() {
             ? "Bu özəl liqaya yalnız iştirakçılar baxa bilər"
             : error || "Tapılmadı"}
         </p>
-        <Button onClick={() => navigate("/sports/football")} variant="outline">
+        <Button onClick={() => navigate("/leagues")} variant="outline">
           Geri
         </Button>
       </div>

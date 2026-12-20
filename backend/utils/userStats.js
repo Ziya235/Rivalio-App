@@ -76,6 +76,60 @@ export const applyGamesPlayedForMatch = async (tx, match) => {
   });
 };
 
+/** Takes a whole league's goals & assists back off the linked user profiles. */
+export const revertLeagueUserGoalStats = async (tx, leagueId) => {
+  const where = { type: "GOAL", match: { leagueId } };
+  const [scorers, assisters] = await Promise.all([
+    tx.matchEvent.groupBy({
+      by: ["playerId"],
+      where: { ...where, playerId: { not: null } },
+      _count: { _all: true },
+    }),
+    tx.matchEvent.groupBy({
+      by: ["assistPlayerId"],
+      where: { ...where, assistPlayerId: { not: null } },
+      _count: { _all: true },
+    }),
+  ]);
+
+  const countByPlayer = new Map();
+  const add = (playerId, key, count) => {
+    const row = countByPlayer.get(playerId) ?? { goals: 0, assists: 0 };
+    row[key] += count;
+    countByPlayer.set(playerId, row);
+  };
+  for (const row of scorers) add(row.playerId, "goals", row._count._all);
+  for (const row of assisters) {
+    add(row.assistPlayerId, "assists", row._count._all);
+  }
+  if (countByPlayer.size === 0) return;
+
+  const players = await tx.player.findMany({
+    where: { id: { in: [...countByPlayer.keys()] }, userId: { not: null } },
+    select: {
+      id: true,
+      user: { select: { id: true, goals: true, assists: true } },
+    },
+  });
+
+  // One user can be several players (one per team).
+  const users = new Map();
+  for (const player of players) {
+    const counts = countByPlayer.get(player.id);
+    const left = users.get(player.user.id) ?? {
+      goals: player.user.goals,
+      assists: player.user.assists,
+    };
+    users.set(player.user.id, {
+      goals: Math.max(0, left.goals - counts.goals),
+      assists: Math.max(0, left.assists - counts.assists),
+    });
+  }
+  for (const [id, data] of users) {
+    await tx.user.update({ where: { id }, data, select: { id: true } });
+  }
+};
+
 export const revertMatchUserGoalStats = async (tx, matchId) => {
   const events = await tx.matchEvent.findMany({
     where: { matchId, type: "GOAL" },

@@ -1,3 +1,4 @@
+import { BallLoader } from "../components/BallLoader";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { MapPin, Users, UserPlus, Trophy } from "lucide-react";
@@ -104,7 +105,7 @@ export default function TeamDetailPage() {
   if (loading) {
     return (
       <p className={`min-h-screen pt-24 text-center ${light ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)] text-gray-400" : "bg-[#08080e] text-white/40"}`}>
-        Yüklənir...
+        <BallLoader />
       </p>
     );
   }
@@ -113,7 +114,7 @@ export default function TeamDetailPage() {
     return (
       <div className={`min-h-screen pt-24 text-center ${light ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]" : "bg-[#08080e]"}`}>
         <p className="text-rose-400 mb-4">{error || "Tapılmadı"}</p>
-        <Button onClick={() => navigate("/teams")} variant="outline">
+        <Button onClick={() => navigate("/sports/football?tab=team")} variant="outline">
           Geri
         </Button>
       </div>

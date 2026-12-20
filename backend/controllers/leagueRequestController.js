@@ -8,6 +8,7 @@ import {
 import {
   createNotification,
   deleteNotificationsForEntity,
+  markEntityNotificationsRead as markNotificationsRead,
 } from "../services/notificationService.js";
 
 async function notifyLeagueInvite(userId, actorId, inviteId) {
@@ -36,17 +37,6 @@ async function notifyJoinRequest(userId, actorId, requestId) {
   } catch (error) {
     console.log("Error notifying league join request:", error);
   }
-}
-
-async function markNotificationsRead(userId, type, entityId) {
-  await prisma.notification.updateMany({
-    where: {
-      userId,
-      type,
-      entityId: String(entityId),
-    },
-    data: { isRead: true },
-  });
 }
 
 const inviteInclude = {

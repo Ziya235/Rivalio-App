@@ -36,6 +36,8 @@ import { AdminChampionshipSetupPage } from './pages/admin/AdminChampionshipSetup
 import ChampionshipDetailPage from './pages/ChampionshipDetailPage'
 import ChampionshipMatchPage from './pages/ChampionshipMatchPage'
 import PlayerProfilePage from './pages/PlayerProfile'
+import PublicLeaguesPage from './pages/PublicLeaguesPage'
+import NotFoundPage from './pages/NotFoundPage'
 import AboutUsPage from './pages/AboutUs'
 import FaqPage from './pages/Faq'
 
@@ -235,24 +237,61 @@ export default function App() {
             }
           />
           {/* <Route path="teams/create" element={<CreateTeamPage />} /> */}
-          <Route path="teams/:teamId" element={<TeamDetailPage />} />
+          <Route path="teams" element={<Navigate to="/sports/football?tab=team" replace />} />
+          <Route
+            path="teams/:teamId"
+            element={
+              <RequireUser>
+                <TeamDetailPage />
+              </RequireUser>
+            }
+          />
           {/* <Route path="find-opponent" element={<FindOpponentPage />} /> */}
+          <Route path="leagues" element={<PublicLeaguesPage />} />
           <Route path="leagues/:leagueId" element={<LeagueDetailPage />} />
           <Route
             path="leagues/:leagueId/matches/:matchId"
             element={<ChampionshipMatchPage />}
           />
-          <Route path="players/:playerId" element={<PlayerProfilePage />} />
-          <Route path="chat" element={<ChatPage />} />
+          <Route
+            path="players/:playerId"
+            element={
+              <RequireUser>
+                <PlayerProfilePage />
+              </RequireUser>
+            }
+          />
+          <Route
+            path="users/:userId"
+            element={
+              <RequireUser>
+                <PlayerProfilePage />
+              </RequireUser>
+            }
+          />
+          <Route
+            path="chat"
+            element={
+              <RequireUser>
+                <ChatPage />
+              </RequireUser>
+            }
+          />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
           <Route path="profile" element={<MyProfilePage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
+          <Route
+            path="notifications"
+            element={
+              <RequireUser>
+                <NotificationsPage />
+              </RequireUser>
+            }
+          />
           <Route path="about-us" element={<AboutUsPage />} />
           <Route path="faq" element={<FaqPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
-
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )

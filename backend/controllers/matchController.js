@@ -5,16 +5,27 @@ import {
   applyGamesPlayedForMatch,
   revertMatchUserGoalStats,
 } from "../utils/userStats.js";
-import { onChampionshipMatchFinished } from "../services/championshipService.js";
+import {
+  assertPlayoffFeedersDecided,
+  onChampionshipMatchFinished,
+} from "../services/championshipService.js";
 import { replaceLeagueSchedule } from "../utils/leagueFixtures.js";
 import {
   MATCH_ERRORS,
   canEditCompetitionMatch,
   canStartMatch,
-  championshipWinnerId,
+  isCompetitionClosed,
   matchEditBlockReason,
+  resolveMatchWinner,
   scoresFromEvents,
+  winnerAfterScoreChange,
 } from "../utils/matchEditPolicy.js";
+import { normalizeEventPlayers } from "../utils/matchEventPolicy.js";
+import { findEventPlayerError } from "../utils/matchEventRules.js";
+import {
+  KICKOFF_TOO_SOON_MESSAGE,
+  isKickoffTooSoon,
+} from "../utils/validation.js";
 import {
   MatchClockError,
   assertEventMinute,
@@ -114,6 +125,7 @@ const clockErrorResponse = (res, err) => {
     res.status(err.status || 400).json({
       success: false,
       message: err.message,
+      ...(err.code ? { code: err.code } : {}),
     });
     return true;
   }
@@ -150,15 +162,23 @@ const recomputeMatchScore = async (tx, match) => {
   if (match.championshipId) {
     const current = await tx.match.findUnique({
       where: { id: match.id },
-      select: { status: true },
+      select: {
+        status: true,
+        stage: true,
+        championshipId: true,
+        homeTeamId: true,
+        awayTeamId: true,
+        homeScore: true,
+        awayScore: true,
+        winnerTeamId: true,
+      },
     });
     if (current?.status === "FINISHED") {
-      const winner = championshipWinnerId(
-        match,
+      data.winnerTeamId = winnerAfterScoreChange(
+        current,
         scores.homeScore,
         scores.awayScore,
       );
-      data.winnerTeamId = winner === undefined ? undefined : winner;
     }
   }
   await tx.match.update({
@@ -167,6 +187,13 @@ const recomputeMatchScore = async (tx, match) => {
     select: { id: true },
   });
   return scores;
+};
+
+/** A new or corrected result may change who plays in the next playoff round. */
+const advanceIfFinished = async (match) => {
+  if (match?.championshipId && match.status === "FINISHED") {
+    await onChampionshipMatchFinished(match.id);
+  }
 };
 
 const syncMatchClock = async (match) => {
@@ -475,6 +502,13 @@ export const createMatch = async (req, res) => {
       });
     }
 
+    if (isKickoffTooSoon(new Date(scheduledAt))) {
+      return res.status(400).json({
+        success: false,
+        message: KICKOFF_TOO_SOON_MESSAGE,
+      });
+    }
+
     const type = String(matchType).toUpperCase();
     if (!MATCH_TYPES.includes(type)) {
       return res.status(400).json({
@@ -615,7 +649,15 @@ export const updateMatch = async (req, res) => {
       status,
       homeScore,
       awayScore,
+      winnerTeamId,
     } = req.body;
+
+    if (isCompetitionClosed(ctx)) {
+      return res.status(400).json({
+        success: false,
+        message: matchEditBlockReason(current, ctx),
+      });
+    }
 
     if (status !== undefined) {
       const nextStatus = String(status).toUpperCase();
@@ -626,6 +668,7 @@ export const updateMatch = async (req, res) => {
             MATCH_ERRORS.MATCH_NOT_SCHEDULED;
           return res.status(400).json({ success: false, message: reason });
         }
+        await assertPlayoffFeedersDecided(current);
       } else if (nextStatus === "FINISHED") {
         if (current.status !== "LIVE" || !canEditCompetitionMatch(current, ctx)) {
           const reason =
@@ -655,6 +698,12 @@ export const updateMatch = async (req, res) => {
         });
       }
       data.scheduledAt = new Date(scheduledAt);
+      if (isKickoffTooSoon(data.scheduledAt)) {
+        return res.status(400).json({
+          success: false,
+          message: KICKOFF_TOO_SOON_MESSAGE,
+        });
+      }
     }
 
     if (round !== undefined) {
@@ -681,7 +730,9 @@ export const updateMatch = async (req, res) => {
 
     if (
       (current.status === "LIVE" || current.status === "FINISHED") &&
-      (scheduledAt !== undefined || venue !== undefined)
+      (scheduledAt !== undefined ||
+        venue !== undefined ||
+        location !== undefined)
     ) {
       return res.status(400).json({
         success: false,
@@ -729,6 +780,7 @@ export const updateMatch = async (req, res) => {
               homeScore !== undefined ? Number(homeScore) : current.homeScore,
             awayScore:
               awayScore !== undefined ? Number(awayScore) : current.awayScore,
+            winnerTeamId,
           }),
         );
       } catch (err) {
@@ -757,6 +809,44 @@ export const updateMatch = async (req, res) => {
         });
       }
       data.awayScore = score;
+    }
+
+    // Result correction on a finished match, including picking the winner of a
+    // drawn playoff match.
+    if (
+      current.championshipId &&
+      current.status === "FINISHED" &&
+      status === undefined &&
+      (winnerTeamId !== undefined ||
+        homeScore !== undefined ||
+        awayScore !== undefined)
+    ) {
+      // A decided result is final once the next stage has started; a missing
+      // winner can always be filled in, otherwise the bracket would stay stuck.
+      const onlyFillsWinner =
+        !current.winnerTeamId &&
+        homeScore === undefined &&
+        awayScore === undefined;
+      if (!onlyFillsWinner && !canEditCompetitionMatch(current, ctx)) {
+        return res.status(400).json({
+          success: false,
+          message: matchEditBlockReason(current, ctx),
+        });
+      }
+      const resolved = resolveMatchWinner(
+        current,
+        data.homeScore ?? current.homeScore,
+        data.awayScore ?? current.awayScore,
+        winnerTeamId,
+      );
+      if (resolved.error) {
+        return res.status(400).json({
+          success: false,
+          message: resolved.error,
+          ...(resolved.code ? { code: resolved.code } : {}),
+        });
+      }
+      data.winnerTeamId = resolved.winnerTeamId;
     }
 
     if (Object.keys(data).length === 0) {
@@ -789,13 +879,7 @@ export const updateMatch = async (req, res) => {
       include: matchDetailInclude,
     });
 
-    if (
-      match?.championshipId &&
-      match.status === "FINISHED" &&
-      current.status !== "FINISHED"
-    ) {
-      await onChampionshipMatchFinished(match.id);
-    }
+    await advanceIfFinished(match);
 
     return res.status(200).json({
       success: true,
@@ -804,6 +888,11 @@ export const updateMatch = async (req, res) => {
     });
   } catch (error) {
     if (clockErrorResponse(res, error)) return;
+    if (error?.status) {
+      return res
+        .status(error.status)
+        .json({ success: false, message: error.message });
+    }
     console.log("Error in updateMatch:", error);
     return res.status(500).json({
       success: false,
@@ -817,6 +906,14 @@ export const deleteMatch = async (req, res) => {
     const matchId = parsePositiveInt(req.params.matchId);
     const existing = await assertMatchOwner(req, res, matchId);
     if (!existing) return;
+
+    const ctx = await policyCtxFor(existing);
+    if (isCompetitionClosed(ctx)) {
+      return res.status(400).json({
+        success: false,
+        message: matchEditBlockReason(existing, ctx),
+      });
+    }
 
     await prisma.$transaction(async (tx) => {
       await revertMatchUserGoalStats(tx, matchId);
@@ -904,8 +1001,13 @@ export const addMatchEvent = async (req, res) => {
       });
     }
 
-    const scorerId = parsePositiveInt(playerId) || null;
-    const assistId = parsePositiveInt(assistPlayerId) || null;
+    const eventPlayers = normalizeEventPlayers(eventType, {
+      playerId: parsePositiveInt(playerId),
+      assistPlayerId: parsePositiveInt(assistPlayerId),
+      playerInId: parsePositiveInt(playerInId),
+      playerOutId: parsePositiveInt(playerOutId),
+    });
+    const { playerId: scorerId, assistPlayerId: assistId } = eventPlayers;
 
     if (
       ["GOAL", "OWN_GOAL", "YELLOW_CARD", "RED_CARD"].includes(eventType) &&
@@ -917,6 +1019,19 @@ export const addMatchEvent = async (req, res) => {
       });
     }
 
+    const playerError = await findEventPlayerError({
+      matchId,
+      event: {
+        type: eventType,
+        minute: minuteValue,
+        teamId: teamIdValue,
+        ...eventPlayers,
+      },
+    });
+    if (playerError) {
+      return res.status(400).json({ success: false, message: playerError });
+    }
+
     const eventId = await prisma.$transaction(async (tx) => {
       const event = await tx.matchEvent.create({
         data: {
@@ -924,10 +1039,7 @@ export const addMatchEvent = async (req, res) => {
           type: eventType,
           minute: minuteValue,
           teamId: teamIdValue,
-          playerId: scorerId,
-          assistPlayerId: assistId,
-          playerInId: parsePositiveInt(playerInId) || null,
-          playerOutId: parsePositiveInt(playerOutId) || null,
+          ...eventPlayers,
           note: note?.trim() || null,
         },
         select: { id: true },
@@ -945,6 +1057,8 @@ export const addMatchEvent = async (req, res) => {
 
       return event.id;
     }, TX_OPTIONS);
+
+    await advanceIfFinished(match);
 
     const [event, updatedMatch] = await Promise.all([
       prisma.matchEvent.findUnique({
@@ -1017,6 +1131,8 @@ export const deleteMatchEvent = async (req, res) => {
       await tx.matchEvent.delete({ where: { id: eventId } });
       await recomputeMatchScore(tx, match);
     }, TX_OPTIONS);
+
+    await advanceIfFinished(match);
 
     const updatedMatch = await prisma.match.findUnique({
       where: { id: matchId },
@@ -1129,14 +1245,15 @@ export const updateMatchEvent = async (req, res) => {
       });
     }
 
-    const scorerId =
-      playerId !== undefined
-        ? parsePositiveInt(playerId) || null
-        : existing.playerId;
-    const assistId =
-      assistPlayerId !== undefined
-        ? parsePositiveInt(assistPlayerId) || null
-        : existing.assistPlayerId;
+    const pickId = (value, fallback) =>
+      value !== undefined ? parsePositiveInt(value) : fallback;
+    const eventPlayers = normalizeEventPlayers(eventType, {
+      playerId: pickId(playerId, existing.playerId),
+      assistPlayerId: pickId(assistPlayerId, existing.assistPlayerId),
+      playerInId: pickId(playerInId, existing.playerInId),
+      playerOutId: pickId(playerOutId, existing.playerOutId),
+    });
+    const { playerId: scorerId, assistPlayerId: assistId } = eventPlayers;
 
     if (
       ["GOAL", "OWN_GOAL", "YELLOW_CARD", "RED_CARD"].includes(eventType) &&
@@ -1146,6 +1263,21 @@ export const updateMatchEvent = async (req, res) => {
         success: false,
         message: "Oyunçu seçilməlidir",
       });
+    }
+
+    const playerError = await findEventPlayerError({
+      matchId,
+      existing,
+      event: {
+        id: existing.id,
+        type: eventType,
+        minute: minuteValue,
+        teamId: teamIdValue,
+        ...eventPlayers,
+      },
+    });
+    if (playerError) {
+      return res.status(400).json({ success: false, message: playerError });
     }
 
     await prisma.$transaction(async (tx) => {
@@ -1163,16 +1295,7 @@ export const updateMatchEvent = async (req, res) => {
           type: eventType,
           minute: minuteValue,
           teamId: teamIdValue,
-          playerId: scorerId,
-          assistPlayerId: eventType === "GOAL" ? assistId : null,
-          playerInId:
-            playerInId !== undefined
-              ? parsePositiveInt(playerInId) || null
-              : existing.playerInId,
-          playerOutId:
-            playerOutId !== undefined
-              ? parsePositiveInt(playerOutId) || null
-              : existing.playerOutId,
+          ...eventPlayers,
           note: note !== undefined ? note?.trim() || null : existing.note,
         },
       });
@@ -1187,6 +1310,8 @@ export const updateMatchEvent = async (req, res) => {
 
       await recomputeMatchScore(tx, match);
     }, TX_OPTIONS);
+
+    await advanceIfFinished(match);
 
     const [event, updatedMatch] = await Promise.all([
       prisma.matchEvent.findUnique({

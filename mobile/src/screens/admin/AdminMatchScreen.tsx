@@ -27,6 +27,21 @@ import {
 } from "../../utils/matchClock";
 import { EventsTimeline, eventTitle, MatchScoreboard } from "../match/MatchParts";
 
+/** A level playoff match can't end as a draw: ask who won. Null = dismissed. */
+const pickWinner = (match: Match) =>
+  new Promise<number | null>((resolve) => {
+    Alert.alert(
+      "Qalibi seçin",
+      "Hesab bərabərdir. Penaltilər və ya əlavə vaxt üzrə qalibi seçin.",
+      [
+        { text: "İmtina", style: "cancel", onPress: () => resolve(null) },
+        { text: match.homeTeam.name, onPress: () => resolve(match.homeTeamId) },
+        { text: match.awayTeam.name, onPress: () => resolve(match.awayTeamId) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(null) },
+    );
+  });
+
 type Kind = "GOAL" | "CARD" | "SUB" | "NOTE";
 type PlayerOption = { id: number; label: string };
 
@@ -104,6 +119,32 @@ export function AdminMatchScreen({ route, navigation }: RootScreenProps<"AdminMa
     query.setData(() => next);
   };
 
+  const drawnPlayoff =
+    Boolean(match.championshipId && match.stage) &&
+    match.stage !== "GROUP_STAGE" &&
+    match.homeScore === match.awayScore;
+  const championshipClosed = ["FINISHED", "COMPLETED"].includes(match.championship?.status ?? "");
+  const pickedWinner =
+    match.status === "FINISHED" && drawnPlayoff && match.winnerTeamId
+      ? match.winnerTeamId === match.homeTeamId
+        ? match.homeTeam.name
+        : match.awayTeam.name
+      : null;
+
+  const saveWinner = async () => {
+    const winnerTeamId = await pickWinner(match);
+    if (!winnerTeamId) return;
+    setBusy(true);
+    try {
+      apply(await adminMatchesApi.update(match.id, { winnerTeamId }));
+      toast.success("Qalib seçildi");
+    } catch (err) {
+      toast.error(errorMessage(err, "Yenilənmədi"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const changeStatus = async (status: "LIVE" | "FINISHED") => {
     const ok = await confirm(
       status === "LIVE"
@@ -111,9 +152,15 @@ export function AdminMatchScreen({ route, navigation }: RootScreenProps<"AdminMa
         : { title: "Oyunu bitir", message: "Oyun bitmiş kimi qeyd olunacaq. Davam edilsin?", confirmLabel: "Bitir", destructive: true },
     );
     if (!ok) return;
+    let winnerTeamId: number | undefined;
+    if (status === "FINISHED" && drawnPlayoff) {
+      const picked = await pickWinner(match);
+      if (!picked) return;
+      winnerTeamId = picked;
+    }
     setBusy(true);
     try {
-      apply(await adminMatchesApi.update(match.id, { status }));
+      apply(await adminMatchesApi.update(match.id, { status, winnerTeamId }));
       toast.success(status === "LIVE" ? "Oyun başladı" : "Oyun bitdi");
     } catch (err) {
       toast.error(errorMessage(err, "Yenilənmədi"));
@@ -168,6 +215,16 @@ export function AdminMatchScreen({ route, navigation }: RootScreenProps<"AdminMa
         ) : null}
         {match.status === "LIVE" ? (
           <Button title="Oyunu bitir" icon="stop" variant="stop" loading={busy} onPress={() => void changeStatus("FINISHED")} fullWidth />
+        ) : null}
+        {pickedWinner ? <InfoBox tone="lime">{`Qalib: ${pickedWinner}`}</InfoBox> : null}
+        {match.status === "FINISHED" && drawnPlayoff && !championshipClosed && (!match.winnerTeamId || editMode) ? (
+          <Button
+            title={match.winnerTeamId ? "Qalibi dəyiş" : "Qalibi seç"}
+            icon="trophy"
+            loading={busy}
+            onPress={() => void saveWinner()}
+            fullWidth
+          />
         ) : null}
         {match.status === "FINISHED" && match.canEdit && !editMode ? (
           <Button

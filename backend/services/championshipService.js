@@ -24,7 +24,11 @@ import {
   shuffleItems,
   validateGroupSlots,
 } from "../utils/championshipGroups.js";
-import { createNotification, deleteNotificationsForEntity } from "./notificationService.js";
+import {
+  createNotification,
+  deleteNotificationsForEntity,
+  markEntityNotificationsRead,
+} from "./notificationService.js";
 import {
   MatchClockError,
   buildStatusUpdate,
@@ -36,8 +40,17 @@ import {
   canStartMatch,
   isChampionshipAcceptingTeams,
   isChampionshipFinished,
+  isCompetitionClosed,
+  isPlayoffStage,
   matchEditBlockReason,
+  resolveMatchWinner,
 } from "../utils/matchEditPolicy.js";
+import {
+  COMPETITION_NAME_MIN,
+  KICKOFF_TOO_SOON_MESSAGE,
+  cleanText,
+  isKickoffTooSoon,
+} from "../utils/validation.js";
 import { canViewChampionship } from "../utils/championshipAccess.js";
 import {
   championshipPhase,
@@ -129,6 +142,8 @@ function httpError(message, status = 400, extra = {}) {
   Object.assign(error, extra);
   return error;
 }
+
+const NAME_TOO_SHORT = `Çempionat adı ən azı ${COMPETITION_NAME_MIN} hərf olmalıdır`;
 
 function parseId(value, label = "id") {
   const n = Number(value);
@@ -289,8 +304,9 @@ export async function getChampionship(championshipId, userId) {
 }
 
 export async function createChampionship(userId, body) {
-  const name = String(body.name || "").trim();
+  const name = cleanText(body.name);
   if (!name) throw httpError("Championship name is required");
+  if (name.length < COMPETITION_NAME_MIN) throw httpError(NAME_TOO_SHORT);
 
   const format = body.format || "GROUP_AND_PLAYOFF";
   if (!["GROUP_AND_PLAYOFF", "PLAYOFF_ONLY"].includes(format)) {
@@ -380,6 +396,9 @@ export async function updateChampionship(championshipId, userId, body) {
   if (body.name != null) {
     const name = String(body.name).trim();
     if (!name) throw httpError("Name cannot be empty");
+    if (name !== c.name && name.length < COMPETITION_NAME_MIN) {
+      throw httpError(NAME_TOO_SHORT);
+    }
     data.name = name;
   }
   if (body.description !== undefined) data.description = body.description?.trim() || null;
@@ -544,11 +563,14 @@ export async function finishChampionship(championshipId, userId) {
       stage: "FINAL",
       status: { not: "CANCELLED" },
     },
-    select: { id: true, status: true },
+    select: { id: true, status: true, winnerTeamId: true },
   });
 
   if (finals.length === 0 || finals.some((m) => m.status !== "FINISHED")) {
     throw httpError(MATCH_ERRORS.CHAMPIONSHIP_FINISH_NEED_FINAL);
+  }
+  if (finals.some((m) => !m.winnerTeamId)) {
+    throw httpError(MATCH_ERRORS.CHAMPIONSHIP_FINISH_NEED_WINNER);
   }
 
   const updated = await prisma.championship.update({
@@ -580,16 +602,8 @@ async function assertNoPendingChampionshipInvites(championshipId) {
   }
 }
 
-async function markChampionshipInviteNotificationsRead(userId, inviteId) {
-  await prisma.notification.updateMany({
-    where: {
-      userId,
-      type: "CHAMPIONSHIP_INVITE",
-      entityId: String(inviteId),
-    },
-    data: { isRead: true },
-  });
-}
+const markChampionshipInviteNotificationsRead = (userId, inviteId) =>
+  markEntityNotificationsRead(userId, "CHAMPIONSHIP_INVITE", inviteId);
 
 async function notifyChampionshipInvite(userId, actorId, inviteId) {
   try {
@@ -1386,6 +1400,17 @@ export async function getChampionshipMatch(matchId, userId) {
   return enrichOneMatch(match);
 }
 
+function requireMatchWinner(match, homeScore, awayScore, requested) {
+  const { winnerTeamId, error, code } = resolveMatchWinner(
+    match,
+    homeScore,
+    awayScore,
+    requested,
+  );
+  if (error) throw httpError(error, 400, { code });
+  return winnerTeamId;
+}
+
 export async function updateChampionshipMatch(matchId, userId, body) {
   const match = await getChampionshipMatch(matchId, userId);
   const siblings = await loadChampionshipMatchSummaries([match.championshipId]);
@@ -1394,6 +1419,10 @@ export async function updateChampionshipMatch(matchId, userId, body) {
     siblings.get(match.championshipId) ?? [],
   );
 
+  if (isCompetitionClosed(ctx)) {
+    throw httpError(matchEditBlockReason(match, ctx));
+  }
+
   if (body.status != null) {
     const status = body.status;
     if (status === "LIVE" && !canStartMatch(match, ctx)) {
@@ -1401,6 +1430,7 @@ export async function updateChampionshipMatch(matchId, userId, body) {
         matchEditBlockReason(match, ctx) || MATCH_ERRORS.MATCH_NOT_SCHEDULED,
       );
     }
+    if (status === "LIVE") await assertPlayoffFeedersDecided(match);
     if (status === "FINISHED" && !canEditCompetitionMatch(match, ctx) && match.status !== "LIVE") {
       throw httpError(
         matchEditBlockReason(match, ctx) || MATCH_ERRORS.MATCH_NOT_LIVE,
@@ -1414,7 +1444,11 @@ export async function updateChampionshipMatch(matchId, userId, body) {
 
   const data = {};
 
-  if (body.scheduledAt != null || body.venue !== undefined) {
+  if (
+    body.scheduledAt != null ||
+    body.venue !== undefined ||
+    body.location !== undefined
+  ) {
     if (match.status === "LIVE" || match.status === "FINISHED") {
       throw httpError("Canlı və bitmiş oyunun vaxtı və məkanı dəyişdirilə bilməz");
     }
@@ -1423,9 +1457,7 @@ export async function updateChampionshipMatch(matchId, userId, body) {
   if (body.scheduledAt != null) {
     const d = new Date(body.scheduledAt);
     if (Number.isNaN(d.getTime())) throw httpError("Invalid scheduledAt");
-    if (d.getTime() < Date.now() + 60 * 60 * 1000) {
-      throw httpError("Oyun vaxtı keçmişdə ola bilməz. Ən azı 1 saat sonra seçin.");
-    }
+    if (isKickoffTooSoon(d)) throw httpError(KICKOFF_TOO_SOON_MESSAGE);
     data.scheduledAt = d;
   }
   if (body.venue !== undefined) data.venue = body.venue?.trim() || null;
@@ -1453,16 +1485,34 @@ export async function updateChampionshipMatch(matchId, userId, body) {
         buildStatusUpdate(match, status, new Date(), {
           homeScore: body.homeScore != null ? Number(body.homeScore) : match.homeScore,
           awayScore: body.awayScore != null ? Number(body.awayScore) : match.awayScore,
+          winnerTeamId: body.winnerTeamId,
         }),
       );
     } catch (err) {
-      if (err instanceof MatchClockError) throw httpError(err.message, err.status);
+      if (err instanceof MatchClockError) {
+        throw httpError(err.message, err.status, { code: err.code });
+      }
       throw err;
     }
   }
 
   if (body.homeScore != null) data.homeScore = Number(body.homeScore);
   if (body.awayScore != null) data.awayScore = Number(body.awayScore);
+
+  if (
+    match.status === "FINISHED" &&
+    body.status == null &&
+    (body.winnerTeamId !== undefined ||
+      body.homeScore != null ||
+      body.awayScore != null)
+  ) {
+    data.winnerTeamId = requireMatchWinner(
+      match,
+      data.homeScore ?? match.homeScore,
+      data.awayScore ?? match.awayScore,
+      body.winnerTeamId,
+    );
+  }
 
   const updated = await prisma.match.update({
     where: { id: match.id },
@@ -1493,6 +1543,13 @@ export async function setMatchResult(matchId, userId, body) {
     throw httpError("awayScore must be a non-negative integer");
   }
 
+  const winnerTeamId = requireMatchWinner(
+    match,
+    homeScore,
+    awayScore,
+    body.winnerTeamId,
+  );
+
   const now = new Date();
   let clockData = {};
   if (match.status === "LIVE") {
@@ -1500,12 +1557,14 @@ export async function setMatchResult(matchId, userId, body) {
       clockData = buildStatusUpdate(match, "FINISHED", now, {
         homeScore,
         awayScore,
+        winnerTeamId,
       });
     } catch (err) {
       if (err instanceof MatchClockError) throw httpError(err.message, err.status);
       throw err;
     }
   } else if (match.status === "SCHEDULED") {
+    await assertPlayoffFeedersDecided(match);
     clockData = {
       status: "FINISHED",
       startedAt: now,
@@ -1515,13 +1574,6 @@ export async function setMatchResult(matchId, userId, body) {
   } else {
     throw httpError("Bu oyunun nəticəsini dəyişmək olmaz");
   }
-
-  const winnerTeamId =
-    homeScore > awayScore
-      ? match.homeTeamId
-      : awayScore > homeScore
-        ? match.awayTeamId
-        : null;
 
   const updated = await prisma.match.update({
     where: { id: match.id },
@@ -1872,6 +1924,29 @@ export async function startPlayoff(
   };
 }
 
+/**
+ * A playoff match can't start while one of the matches feeding it is finished
+ * without a winner: its line-up may still change.
+ */
+export async function assertPlayoffFeedersDecided(match) {
+  if (!match?.championshipId || !isPlayoffStage(match.stage)) return;
+  const undecided = await prisma.match.findMany({
+    where: {
+      championshipId: match.championshipId,
+      status: "FINISHED",
+      winnerTeamId: null,
+      id: { not: match.id },
+      AND: [{ stage: { not: null } }, { stage: { not: "GROUP_STAGE" } }],
+    },
+    select: { notes: true },
+  });
+  const blocked = undecided.some((row) => {
+    const feeds = parsePlayoffNotes(row.notes)?.feeds;
+    return feeds?.stage === match.stage && feeds.slot + 1 === match.round;
+  });
+  if (blocked) throw httpError(MATCH_ERRORS.PLAYOFF_FEEDER_UNDECIDED);
+}
+
 async function fillPlayoffFeed(finishedMatch, meta) {
   if (!finishedMatch.championshipId || !finishedMatch.winnerTeamId || !meta?.feeds) {
     return;
@@ -1889,7 +1964,8 @@ async function fillPlayoffFeed(finishedMatch, meta) {
       status: { not: "CANCELLED" },
     },
   });
-  if (existing) return;
+  // Once the next match has kicked off its line-up is final.
+  if (existing && (existing.startedAt || existing.status !== "SCHEDULED")) return;
 
   let homeTeamId;
   let awayTeamId;
@@ -1955,6 +2031,32 @@ async function fillPlayoffFeed(finishedMatch, meta) {
   }
 
   if (!homeTeamId || !awayTeamId || homeTeamId === awayTeamId) return;
+
+  if (existing) {
+    if (
+      existing.homeTeamId === homeTeamId &&
+      existing.awayTeamId === awayTeamId
+    ) {
+      return;
+    }
+    // The result was corrected: swap the team, keep the kickoff and venue.
+    await prisma.match.update({
+      where: { id: existing.id },
+      data: {
+        homeTeamId,
+        awayTeamId,
+        notes: playoffNotes({
+          ...parsePlayoffNotes(existing.notes),
+          homeLabel,
+          awayLabel,
+          homeSeed,
+          awaySeed,
+        }),
+      },
+      select: { id: true },
+    });
+    return;
+  }
 
   const furtherStage = nextStageAfter(stage);
   const furtherFeeds = furtherStage

@@ -3,6 +3,7 @@ import { userBriefSelect } from "../utils/helpers.js";
 import { areFriendsWhere, canonicalPair } from "../utils/friendship.js";
 import {
   createNotification,
+  deleteNotificationsForEntity,
   markFriendRequestNotificationsRead,
 } from "./notificationService.js";
 import { emitToUser } from "../socket/socket.emit.js";
@@ -266,6 +267,49 @@ export const rejectFriendRequest = async (userId, requestId) => {
   });
 
   return formatFriendRequest(updated);
+};
+
+export const cancelFriendRequest = async (userId, requestId) => {
+  const request = Number.isInteger(requestId)
+    ? await prisma.friendRequest.findUnique({ where: { id: requestId } })
+    : null;
+
+  if (!request) {
+    const error = new Error("Friend request not found");
+    error.status = 404;
+    throw error;
+  }
+
+  if (request.senderId !== userId) {
+    const error = new Error("You cannot cancel this friend request");
+    error.status = 403;
+    throw error;
+  }
+
+  // Conditional update: the receiver may be accepting at the same moment.
+  const { count } = await prisma.friendRequest.updateMany({
+    where: { id: requestId, status: "PENDING" },
+    data: { status: "CANCELLED" },
+  });
+  if (count === 0) {
+    const error = new Error("Friend request is no longer pending");
+    error.status = 409;
+    throw error;
+  }
+
+  await deleteNotificationsForEntity({
+    type: "FRIEND_REQUEST",
+    entityId: requestId,
+  });
+
+  for (const id of [request.senderId, request.receiverId]) {
+    emitToUser(id, "friend_request_resolved", {
+      friendRequestId: requestId,
+      status: "CANCELLED",
+    });
+  }
+
+  return { id: requestId, status: "CANCELLED" };
 };
 
 export const listFriends = async (userId) => {

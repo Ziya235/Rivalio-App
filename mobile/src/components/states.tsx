@@ -1,17 +1,17 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { ApiError } from "../api/errors";
 import { ff, font, radius, spacing } from "../theme";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
+import { BallLoader } from "./BallLoader";
 import { Button, type IconName } from "./ui";
 
-export function LoadingView({ label = "Yüklənir..." }: { label?: string }) {
-  const { c } = useTheme();
+export function LoadingView({ label }: { label?: string }) {
   const styles = useStyles();
   return (
     <View style={styles.center} accessibilityLiveRegion="polite">
-      <ActivityIndicator color={c.brand} size="large" />
-      <Text style={styles.muted}>{label}</Text>
+      <BallLoader />
+      {label ? <Text style={styles.muted}>{label}</Text> : null}
     </View>
   );
 }

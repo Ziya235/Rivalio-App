@@ -4,6 +4,7 @@ import {
   listOutgoingRequests,
   acceptFriendRequest,
   rejectFriendRequest,
+  cancelFriendRequest,
   listFriends,
   removeFriend,
   getFriendshipStatus,
@@ -69,6 +70,19 @@ export const rejectRequest = async (req, res) => {
     return res.json({ success: true, data: request });
   } catch (error) {
     console.log("Error in rejectRequest:", error);
+    return handleServiceError(res, error);
+  }
+};
+
+export const cancelRequest = async (req, res) => {
+  try {
+    const result = await cancelFriendRequest(
+      req.user.id,
+      Number(req.params.id),
+    );
+    return res.json({ success: true, data: result });
+  } catch (error) {
+    console.log("Error in cancelRequest:", error);
     return handleServiceError(res, error);
   }
 };

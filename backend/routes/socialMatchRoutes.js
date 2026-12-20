@@ -16,6 +16,7 @@ import {
   listPlayerSearches,
   requestJoinPlayerSearch,
   respondPlayerSearchRequest,
+  cancelPlayerSearch,
 } from "../controllers/playerSearchController.js";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 
@@ -48,6 +49,7 @@ router.get(
   listMyPlayerSearchNotifications,
 );
 router.post("/player-searches", authMiddleware, createPlayerSearch);
+router.delete("/player-searches/:searchId", authMiddleware, cancelPlayerSearch);
 router.post("/friendlies", authMiddleware, createFriendly);
 router.post(
   "/player-searches/:searchId/requests",

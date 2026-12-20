@@ -4,6 +4,14 @@ type FooterProps = {
   isLightMode?: boolean
 }
 
+const PRODUCT_LINKS = [
+  { label: 'İdmanlar', to: '/sports' },
+  { label: 'Komandalar', to: '/sports/football?tab=team' },
+  { label: 'Oyunlar', to: '/sports/football?tab=challenge' },
+  { label: 'Oyunçular', to: '/sports/football?tab=players' },
+  { label: 'Liqalar', to: '/leagues' },
+]
+
 export default function Footer({ isLightMode = false }: FooterProps) {
   return (
     <footer className={`${isLightMode ? '[background:linear-gradient(135deg,#ddf4ff_0%,#e4eeff_50%,#ede6ff_100%)] border-gray-200/60' : 'bg-[#08080e] border-white/7'} border-t pt-16 pb-8`}>
@@ -38,10 +46,10 @@ export default function Footer({ isLightMode = false }: FooterProps) {
           <div>
             <h4 className={`font-semibold text-sm mb-4 ${isLightMode ? 'text-gray-900' : 'text-white'}`}>Məhsul</h4>
             <ul className="flex flex-col gap-3">
-              {['İdmanlar', 'Komandalar', 'Oyunlar', 'Oyunçular', 'Liqalar'].map((item) => (
-                <li key={item}>
-                  <Link to="/sports" className={`text-sm transition-colors ${isLightMode ? 'text-gray-500 hover:text-gray-900' : 'text-white/40 hover:text-white'}`}>
-                    {item}
+              {PRODUCT_LINKS.map((item) => (
+                <li key={item.label}>
+                  <Link to={item.to} className={`text-sm transition-colors ${isLightMode ? 'text-gray-500 hover:text-gray-900' : 'text-white/40 hover:text-white'}`}>
+                    {item.label}
                   </Link>
                 </li>
               ))}

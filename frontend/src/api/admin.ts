@@ -72,6 +72,8 @@ export type UpdateMatchPayload = {
   status?: MatchStatus;
   homeScore?: number;
   awayScore?: number;
+  /** Winner of a drawn playoff match (penalties / extra time). */
+  winnerTeamId?: number;
   minute?: number | null;
 };
 
@@ -273,6 +275,10 @@ export function startLeague(
     method: "POST",
     body: JSON.stringify(payload ?? {}),
   });
+}
+
+export function deleteLeague(leagueId: number): Promise<void> {
+  return adminFetch<void>(`/api/leagues/${leagueId}`, { method: "DELETE" });
 }
 
 export function finishLeague(leagueId: number): Promise<League> {

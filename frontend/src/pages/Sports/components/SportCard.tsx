@@ -8,7 +8,7 @@ type SportItem = (typeof SPORTS1)[number]
 
 export function SportCard({ sport, light }: { sport: SportItem; light: boolean }) {
   const navigate = useNavigate()
-  const { isAdmin } = useAuth()
+  const { user, isAdmin } = useAuth()
   const isAvailable = sport.id === 'football'
 
   return (
@@ -131,11 +131,20 @@ export function SportCard({ sport, light }: { sport: SportItem; light: boolean }
 
           {!isAdmin ? (
             <Button
-              onClick={isAvailable ? () => navigate(`/sports/${sport.id}`) : undefined}
+              onClick={
+                isAvailable
+                  ? () => navigate(user ? `/sports/${sport.id}` : '/leagues')
+                  : undefined
+              }
               disabled={!isAvailable}
               size="lg"
             >
-              {isAvailable ? (
+              {isAvailable && !user ? (
+                <>
+                  Açıq liqalara bax
+                  <ArrowRight size={18} />
+                </>
+              ) : isAvailable ? (
                 <>
                   {sport.name} bölməsinə keç
                   <ArrowRight size={18} />

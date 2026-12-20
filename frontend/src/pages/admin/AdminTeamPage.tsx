@@ -1,3 +1,4 @@
+import { BallLoader } from "../../components/BallLoader";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronRight, Users } from "lucide-react";
@@ -63,7 +64,7 @@ export function AdminTeamPage() {
 
   if (loading) {
     return (
-      <p className="py-16 text-center text-sm text-slate-500">Yüklənir...</p>
+      <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>
     );
   }
 

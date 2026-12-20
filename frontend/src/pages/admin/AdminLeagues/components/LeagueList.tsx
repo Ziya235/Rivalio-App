@@ -1,3 +1,4 @@
+import { BallLoader } from "../../../../components/BallLoader";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { inputClass } from "../../../../components/admin/AdminModal";
@@ -43,7 +44,7 @@ export function LeagueList({
       </div>
 
       {loading ? (
-        <p className="px-4 py-12 text-center text-sm text-slate-500">Yüklənir...</p>
+        <p className="px-4 py-12 text-center text-sm text-slate-500"><BallLoader /></p>
       ) : error ? (
         <p className="px-4 py-12 text-center text-sm text-rose-600">{error}</p>
       ) : filtered.length === 0 ? (

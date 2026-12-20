@@ -7,6 +7,7 @@ import {
   getOutgoingFriendRequests,
   acceptRequest,
   rejectRequest,
+  cancelRequest,
   getFriends,
   deleteFriend,
   getFriendStatus,
@@ -31,6 +32,7 @@ router.get("/requests/incoming", getIncomingFriendRequests);
 router.get("/requests/outgoing", getOutgoingFriendRequests);
 router.patch("/requests/:id/accept", acceptRequest);
 router.patch("/requests/:id/reject", rejectRequest);
+router.delete("/requests/:id", cancelRequest);
 router.delete("/:userId", deleteFriend);
 
 export default router;

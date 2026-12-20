@@ -7,6 +7,7 @@ import {
   Plus,
   Send,
   Swords,
+  Trash2,
   X,
 } from "lucide-react";
 import { Button, SelectField } from "../../../components/ui";
@@ -28,6 +29,7 @@ export function ChallengeTab({
   chReqTeamById,
   onCreate,
   onOpenTeam,
+  onClose,
   onCancelRequest,
   onPickTeam,
   onRequest,
@@ -44,6 +46,7 @@ export function ChallengeTab({
   chReqTeamById: Record<number, string>;
   onCreate: () => void;
   onOpenTeam: (id: number) => void;
+  onClose: (challengeId: number) => void;
   onCancelRequest: (requestId: number) => void;
   onPickTeam: (challengeId: number, teamId: string) => void;
   onRequest: (challengeId: number, teamId: string) => void;
@@ -147,6 +150,17 @@ export function ChallengeTab({
                           <p className={`text-sm mt-2 ${light ? "text-gray-500" : "text-white/50"}`}>{c.notes}</p>
                         ) : null}
                       </div>
+                      {isHost && c.status === "OPEN" ? (
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          disabled={busy}
+                          onClick={() => onClose(c.id)}
+                        >
+                          <Trash2 size={14} />
+                          Elanı sil
+                        </Button>
+                      ) : null}
                       {!isHost ? (
                         c.myRequest?.status === "PENDING" && c.myRequest.id ? (
                           <div className="flex flex-wrap items-center gap-2">

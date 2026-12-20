@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { errorMessage } from "../../api/errors";
 import { usersApi } from "../../api/people";
@@ -8,7 +8,7 @@ import { BottomSheet } from "../../components/BottomSheet";
 import { confirm } from "../../components/fields";
 import { ScrollScreen } from "../../components/Screen";
 import { ErrorState, LoadingView } from "../../components/states";
-import { Avatar, Button, Meta, Muted, Pill, Row, SectionTitle, Stat, TeamCrest, TextField, Title } from "../../components/ui";
+import { Avatar, Button, IconTile, Meta, Muted, Pill, Row, SectionTitle, Stat, TeamCrest, TextField, Title, type IconName } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { useDebouncedValue } from "../../hooks/timers";
@@ -18,7 +18,8 @@ import { cardShadow, ff, font, radius, spacing } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
 import type { UserSearchHit } from "../../types/player";
 import { fullName } from "../../utils/format";
-import { championshipPhase, PHASE_LABEL, PHASE_TONE, visibilityLabel } from "../../utils/status";
+import type { Visibility } from "../../types/common";
+import { championshipPhase, leaguePhase, PHASE_LABEL, PHASE_TONE, visibilityLabel, type CompetitionPhase } from "../../utils/status";
 
 export function TeamDetailScreen({ route, navigation }: RootScreenProps<"TeamDetail">) {
   const { teamId } = route.params;
@@ -88,46 +89,31 @@ export function TeamDetailScreen({ route, navigation }: RootScreenProps<"TeamDet
       <Muted style={{ marginTop: spacing.sm, textAlign: "center", fontSize: 12 }}>Bütün liqalar və çempionatlar üzrə statistika</Muted>
 
       {team.leagueMemberships.length > 0 ? (
-        <View style={{ marginTop: spacing.lg }}>
-          <Text style={styles.chipsLabel}>LİQALAR</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipsScroll}>
-            {team.leagueMemberships.map(({ league }) => (
-              <Pressable key={league.id} onPress={() => openCompetition("league", league.id)} accessibilityRole="button" accessibilityLabel={league.name} style={styles.chip}>
-                <Ionicons name="trophy-outline" size={13} color={c.textMuted} />
-                <Text style={styles.chipText} numberOfLines={1}>
-                  {league.name}
-                </Text>
-                <Pill label={visibilityLabel(league.visibility)} tone={league.visibility === "PUBLIC" ? "blue" : "violet"} />
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
+        <CompetitionSection
+          title="Liqalar"
+          items={team.leagueMemberships.map(({ league }) => ({
+            id: league.id,
+            name: league.name,
+            visibility: league.visibility,
+            phase: leaguePhase(league.status),
+          }))}
+          icon="trophy-outline"
+          onOpen={(id) => openCompetition("league", id)}
+        />
       ) : null}
 
       {team.championshipTeams.length > 0 ? (
-        <View style={{ marginTop: spacing.md }}>
-          <Text style={styles.chipsLabel}>ÇEMPİONATLAR</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipsScroll}>
-            {team.championshipTeams.map(({ championship }) => {
-              const phase = championshipPhase(championship.status);
-              return (
-                <Pressable
-                  key={championship.id}
-                  onPress={() => openCompetition("championship", championship.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={championship.name}
-                  style={styles.chip}
-                >
-                  <Ionicons name="medal-outline" size={13} color={c.textMuted} />
-                  <Text style={styles.chipText} numberOfLines={1}>
-                    {championship.name}
-                  </Text>
-                  <Pill label={PHASE_LABEL[phase]} tone={PHASE_TONE[phase]} />
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+        <CompetitionSection
+          title="Çempionatlar"
+          items={team.championshipTeams.map(({ championship }) => ({
+            id: championship.id,
+            name: championship.name,
+            visibility: championship.visibility,
+            phase: championshipPhase(championship.status),
+          }))}
+          icon="medal-outline"
+          onOpen={(id) => openCompetition("championship", id)}
+        />
       ) : null}
 
       {isCaptain ? (
@@ -178,6 +164,76 @@ export function TeamDetailScreen({ route, navigation }: RootScreenProps<"TeamDet
 
       <InvitePlayerSheet visible={inviteOpen} teamId={teamId} onClose={() => setInviteOpen(false)} />
     </ScrollScreen>
+  );
+}
+
+const COLLAPSED_COUNT = 3;
+
+type CompetitionItem = { id: number; name: string; visibility: Visibility; phase: CompetitionPhase };
+
+/**
+ * A team's leagues or championships as a vertical list (a long horizontal chip
+ * row was hard to scan). Shows the first few and expands on demand.
+ */
+function CompetitionSection({
+  title,
+  items,
+  icon,
+  onOpen,
+}: {
+  title: string;
+  items: CompetitionItem[];
+  icon: IconName;
+  onOpen: (id: number) => void;
+}) {
+  const { c } = useTheme();
+  const styles = useStyles();
+  const [expanded, setExpanded] = useState(false);
+  const visible = expanded ? items : items.slice(0, COLLAPSED_COUNT);
+  const hidden = items.length - COLLAPSED_COUNT;
+
+  return (
+    <>
+      <SectionTitle count={items.length}>{title}</SectionTitle>
+      <View style={styles.list}>
+        {visible.map((item, index) => (
+          <Pressable
+            key={item.id}
+            onPress={() => onOpen(item.id)}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.name}, ${visibilityLabel(item.visibility)}, ${PHASE_LABEL[item.phase]}`}
+            style={({ pressed }) => [styles.compRow, index > 0 && styles.playerBorder, pressed && { opacity: 0.7 }]}
+          >
+            <IconTile icon={icon} tone={PHASE_TONE[item.phase]} size={36} />
+            <View style={styles.compBody}>
+              <Text style={styles.compName} numberOfLines={1}>
+                {item.name}
+              </Text>
+              <View style={styles.compPills}>
+                <Pill
+                  label={visibilityLabel(item.visibility)}
+                  tone={item.visibility === "PUBLIC" ? "blue" : "violet"}
+                  icon={item.visibility === "PUBLIC" ? "globe-outline" : "lock-closed"}
+                />
+                <Pill label={PHASE_LABEL[item.phase]} tone={PHASE_TONE[item.phase]} />
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={17} color={c.textFaint} />
+          </Pressable>
+        ))}
+        {hidden > 0 ? (
+          <Pressable
+            onPress={() => setExpanded((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded }}
+            style={[styles.more, styles.playerBorder]}
+          >
+            <Text style={styles.moreText}>{expanded ? "Daha az göstər" : `Hamısını göstər (${items.length})`}</Text>
+            <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={15} color={c.brandInk} />
+          </Pressable>
+        ) : null}
+      </View>
+    </>
   );
 }
 
@@ -288,22 +344,20 @@ const useStyles = makeStyles((c) => ({
   metaText: { fontSize: 12.5, fontFamily: ff.regular, color: c.textMuted },
   captain: { fontFamily: ff.bold, color: c.brandInk },
   desc: { fontSize: font.sm, fontFamily: ff.regular, color: c.text, textAlign: "center", lineHeight: 19 },
-  chipsLabel: { fontFamily: ff.bold, fontSize: 11, letterSpacing: 1.2, color: c.textFaint, marginBottom: 8 },
-  chipsScroll: { marginHorizontal: -spacing.lg },
-  chips: { gap: 8, paddingHorizontal: spacing.lg },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    height: 36,
-    paddingLeft: 12,
-    paddingRight: 6,
-    borderRadius: radius.pill,
+  list: {
+    borderRadius: radius.lg,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: c.borderStrong,
-    maxWidth: 280,
+    borderColor: c.border,
+    paddingHorizontal: 14,
+    ...cardShadow(c),
   },
-  chipText: { fontFamily: ff.semibold, fontSize: 12.5, color: c.ink, flexShrink: 1 },
+  compRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
+  compBody: { flex: 1, gap: 6 },
+  compName: { fontSize: 14, fontFamily: ff.bold, color: c.ink },
+  compPills: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  more: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 46 },
+  moreText: { fontFamily: ff.semibold, fontSize: 13, color: c.brandInk },
   inviteCard: {
     marginTop: spacing.lg,
     padding: spacing.lg,

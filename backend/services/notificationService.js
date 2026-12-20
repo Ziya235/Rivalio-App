@@ -82,7 +82,7 @@ async function extrasForNotification(notification) {
       select: { id: true, status: true },
     });
     return {
-      friendRequestStatus: request?.status ?? "PENDING",
+      friendRequestStatus: request?.status ?? null,
     };
   }
 
@@ -92,7 +92,7 @@ async function extrasForNotification(notification) {
       select: championshipInviteSelect,
     });
     return {
-      championshipInviteStatus: invite?.status ?? "PENDING",
+      championshipInviteStatus: invite?.status ?? null,
       championshipInvite: invite,
     };
   }
@@ -103,7 +103,7 @@ async function extrasForNotification(notification) {
       select: leagueInviteSelect,
     });
     return {
-      leagueInviteStatus: invite?.status ?? "PENDING",
+      leagueInviteStatus: invite?.status ?? null,
       leagueInvite: invite,
     };
   }
@@ -114,7 +114,7 @@ async function extrasForNotification(notification) {
       select: joinRequestSelect,
     });
     return {
-      joinRequestStatus: request?.status ?? "PENDING",
+      joinRequestStatus: request?.status ?? null,
       joinRequest: request,
     };
   }
@@ -125,7 +125,7 @@ async function extrasForNotification(notification) {
       select: championshipJoinRequestSelect,
     });
     return {
-      championshipJoinRequestStatus: request?.status ?? "PENDING",
+      championshipJoinRequestStatus: request?.status ?? null,
       championshipJoinRequest: request,
     };
   }
@@ -165,16 +165,21 @@ export const createNotification = async ({
   return formatted;
 };
 
-export const markFriendRequestNotificationsRead = async (userId, requestId) => {
+/**
+ * Call after an invite/request was answered: marks its notifications read and
+ * tells the user's open clients to reload them, so the answer buttons go away
+ * wherever the answer was given.
+ */
+export const markEntityNotificationsRead = async (userId, type, entityId) => {
   await prisma.notification.updateMany({
-    where: {
-      userId,
-      type: "FRIEND_REQUEST",
-      entityId: String(requestId),
-    },
+    where: { userId, type, entityId: String(entityId) },
     data: { isRead: true },
   });
+  emitToUser(userId, "notifications_changed", {});
 };
+
+export const markFriendRequestNotificationsRead = (userId, requestId) =>
+  markEntityNotificationsRead(userId, "FRIEND_REQUEST", requestId);
 
 const NOT_MESSAGE_TYPE = { not: "NEW_MESSAGE" };
 

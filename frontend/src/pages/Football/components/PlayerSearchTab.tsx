@@ -6,6 +6,7 @@ import {
   MapPin,
   Plus,
   Send,
+  Trash2,
   UserPlus,
   X,
 } from "lucide-react";
@@ -26,6 +27,7 @@ export function PlayerSearchTab({
   respondingId,
   onCreate,
   onOpenTeam,
+  onClose,
   onCancelRequest,
   onJoin,
   onRespond,
@@ -40,6 +42,7 @@ export function PlayerSearchTab({
   respondingId: number | null;
   onCreate: () => void;
   onOpenTeam: (id: number) => void;
+  onClose: (searchId: number) => void;
   onCancelRequest: (requestId: number) => void;
   onJoin: (searchId: number) => void;
   onRespond: (requestId: number, action: "accept" | "reject") => void;
@@ -130,6 +133,19 @@ export function PlayerSearchTab({
                           <p className={`text-sm mt-2 ${light ? "text-gray-500" : "text-white/50"}`}>{s.notes}</p>
                         ) : null}
                       </div>
+                      {(s.hostTeam.captainId === userId ||
+                        s.createdById === userId) &&
+                      s.status === "OPEN" ? (
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          disabled={busy}
+                          onClick={() => onClose(s.id)}
+                        >
+                          <Trash2 size={14} />
+                          Elanı sil
+                        </Button>
+                      ) : null}
                       {!(
                         s.hostTeam.captainId === userId ||
                         s.hostTeam.captain?.username === username

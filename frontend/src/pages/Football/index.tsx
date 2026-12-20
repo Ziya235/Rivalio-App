@@ -1,3 +1,4 @@
+import { BallLoader } from "../../components/BallLoader";
 import {
   useCallback,
   useEffect,
@@ -33,7 +34,9 @@ import {
   fetchPlayerSearches,
   requestChallenge,
   requestJoinPlayerSearch,
+  cancelChallenge,
   cancelChallengeRequest,
+  cancelPlayerSearch,
   cancelPlayerSearchRequest,
   respondChallengeRequest,
   respondPlayerSearchRequest,
@@ -387,6 +390,20 @@ export default function FootballPage() {
     }
   };
 
+  const onCloseListing = async (close: () => Promise<unknown>) => {
+    if (!window.confirm("Elan silinsin? Gözləyən sorğular ləğv olunacaq.")) return;
+    setBusy(true);
+    try {
+      await close();
+      toast.success("Elan silindi");
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Xəta");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onJoinPlayerSearch = (searchId: number) => {
     setBusy(true);
     void requestJoinPlayerSearch(searchId)
@@ -492,7 +509,7 @@ export default function FootballPage() {
         />
 
         {loading ? (
-          <p className={`text-center py-16 ${light ? "text-gray-400" : "text-white/40"}`}>Yüklənir...</p>
+          <p className={`text-center py-16 ${light ? "text-gray-400" : "text-white/40"}`}><BallLoader /></p>
         ) : error ? (
           <p className="text-rose-400 text-center py-16">{error}</p>
         ) : null}
@@ -519,6 +536,7 @@ export default function FootballPage() {
             respondingId={respondingId}
             onCreate={() => setModal("playerSearch")}
             onOpenTeam={(id) => navigate(`/teams/${id}`)}
+            onClose={(id) => void onCloseListing(() => cancelPlayerSearch(id))}
             onCancelRequest={(id) => void onCancelPlayerSearchRequest(id)}
             onJoin={onJoinPlayerSearch}
             onRespond={onRespondPlayerSearch}
@@ -538,6 +556,7 @@ export default function FootballPage() {
             chReqTeamById={chReqTeamById}
             onCreate={() => setModal("challenge")}
             onOpenTeam={(id) => navigate(`/teams/${id}`)}
+            onClose={(id) => void onCloseListing(() => cancelChallenge(id))}
             onCancelRequest={(id) => void onCancelChallengeRequest(id)}
             onPickTeam={(challengeId, teamId) =>
               setChReqTeamById((prev) => ({ ...prev, [challengeId]: teamId }))

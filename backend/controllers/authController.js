@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import { prisma } from "../config/db.js";
 import { generateToken } from "../utils/generateToken.js";
 import { getUserLeagueStats } from "../utils/leagueStats.js";
+import { cleanText, isValidEmail } from "../utils/validation.js";
 
 const ADMIN_DEFAULT_PERMISSIONS = [
   {
@@ -74,8 +75,6 @@ export const register = async (req, res) => {
   try {
     const {
       username,
-      firstName,
-      lastName,
       email,
       password,
       dateOfBirth,
@@ -85,6 +84,8 @@ export const register = async (req, res) => {
       school,
       role,
     } = req.body;
+    const firstName = cleanText(req.body.firstName);
+    const lastName = cleanText(req.body.lastName);
 
     const birthDateRaw = dateOfBirth || dob;
 
@@ -136,7 +137,14 @@ export const register = async (req, res) => {
 
     const userRole = role === "ADMIN" ? "ADMIN" : "USER";
 
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = String(email).toLowerCase().trim();
+
+    if (!isValidEmail(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email address",
+      });
+    }
 
     const existingUser = await prisma.user.findFirst({
       where: {
@@ -163,8 +171,8 @@ export const register = async (req, res) => {
       const user = await tx.user.create({
         data: {
           username: normalizedUsername,
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
+          firstName,
+          lastName,
           email: normalizedEmail,
           passwordHash,
           dateOfBirth: parsedDateOfBirth,
@@ -323,8 +331,6 @@ export const updateProfile = async (req, res) => {
   try {
     const {
       username,
-      firstName,
-      lastName,
       email,
       dateOfBirth,
       dob,
@@ -333,6 +339,8 @@ export const updateProfile = async (req, res) => {
       school,
       image,
     } = req.body;
+    const firstName = cleanText(req.body.firstName);
+    const lastName = cleanText(req.body.lastName);
 
     const birthDateRaw = dateOfBirth || dob;
 
@@ -371,6 +379,13 @@ export const updateProfile = async (req, res) => {
     const normalizedEmail = String(email).toLowerCase().trim();
     const userId = req.user.id;
 
+    if (!isValidEmail(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email address",
+      });
+    }
+
     const conflict = await prisma.user.findFirst({
       where: {
         OR: [{ email: normalizedEmail }, { username: normalizedUsername }],
@@ -395,8 +410,8 @@ export const updateProfile = async (req, res) => {
       where: { id: userId },
       data: {
         username: normalizedUsername,
-        firstName: String(firstName).trim(),
-        lastName: String(lastName).trim(),
+        firstName,
+        lastName,
         email: normalizedEmail,
         dateOfBirth: parsedDateOfBirth,
         bio: optionalText(bio),

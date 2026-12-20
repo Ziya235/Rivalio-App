@@ -1,3 +1,4 @@
+import { BallLoader } from "../BallLoader";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -68,7 +69,7 @@ export function AdminLayout() {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F3F4F6] text-slate-500">
-        Yüklənir...
+        <BallLoader />
       </div>
     );
   }

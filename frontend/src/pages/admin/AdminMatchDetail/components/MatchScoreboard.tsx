@@ -2,6 +2,7 @@ import { Flag, Radio } from "lucide-react";
 import type { MatchClockView } from "../../../../lib/matchClock";
 import type { Match } from "../../../../types/match";
 import { STATUS_LABEL } from "../constants";
+import { penaltyWinnerName } from "../../../../lib/playoff";
 import { formatKickoff } from "../helpers";
 import { TeamMark } from "./TeamMark";
 
@@ -13,6 +14,7 @@ export function MatchScoreboard({
   clock: MatchClockView | null;
 }) {
   const liveClock = match.status === "LIVE" && clock ? clock.label : null;
+  const penaltyWinner = penaltyWinnerName(match);
 
   return (
     <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white shadow-sm">
@@ -51,6 +53,11 @@ export function MatchScoreboard({
           </p>
           {liveClock != null ? (
             <p className="mt-2 text-lg font-bold tabular-nums text-rose-600">{liveClock}</p>
+          ) : null}
+          {penaltyWinner ? (
+            <p className="mt-2 text-sm font-semibold text-emerald-700">
+              Qalib: {penaltyWinner}
+            </p>
           ) : null}
           <p className="mt-2 text-xs text-slate-400">{formatKickoff(match.scheduledAt)}</p>
         </div>

@@ -12,6 +12,7 @@ import {
   isLiveMatchExpired,
   isStageLocked,
   matchEditBlockReason,
+  resolveMatchWinner,
   toMs,
 } from "./matchEditPolicy.js";
 
@@ -19,9 +20,10 @@ export { MATCH_CLOCK_MAX_MINUTES, MATCH_CLOCK_MAX_MS };
 export { championshipWinnerId } from "./matchEditPolicy.js";
 
 export class MatchClockError extends Error {
-  constructor(message, status = 400) {
+  constructor(message, status = 400, code = undefined) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -145,7 +147,13 @@ export function buildStatusUpdate(
       finishedAt: now,
       minute,
     };
-    const winnerTeamId = championshipWinnerId(existing, homeScore, awayScore);
+    const { winnerTeamId, error, code } = resolveMatchWinner(
+      existing,
+      homeScore,
+      awayScore,
+      scores.winnerTeamId,
+    );
+    if (error) throw new MatchClockError(error, 400, code);
     if (winnerTeamId !== undefined) data.winnerTeamId = winnerTeamId;
     return data;
   }
@@ -191,6 +199,8 @@ export async function persistIfClockExpired(match, now = new Date()) {
     return { changed: false, championshipFinished: false };
   }
 
+  // A drawn playoff match still auto-finishes, without a winner: the admin then
+  // picks one (PATCH winnerTeamId) and the bracket advances from there.
   const startedMs = toMs(match.startedAt);
   const finishedAt =
     startedMs != null
