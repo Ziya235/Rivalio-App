@@ -492,7 +492,7 @@ export default function FootballPage() {
           <div>
             <h1 className="font-display text-h1 text-primary">Futbol</h1>
             <p className="mt-1 text-secondary">
-              Komandan, oyunçu axtarışı, oyun təklifləri, liqalar və çempionatlar
+              Komandan, liqalar, çempionatlar, oyunçu axtarışı və oyun təklifləri
             </p>
           </div>
           <UserSearch />
