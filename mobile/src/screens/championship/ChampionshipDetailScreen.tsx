@@ -6,6 +6,7 @@ import { ScrollScreen } from "../../components/Screen";
 import { ErrorState, LoadingView } from "../../components/states";
 import { useNow, usePolling } from "../../hooks/timers";
 import { useQuery } from "../../hooks/useQuery";
+import { useReloadOnFocus } from "../../hooks/useReloadOnFocus";
 import type { RootScreenProps } from "../../navigation/types";
 import { spacing } from "../../theme";
 import type { Match } from "../../types/match";
@@ -44,6 +45,7 @@ export function ChampionshipDetailScreen({ route, navigation }: RootScreenProps<
     void stats.reload();
   }, [champ, standings, matches, stats]);
   usePolling(reloadAll, hasLive);
+  useReloadOnFocus(reloadAll);
 
   const myTeamIds = useMemo(() => new Set((champ.data?.myTeams ?? []).map((t) => t.id)), [champ.data]);
   const tabs = useMemo(() => (champ.data ? championshipTabs(champ.data) : []), [champ.data]);

@@ -27,6 +27,41 @@ export function personName(person?: {
   return full || person.username || "İstifadəçi";
 }
 
+/**
+ * Team invites are shown both to the captain who got them and to the admin who
+ * sent them. A captain may lead several teams, so the team is always named.
+ */
+function inviteParts(
+  actor: string,
+  viewerId: number,
+  status: string | null | undefined,
+  team: { name: string; captainId: number } | null | undefined,
+  competition: string,
+  [inKind, toKind]: [string, string],
+): MessagePart[] {
+  if (!team) {
+    return [strong(actor), plain(" sizi "), strong(competition), plain(` ${inKind} iştirak etməyə dəvət etdi.`)];
+  }
+  const forCaptain = viewerId === team.captainId;
+  if (status === "ACCEPTED" || status === "REJECTED") {
+    const verb = status === "ACCEPTED" ? "qəbul" : "rədd";
+    return forCaptain
+      ? [strong(team.name), plain(" komandanız üçün "), strong(competition), plain(` ${toKind} dəvəti ${verb} etdiniz.`)]
+      : [strong(team.name), plain(" komandası "), strong(competition), plain(` ${inKind} iştirak dəvətinizi ${verb} etdi.`)];
+  }
+  if (status === "CANCELLED") {
+    return [strong(team.name), plain(" komandasının "), strong(competition), plain(` ${toKind} dəvəti ləğv edildi.`)];
+  }
+  return [
+    strong(actor),
+    plain(" "),
+    strong(team.name),
+    plain(" komandanızı "),
+    strong(competition),
+    plain(` ${inKind} iştirak etməyə dəvət etdi.`),
+  ];
+}
+
 export function notificationParts(notification: AppNotification): MessagePart[] {
   const actor = personName(notification.actor);
 
@@ -61,59 +96,12 @@ export function notificationParts(notification: AppNotification): MessagePart[] 
     "Komanda";
 
   if (notification.type === "CHAMPIONSHIP_INVITE") {
-    if (notification.championshipInviteStatus === "ACCEPTED") {
-      return [
-        strong(teamName),
-        plain(" komandası "),
-        strong(champName),
-        plain(" çempionatında iştirak dəvətinizi qəbul etdi."),
-      ];
-    }
-    if (notification.championshipInviteStatus === "REJECTED") {
-      return [
-        strong(teamName),
-        plain(" komandası "),
-        strong(champName),
-        plain(" çempionatında iştirak dəvətinizi rədd etdi."),
-      ];
-    }
-    if (notification.championshipInviteStatus === "CANCELLED") {
-      return [strong(actor), plain(` ${champName} dəvəti ləğv edildi`)];
-    }
-    return [
-      strong(actor),
-      plain(" sizi "),
-      strong(champName),
-      plain(" çempionatında iştirak etməyə dəvət etdi."),
-    ];
+    const invite = notification.championshipInvite;
+    return inviteParts(actor, notification.userId, notification.championshipInviteStatus, invite?.team, champName, ["çempionatında", "çempionatına"]);
   }
-
   if (notification.type === "LEAGUE_INVITE") {
-    if (notification.leagueInviteStatus === "ACCEPTED") {
-      return [
-        strong(leagueTeamName),
-        plain(" komandası "),
-        strong(leagueName),
-        plain(" liqasında iştirak dəvətinizi qəbul etdi."),
-      ];
-    }
-    if (notification.leagueInviteStatus === "REJECTED") {
-      return [
-        strong(leagueTeamName),
-        plain(" komandası "),
-        strong(leagueName),
-        plain(" liqasında iştirak dəvətinizi rədd etdi."),
-      ];
-    }
-    if (notification.leagueInviteStatus === "CANCELLED") {
-      return [strong(actor), plain(` ${leagueName} dəvəti ləğv edildi`)];
-    }
-    return [
-      strong(actor),
-      plain(" sizi "),
-      strong(leagueName),
-      plain(" liqasında iştirak etməyə dəvət etdi."),
-    ];
+    const invite = notification.leagueInvite;
+    return inviteParts(actor, notification.userId, notification.leagueInviteStatus, invite?.team, leagueName, ["liqasında", "liqasına"]);
   }
 
   if (notification.type === "JOIN_REQUEST") {

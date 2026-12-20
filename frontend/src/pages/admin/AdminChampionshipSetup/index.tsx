@@ -82,6 +82,8 @@ export function AdminChampionshipSetupPage() {
 
   const [tieGroups, setTieGroups] = useState<PlayoffTieGroup[] | null>(null);
   const [tieOrders, setTieOrders] = useState<Record<string, number[]>>({});
+  // Ties already settled in this attempt, sent again with each new answer.
+  const [settledTies, setSettledTies] = useState<number[][]>([]);
 
   const [groupsModalOpen, setGroupsModalOpen] = useState(false);
   const [addTeamModalOpen, setAddTeamModalOpen] = useState(false);
@@ -403,7 +405,7 @@ export function AdminChampionshipSetupPage() {
     });
   };
 
-  const handleStartPlayoff = (playoffOnly = false, tieBreakTeamIds?: number[]) => {
+  const handleStartPlayoff = (playoffOnly = false, tieBreakOrders?: number[][]) => {
     if (playoffOnly && pendingInvites.length > 0) {
       setActionError(
         "Gözləyən dəvətlər var. Əvvəlcə dəvətlər qəbul olunmalı və ya ləğv edilməlidir.",
@@ -413,15 +415,16 @@ export function AdminChampionshipSetupPage() {
     const msg = playoffOnly
       ? "Playoff mərhələsini başlatmaq istəyirsiniz? Komanda sayına uyğun cədvəl yaradılacaq."
       : "Qrup mərhələsini bitirib playoff başlatmaq istəyirsiniz?";
-    if (!tieBreakTeamIds && !window.confirm(msg)) return;
+    if (!tieBreakOrders && !window.confirm(msg)) return;
     void runAction(async () => {
       try {
-        await startPlayoff(championshipId, { playoffOnly, tieBreakTeamIds });
+        await startPlayoff(championshipId, { playoffOnly, tieBreakOrders });
         setTieGroups(null);
         await load();
       } catch (err) {
         if (err instanceof ChampApiError && err.code === "PLAYOFF_TIE" && err.ties?.length) {
           setTieGroups(err.ties);
+          setSettledTies(tieBreakOrders ?? []);
           setTieOrders(
             Object.fromEntries(
               err.ties.map((g) => [g.id, g.teams.map((t) => t.teamId)]),
@@ -437,8 +440,8 @@ export function AdminChampionshipSetupPage() {
 
   const submitTieBreak = () => {
     if (!tieGroups) return;
-    const ids = tieGroups.flatMap((g) => tieOrders[g.id] ?? g.teams.map((t) => t.teamId));
-    handleStartPlayoff(false, ids);
+    const orders = tieGroups.map((g) => tieOrders[g.id] ?? g.teams.map((t) => t.teamId));
+    handleStartPlayoff(false, [...settledTies, ...orders]);
   };
 
   const moveTieTeam = (groupId: string, index: number, dir: -1 | 1) => {

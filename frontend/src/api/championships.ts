@@ -400,7 +400,7 @@ export function fetchChampionshipStandings(
 
 export function startPlayoff(
   championshipId: number,
-  payload?: { playoffOnly?: boolean; tieBreakTeamIds?: number[] },
+  payload?: { playoffOnly?: boolean; tieBreakOrders?: number[][] },
 ): Promise<{
   qualifiedTeamIds: number[];
   matches: Match[];

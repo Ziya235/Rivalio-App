@@ -1,5 +1,6 @@
 import { ChevronRight, Pencil, Radio } from "lucide-react";
 import { livePlayingMinute } from "../../../../lib/matchClock";
+import { penaltyWinnerName } from "../../../../lib/playoff";
 import type { Match } from "../../../../types/match";
 import { MATCH_STATUS_LABEL } from "../constants";
 import { canEditSchedule, formatCompactWhen, isFixtureReady, matchStatusClass } from "../helpers";
@@ -25,6 +26,7 @@ export function FixtureRow({
 }) {
   const ready = isFixtureReady(match);
   const editable = allowSchedule && canEditSchedule(match);
+  const pickedWinner = penaltyWinnerName(match);
   const minute = livePlayingMinute(match, nowMs);
 
   return (
@@ -43,6 +45,11 @@ export function FixtureRow({
           }`}
         >
           {scoreLabel(match)}
+          {pickedWinner ? (
+            <span className="mt-0.5 block max-w-[7rem] truncate text-[10px] font-semibold text-lime-700">
+              Qalib: {pickedWinner}
+            </span>
+          ) : null}
           {minute != null ? (
             <span className="mt-0.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-rose-600">
               <Radio className="h-3 w-3 animate-pulse" />

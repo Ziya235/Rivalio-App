@@ -57,6 +57,25 @@ export function monthName(index: number): string {
   return AZ_MONTHS[index] ?? "";
 }
 
+const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+export function isSameDay(a: string, b: string): boolean {
+  const left = parse(a);
+  const right = parse(b);
+  return left != null && right != null && dayStart(left) === dayStart(right);
+}
+
+/** Chat day separator: "Bu gün", "Dünən", "18 dekabr", "18 dekabr 2025". */
+export function formatChatDay(iso: string): string {
+  const d = parse(iso);
+  if (!d) return "";
+  const now = new Date();
+  const days = Math.round((dayStart(now) - dayStart(d)) / 86_400_000);
+  if (days === 0) return "Bu gün";
+  if (days === 1) return "Dünən";
+  return d.getFullYear() === now.getFullYear() ? formatDayMonth(d) : `${formatDayMonth(d)} ${d.getFullYear()}`;
+}
+
 /** "5 dəq əvvəl" style relative time for notifications / chat. */
 export function formatRelative(iso: string | null | undefined): string {
   const d = parse(iso);

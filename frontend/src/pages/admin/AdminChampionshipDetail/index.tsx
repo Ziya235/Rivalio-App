@@ -70,6 +70,8 @@ export function AdminChampionshipDetailPage() {
   const [modalError, setModalError] = useState<string | null>(null);
   const [tieGroups, setTieGroups] = useState<PlayoffTieGroup[] | null>(null);
   const [tieOrders, setTieOrders] = useState<Record<string, number[]>>({});
+  // Ties already settled in this attempt, sent again with each new answer.
+  const [settledTies, setSettledTies] = useState<number[][]>([]);
 
   const readOnly = championship ? championshipPhase(championship.status) === "FINISHED" : false;
   const tabs = MANAGEMENT_TABS.filter(
@@ -146,13 +148,13 @@ export function AdminChampionshipDetailPage() {
       .finally(() => setBusy(false));
   };
 
-  const handleStartPlayoff = (tieBreakTeamIds?: number[]) => {
-    if (!tieBreakTeamIds && !window.confirm("Qrup mərhələsini bitirib playoff başlatmaq istəyirsiniz?")) {
+  const handleStartPlayoff = (tieBreakOrders?: number[][]) => {
+    if (!tieBreakOrders && !window.confirm("Qrup mərhələsini bitirib playoff başlatmaq istəyirsiniz?")) {
       return;
     }
     setBusy(true);
     setActionError(null);
-    void startPlayoff(championshipId, { playoffOnly: false, tieBreakTeamIds })
+    void startPlayoff(championshipId, { playoffOnly: false, tieBreakOrders })
       .then(async () => {
         setTieGroups(null);
         await load({ silent: true });
@@ -161,6 +163,7 @@ export function AdminChampionshipDetailPage() {
       .catch((err: unknown) => {
         if (err instanceof ChampApiError && err.code === "PLAYOFF_TIE" && err.ties?.length) {
           setTieGroups(err.ties);
+          setSettledTies(tieBreakOrders ?? []);
           setTieOrders(
             Object.fromEntries(err.ties.map((group) => [group.id, group.teams.map((team) => team.teamId)])),
           );
@@ -174,10 +177,10 @@ export function AdminChampionshipDetailPage() {
 
   const submitTieBreak = () => {
     if (!tieGroups) return;
-    const ids = tieGroups.flatMap(
+    const orders = tieGroups.map(
       (group) => tieOrders[group.id] ?? group.teams.map((team) => team.teamId),
     );
-    handleStartPlayoff(ids);
+    handleStartPlayoff([...settledTies, ...orders]);
   };
 
   const moveTieTeam = (groupId: string, index: number, dir: -1 | 1) => {

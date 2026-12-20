@@ -13,6 +13,7 @@ import type { RootScreenProps } from "../../navigation/types";
 import { ff, font, spacing } from "../../theme";
 import { makeStyles, ThemeOverride, useTheme } from "../../theme/ThemeContext";
 import { toDateOnly } from "../../utils/format";
+import { EMAIL_ERROR, isValidEmail } from "../../utils/validation";
 import { PitchBackdrop } from "./LoginScreen";
 
 // Same rule as backend/controllers/authController.js
@@ -45,13 +46,14 @@ function RegisterContent({ navigation }: RootScreenProps<"Register">) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const emailValid = isValidEmail(email.trim());
   const usernameValid = USERNAME_REGEX.test(username);
   const passwordsMatch = !confirmPass || password === confirmPass;
   const step1Valid =
     usernameValid &&
     firstName.trim() &&
     lastName.trim() &&
-    email.trim() &&
+    emailValid &&
     password.length >= 6 &&
     password === confirmPass &&
     dob != null;
@@ -134,6 +136,7 @@ function RegisterContent({ navigation }: RootScreenProps<"Register">) {
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
+              error={email.trim() && !emailValid ? EMAIL_ERROR : null}
             />
             <TextField
               label="Şifrə"

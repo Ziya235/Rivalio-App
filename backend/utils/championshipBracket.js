@@ -87,7 +87,7 @@ export function compareStandingStats(a, b) {
  * 3-group seeding: rank the three 1sts among themselves, then the three 2nds.
  * 1sts always occupy #1–#3; 2nds always occupy #4–#6.
  */
-export function rankThreeGroupPlayoffSeeds(winners, runnersUp, tieBreakTeamIds = []) {
+export function rankThreeGroupPlayoffSeeds(winners, runnersUp, tieOrders = []) {
   if (!Array.isArray(winners) || winners.length !== 3) {
     const error = new Error("3 qrup üçün üç 1-ci yer lazımdır");
     error.status = 400;
@@ -98,16 +98,15 @@ export function rankThreeGroupPlayoffSeeds(winners, runnersUp, tieBreakTeamIds =
     error.status = 400;
     throw error;
   }
-  const rankedWinners = assertResolvedTies(
-    winners,
-    "Qrup qalibləri (1-ci yerlər)",
-    tieBreakTeamIds,
-  );
-  const rankedRunners = assertResolvedTies(
-    runnersUp,
-    "İkinci yerlər",
-    tieBreakTeamIds,
-  );
+  const first = rankWithTieOrders(winners, tieOrders);
+  const second = rankWithTieOrders(runnersUp, tieOrders);
+  const ties = [
+    ...first.unresolved.map((t) => ({ title: "Qrup qalibləri (1-ci yerlər)", teams: t.teams })),
+    ...second.unresolved.map((t) => ({ title: "İkinci yerlər", teams: t.teams })),
+  ];
+  if (ties.length > 0) throw tiesError(ties);
+  const rankedWinners = first.ranked;
+  const rankedRunners = second.ranked;
   return [
     ...rankedWinners.map((team, index) => ({
       ...team,
@@ -151,7 +150,8 @@ function tiesError(groups) {
   error.status = 409;
   error.code = "PLAYOFF_TIE";
   error.ties = groups.map((g) => ({
-    id: g.title,
+    // The set of tied teams identifies a tie; titles may repeat.
+    id: g.teams.map((t) => t.teamId).sort((a, b) => a - b).join("-"),
     title: g.title,
     teams: g.teams.map((t) => ({
       teamId: t.teamId,
@@ -165,100 +165,72 @@ function tiesError(groups) {
   return error;
 }
 
-function tieError(title, teams) {
-  return tiesError([{ title, teams }]);
+/**
+ * Admin tie-break input: a list of orders (one per resolved tie), or a single
+ * flat order. Each tie is settled by the latest order that ranks all its teams,
+ * so a group tie and a later cross-group tie never override each other.
+ */
+function toTieOrders(raw) {
+  if (!Array.isArray(raw) || raw.length === 0) return [];
+  return Array.isArray(raw[0]) ? raw : [raw];
 }
 
-function tieIndex(teamId, tieBreakTeamIds) {
-  const i = (tieBreakTeamIds || []).indexOf(teamId);
-  return i === -1 ? Number.MAX_SAFE_INTEGER : i;
-}
-
-function compareWithTieBreak(a, b, tieBreakTeamIds) {
-  const stats = compareStandingStats(a, b);
-  if (stats !== 0) return stats;
-  return tieIndex(a.teamId, tieBreakTeamIds) - tieIndex(b.teamId, tieBreakTeamIds);
-}
-
-function collectStatTieGroups(sorted) {
-  const groups = [];
+/** Sorts by stats, then by the admin's orders. Ties left open are returned. */
+function rankWithTieOrders(list, rawOrders) {
+  const orders = toTieOrders(rawOrders);
+  const sorted = [...list].sort(compareStandingStats);
+  const ranked = [];
+  const unresolved = [];
   let i = 0;
   while (i < sorted.length) {
     let j = i + 1;
     while (j < sorted.length && compareStandingStats(sorted[i], sorted[j]) === 0) {
       j += 1;
     }
-    if (j - i > 1) groups.push(sorted.slice(i, j));
+    const tied = sorted.slice(i, j);
+    if (tied.length > 1) {
+      const order = orders.findLast((ids) =>
+        tied.every((t) => ids.includes(t.teamId)),
+      );
+      if (order) {
+        tied.sort((a, b) => order.indexOf(a.teamId) - order.indexOf(b.teamId));
+      } else {
+        unresolved.push({ start: i, teams: tied });
+      }
+    }
+    ranked.push(...tied);
     i = j;
   }
-  return groups;
-}
-
-function assertResolvedTies(list, title, tieBreakTeamIds) {
-  const sorted = [...list].sort((a, b) =>
-    compareWithTieBreak(a, b, tieBreakTeamIds),
-  );
-  const unresolved = collectStatTieGroups(sorted).filter((group) => {
-    const indexes = group.map((t) => tieIndex(t.teamId, tieBreakTeamIds));
-    const unique = new Set(indexes);
-    return unique.size < group.length || indexes.some((i) => i === Number.MAX_SAFE_INTEGER);
-  });
-  if (unresolved.length > 0) {
-    throw tiesError(unresolved.map((group) => ({ title, teams: group })));
-  }
-  return sorted;
+  return { ranked, unresolved };
 }
 
 /**
- * Pick group 1st and 2nd. Ties that affect those places require tie-break.
+ * Pick 1st and 2nd of every group. Ties that affect those places require a
+ * tie-break; all of them, with all their teams, are reported at once.
+ * @param {Array<{ groupName: string, standings: object[] }>} blocks
  */
-export function pickGroupTopTwo(standings, groupName, tieBreakTeamIds = []) {
-  if (!Array.isArray(standings) || standings.length < 2) {
-    const error = new Error(
-      `${groupName} üçün playoff-a keçmək üçün ən azı 2 komanda lazımdır`,
-    );
-    error.status = 400;
-    throw error;
-  }
-  const sorted = [...standings].sort((a, b) =>
-    compareWithTieBreak(a, b, tieBreakTeamIds),
-  );
-  for (let i = 0; i < Math.min(2, sorted.length - 1); i++) {
-    if (compareStandingStats(sorted[i], sorted[i + 1]) !== 0) continue;
-    const aIdx = tieIndex(sorted[i].teamId, tieBreakTeamIds);
-    const bIdx = tieIndex(sorted[i + 1].teamId, tieBreakTeamIds);
-    if (
-      aIdx === bIdx ||
-      aIdx === Number.MAX_SAFE_INTEGER ||
-      bIdx === Number.MAX_SAFE_INTEGER
-    ) {
-      throw tieError(
-        `${groupName} — 1-ci/2-ci yer`,
-        [sorted[i], sorted[i + 1]].map((t) => ({
-          ...t,
-          name: t.name || t.team?.name,
-        })),
+export function pickGroupsTopTwo(blocks, tieOrders = []) {
+  const ties = [];
+  const picks = blocks.map(({ groupName, standings }) => {
+    if (!Array.isArray(standings) || standings.length < 2) {
+      const error = new Error(
+        `${groupName} üçün playoff-a keçmək üçün ən azı 2 komanda lazımdır`,
       );
+      error.status = 400;
+      throw error;
     }
-  }
-  if (sorted.length > 2 && compareStandingStats(sorted[1], sorted[2]) === 0) {
-    const aIdx = tieIndex(sorted[1].teamId, tieBreakTeamIds);
-    const bIdx = tieIndex(sorted[2].teamId, tieBreakTeamIds);
-    if (
-      aIdx === bIdx ||
-      aIdx === Number.MAX_SAFE_INTEGER ||
-      bIdx === Number.MAX_SAFE_INTEGER
-    ) {
-      throw tieError(
-        `${groupName} — 2-ci yer üçün keçid`,
-        [sorted[1], sorted[2]].map((t) => ({
-          ...t,
-          name: t.name || t.team?.name,
-        })),
-      );
+    const { ranked, unresolved } = rankWithTieOrders(standings, tieOrders);
+    for (const tie of unresolved) {
+      if (tie.start > 1) continue;
+      ties.push({
+        title: `${groupName} — ${tie.start === 0 ? "1-ci/2-ci yer" : "2-ci yer üçün keçid"}`,
+        teams: tie.teams,
+      });
     }
-  }
-  return { first: sorted[0], second: sorted[1] };
+    return { first: ranked[0], second: ranked[1] };
+  });
+  if (ties.length > 0) throw tiesError(ties);
+  return picks;
 }
 
 function seedEntry(team, seed, label, extra = {}) {
@@ -315,7 +287,7 @@ function assertUniqueTeamIds(ids) {
  * Group-count playoff plan (2 → SF/Final, 3 → Prelim/SF/Final, 4 → QF/SF/Final).
  * @param {Array<{ letter: string, name: string, first: object, second: object }>} groups
  */
-export function buildGroupPlayoffPlan(groups, { tieBreakTeamIds = [] } = {}) {
+export function buildGroupPlayoffPlan(groups, { tieOrders = [] } = {}) {
   const n = groups.length;
   if (![2, 3, 4].includes(n)) {
     const error = new Error("Playoff 2, 3 və ya 4 qrup üçün avtomatik formalaşır");
@@ -439,7 +411,7 @@ export function buildGroupPlayoffPlan(groups, { tieBreakTeamIds = [] } = {}) {
       letter: g.letter,
       groupName: g.name,
     })),
-    tieBreakTeamIds,
+    tieOrders,
   );
 
   assertUniqueTeamIds(ranked.map((s) => s.teamId));

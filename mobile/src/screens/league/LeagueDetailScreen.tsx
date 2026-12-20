@@ -8,8 +8,10 @@ import { ScrollScreen } from "../../components/Screen";
 import { EmptyState, ErrorState, LoadingView } from "../../components/states";
 import { PlayerStatList, StandingsTable, type PlayerStatItem, type StandingItem } from "../../components/tables";
 import { Card, IconTile, Muted, Pill, Row, TeamCrest } from "../../components/ui";
+import { useAuth } from "../../context/AuthContext";
 import { useNow, usePolling } from "../../hooks/timers";
 import { useQuery } from "../../hooks/useQuery";
+import { useReloadOnFocus } from "../../hooks/useReloadOnFocus";
 import type { RootScreenProps } from "../../navigation/types";
 import { display, spacing } from "../../theme";
 import { makeStyles } from "../../theme/ThemeContext";
@@ -101,6 +103,8 @@ export function LeagueDetailScreen({ route, navigation }: RootScreenProps<"Leagu
   const { leagueId } = route.params;
   const [tab, setTab] = useState<LeagueTab>("standings");
   const styles = useStyles();
+  // Team and player profiles need an account; visitors get the league-only team page.
+  const guest = useAuth().status === "guest";
 
   const league = useQuery(`league:${leagueId}`, () => leaguesApi.get(leagueId));
   const canLoad = Boolean(league.data);
@@ -120,6 +124,7 @@ export function LeagueDetailScreen({ route, navigation }: RootScreenProps<"Leagu
     void players.reload();
   }, [standings, matches, players]);
   usePolling(reloadAll, hasLive);
+  useReloadOnFocus(reloadAll);
 
   const rounds = useMemo(() => buildRounds(matches.data ?? []), [matches.data]);
 
@@ -149,7 +154,7 @@ export function LeagueDetailScreen({ route, navigation }: RootScreenProps<"Leagu
           ) : (
             <StandingsTable
               rows={toStandingItems(standings.data.standings)}
-              onPressTeam={(teamId) => navigation.navigate("TeamDetail", { teamId })}
+              onPressTeam={(teamId) => (guest ? navigation.navigate("LeagueTeam", { leagueId, teamId }) : navigation.navigate("TeamDetail", { teamId }))}
             />
           )
         ) : null}
@@ -177,7 +182,7 @@ export function LeagueDetailScreen({ route, navigation }: RootScreenProps<"Leagu
               return rows.length === 0 ? (
                 <EmptyState icon="stats-chart-outline" title={EMPTY_STAT_TEXT[tab]} />
               ) : (
-                <PlayerStatList rows={rows} metric={tab} onPressPlayer={(playerId) => navigation.navigate("PlayerProfile", { playerId })} />
+                <PlayerStatList rows={rows} metric={tab} onPressPlayer={guest ? undefined : (playerId) => navigation.navigate("PlayerProfile", { playerId })} />
               );
             })()
           )

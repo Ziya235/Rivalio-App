@@ -13,6 +13,7 @@ import { Button, Card, IconTile, InfoBox, Pill, Row, TeamCrest, TextField, Title
 import { useCurrentUser } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { useQuery } from "../../hooks/useQuery";
+import { useReloadOnFocus } from "../../hooks/useReloadOnFocus";
 import { cardShadow, display, ff, font, radius, spacing, type Tone } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
 import type { Visibility } from "../../types/common";
@@ -60,6 +61,7 @@ export function AdminLeaguesScreen() {
   const [createOpen, setCreateOpen] = useState(false);
   const [search, setSearch] = useState("");
   const query = useQuery("admin:leagues", () => leaguesApi.list());
+  useReloadOnFocus(() => void query.reload());
   const leagues = useMemo(
     () => (query.data ?? []).filter((l) => l.sport.code === "FOOTBALL" && l.createdBy.id === user.id),
     [query.data, user.id],

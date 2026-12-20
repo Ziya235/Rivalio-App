@@ -246,7 +246,7 @@ export function TieBreakSheet({
   groups: PlayoffTieGroup[] | null;
   busy: boolean;
   onClose: () => void;
-  onSubmit: (orderedTeamIds: number[]) => void;
+  onSubmit: (orders: number[][]) => void;
 }) {
   const styles = useStyles();
   const [orders, setOrders] = useState<Record<string, number[]>>({});
@@ -277,7 +277,7 @@ export function TieBreakSheet({
           icon="play"
           loading={busy}
           style={{ flex: 1 }}
-          onPress={() => groups && onSubmit(groups.flatMap((g) => orders[g.id] ?? g.teams.map((t) => t.teamId)))}
+          onPress={() => groups && onSubmit(groups.map((g) => orders[g.id] ?? g.teams.map((t) => t.teamId)))}
         />
       }
     >
