@@ -1,4 +1,3 @@
-import { BallLoader } from "../../../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Medal, Trophy } from "lucide-react";
@@ -53,45 +52,30 @@ export function AdminChampionshipsPage() {
   return (
     <AdminPageShell
       title="Çempionatlar"
-      subtitle="Futbol çempionatlarını yaradın və qrup/playoff mərhələlərini idarə edin."
+      subtitle="Futbol çempionatlarını yarat və qrup/pley-off mərhələlərini idarə et."
       action={<CreateChampionshipButton onClick={() => setModalOpen(true)} />}
     >
-      <div className="mb-6 grid gap-4 sm:grid-cols-2">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:gap-4">
         <StatCard
+          loading={loading}
           label="Cəmi"
           value={stats.total}
           icon={<Medal className="h-4 w-4" />}
         />
         <StatCard
+          loading={loading}
           label="Davam edir"
           value={stats.active}
           icon={<Trophy className="h-4 w-4" />}
         />
       </div>
 
-      {loading ? (
-        <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>
-      ) : error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          {error}
-        </div>
-      ) : rows.length === 0 ? (
-        <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-          <Medal className="mb-4 h-10 w-10 text-slate-300" />
-          <p className="text-lg font-extrabold text-ink">Çempionat yoxdur</p>
-          <p className="mt-2 max-w-sm text-sm text-slate-500">
-            İlk çempionatı yaradıb komandaları və qrupları qurun.
-          </p>
-          <div className="mt-6">
-            <CreateChampionshipButton
-              onClick={() => setModalOpen(true)}
-              className=""
-            />
-          </div>
-        </div>
-      ) : (
-        <ChampionshipList rows={rows} />
-      )}
+      <ChampionshipList
+        rows={rows}
+        loading={loading}
+        error={error}
+        onCreate={() => setModalOpen(true)}
+      />
 
       <CreateChampionshipModal
         open={modalOpen}

@@ -9,6 +9,7 @@ import {
 } from "../../../../components/admin/AdminModal";
 import type { Match } from "../../../../types/match";
 import { minKickoffLocal } from "../helpers";
+import { DateInput } from "../../../../components/DateInput";
 
 export function ScheduleMatchModal({
   match,
@@ -50,14 +51,13 @@ export function ScheduleMatchModal({
     >
       <ModalForm id="schedule-match" onSubmit={onSubmit}>
         {match ? (
-          <p className="mb-3 text-sm font-semibold text-ink">
+          <p className="mb-3 text-sm font-semibold text-primary">
             {match.homeTeam.name} — {match.awayTeam.name}
           </p>
         ) : null}
         <Field label="Oyun vaxtı" required>
-          <input
-            type="datetime-local"
-            className={inputClass}
+          <DateInput
+            withTime
             value={scheduleAt}
             min={minKickoffLocal()}
             onChange={(event) => onChangeAt(event.target.value)}
@@ -73,7 +73,7 @@ export function ScheduleMatchModal({
             required
           />
         </Field>
-        {error ? <p className="text-sm font-medium text-rose-600">{error}</p> : null}
+        {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
       </ModalForm>
     </AdminModal>
   );

@@ -1,31 +1,57 @@
-import { BallLoader } from '../../../components/BallLoader'
-import { Badge } from '../../../components/ui'
 import { userFacingChampLabel } from '../../../lib/championshipUi'
 import type { ChampionshipListItem } from '../../../types/championship'
 import { TeamLogo } from './TeamLogo'
+import { VisibilityBadge } from '../../../components/CompetitionBadges'
+import { EmptyState } from '../../../components/ui'
+import { SkeletonTable } from '../../../components/Skeleton'
+import { buttonClass } from '../../../components/controls'
+import { Medal } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 export function ChampionshipsTab({
-  light,
   loading,
   error,
   items,
   onOpen,
+  own = true,
 }: {
-  light: boolean
   loading: boolean
   error: string | null
   items: ChampionshipListItem[]
   onOpen: (id: number) => void
+  /** false on another player's profile */
+  own?: boolean
 }) {
   if (loading) {
-    return <p className={`text-sm ${light ? 'text-gray-400' : 'text-white/40'}`}><BallLoader /></p>
+    return <SkeletonTable rows={4} />
   }
   if (error) {
-    return <p className="text-sm text-red-400">{error}</p>
+    return <p className="text-sm text-danger">{error}</p>
   }
 
   const publicItems = items.filter((c) => c.visibility !== 'PRIVATE')
   const privateItems = items.filter((c) => c.visibility === 'PRIVATE')
+
+  if (items.length === 0 && !own) {
+    return (
+      <EmptyState icon={<Medal />} title="Hələ çempionat yoxdur" text="Bu oyunçu hələ heç bir çempionatda oynamır." />
+    )
+  }
+
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        icon={<Medal />}
+        title="Hələ çempionatın yoxdur"
+        text="Komandan çempionata qoşulanda burada görünəcək."
+        action={
+          <Link to="/sports/football?tab=championships" className={buttonClass()}>
+            Çempionatlara bax
+          </Link>
+        }
+      />
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -34,7 +60,7 @@ export function ChampionshipsTab({
         { title: 'Özəl çempionatlar', list: privateItems },
       ].map(({ title, list }) => (
         <div key={title}>
-          <h3 className={`font-display text-xl font-700 mb-3 ${light ? 'text-gray-900' : 'text-white'}`}>
+          <h3 className="text-h3 mb-3 text-primary">
             {title}
           </h3>
           <div className="space-y-3">
@@ -43,30 +69,24 @@ export function ChampionshipsTab({
                 <button
                   type="button"
                   key={item.id}
-                  className={`w-full rounded-2xl p-4 flex items-center gap-3 text-left ${
-                    light
-                      ? 'bg-white/70 backdrop-blur-sm border border-gray-200 hover:shadow-md hover:-translate-y-0.5 transition-all'
-                      : 'bg-[#101017] card-border hover-card'
-                  }`}
+                  className="w-full rounded-lg p-4 flex items-center gap-3 text-left bg-surface-1 border border-default shadow-card hover-card"
                   onClick={() => onOpen(item.id)}
                 >
-                  <TeamLogo src={item.logo} name={item.name} light={light} size="sm" />
+                  <TeamLogo src={item.logo} name={item.name} size="sm" />
                   <div className="flex-1 min-w-0">
-                    <div className={`font-medium truncate ${light ? 'text-gray-900' : 'text-white'}`}>
+                    <div className="font-medium truncate text-primary">
                       {item.name}
                     </div>
-                    <div className={`text-xs ${light ? 'text-gray-400' : 'text-white/40'}`}>
+                    <div className="text-xs text-tertiary">
                       {userFacingChampLabel(item.status)}
                       {item.teamCount != null ? ` · ${item.teamCount} komanda` : ''}
                     </div>
                   </div>
-                  <Badge variant={item.visibility === 'PUBLIC' ? 'public' : 'private'}>
-                    {item.visibility === 'PUBLIC' ? 'İctimai' : 'Özəl'}
-                  </Badge>
+                  <VisibilityBadge visibility={item.visibility} />
                 </button>
               ))
             ) : (
-              <div className={`text-sm ${light ? 'text-gray-400' : 'text-white/30'}`}>Yoxdur</div>
+              <p className="text-sm text-tertiary">Bu siyahıda hələ çempionat yoxdur.</p>
             )}
           </div>
         </div>

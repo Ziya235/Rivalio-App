@@ -1,5 +1,6 @@
 import { AdminModal, ModalCancelButton } from "../../../../components/admin/AdminModal";
 import type { PlayoffTieGroup } from "../../../../types/championship";
+import { buttonClass } from "../../../../components/controls";
 
 export function TieBreakModal({
   tieGroups,
@@ -19,7 +20,7 @@ export function TieBreakModal({
   return (
     <AdminModal
       open={tieGroups != null}
-      title="Playoff bərabərliyi"
+      title="Pley-off bərabərliyi"
       onClose={onClose}
       footer={
         <>
@@ -28,21 +29,21 @@ export function TieBreakModal({
             type="button"
             disabled={busy}
             onClick={onSubmit}
-            className="inline-flex items-center rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
+            className={buttonClass("primary", "md")}
           >
             Sıralamanı təsdiq  et
           </button>
         </>
       }
     >
-      <p className="mb-4 text-sm text-slate-600">
-        Bütün statistikalar eynidir. Yuxarıdakı komanda daha yüksək seed alır.
+      <p className="mb-4 text-sm text-secondary">
+        Bütün statistikalar eynidir. Yuxarıdakı komanda daha yüksək yer tutur.
       </p>
       {tieGroups?.map((group) => {
         const order = tieOrders[group.id] ?? group.teams.map((team) => team.teamId);
         return (
           <div key={group.id} className="mb-4">
-            <p className="mb-2 text-sm font-bold text-ink">{group.title}</p>
+            <p className="mb-2 text-sm font-bold text-primary">{group.title}</p>
             <ul className="space-y-1.5">
               {order.map((teamId, index) => {
                 const team = group.teams.find((item) => item.teamId === teamId);
@@ -50,13 +51,13 @@ export function TieBreakModal({
                 return (
                   <li
                     key={teamId}
-                    className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
+                    className="flex items-center justify-between rounded-md bg-surface-2 px-3 py-2"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-ink">
+                      <p className="text-sm font-semibold text-primary">
                         {index + 1}. {team.name}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-xs text-secondary">
                         {team.points} xal · TF {team.goalDiff} · {team.goalsFor} qol · {team.won}{" "}
                         qələbə
                       </p>
@@ -66,7 +67,7 @@ export function TieBreakModal({
                         type="button"
                         disabled={index === 0}
                         onClick={() => onMove(group.id, index, -1)}
-                        className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-30"
+                        className="rounded-sm px-2 py-1 text-xs font-semibold text-secondary hover:bg-surface-1 disabled:opacity-30"
                       >
                         ↑
                       </button>
@@ -74,7 +75,7 @@ export function TieBreakModal({
                         type="button"
                         disabled={index === order.length - 1}
                         onClick={() => onMove(group.id, index, 1)}
-                        className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-30"
+                        className="rounded-sm px-2 py-1 text-xs font-semibold text-secondary hover:bg-surface-1 disabled:opacity-30"
                       >
                         ↓
                       </button>

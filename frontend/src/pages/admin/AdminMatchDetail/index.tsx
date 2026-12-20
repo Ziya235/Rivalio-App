@@ -1,19 +1,8 @@
-import { BallLoader } from "../../../components/BallLoader";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import {
-  ArrowLeftRight,
-  ChevronRight,
-  CircleDot,
-  NotebookPen,
-  Pencil,
-  Play,
-  Square,
-  Trophy,
-  TriangleAlert,
-} from "lucide-react";
-import { AdminPageShell } from "../../../components/admin/AdminLayout";
+import { ArrowLeftRight, ChevronRight, CircleDot, NotebookPen, Pencil, Play, Square, Trophy, RectangleVertical } from "lucide-react";
+import { AdminPageShell, useMatchSection } from "../../../components/admin/AdminLayout";
 import { AdminModal, ModalCancelButton } from "../../../components/admin/AdminModal";
 import {
   addMatchEvent,
@@ -31,12 +20,15 @@ import type { Match, MatchEvent, MatchEventType, MatchStatus } from "../../../ty
 import { EVENT_MINUTE_MAX, EVENT_MINUTE_MIN, type EventModalKind, eventKindFromType } from "./constants";
 import { deleteEventPrompt, roundedEventMinute } from "./helpers";
 import { EventFormModal, MatchEventList, MatchScoreboard } from "./components";
+import { buttonClass } from "../../../components/controls";
+import { SkeletonPage } from "../../../components/Skeleton";
 
 export function AdminMatchDetailPage() {
   const { matchId: matchIdParam } = useParams();
   const matchId = Number(matchIdParam);
 
   const [match, setMatch] = useState<Match | null>(null);
+  useMatchSection(match ? (match.leagueId ? "leagues" : "championships") : null);
   const [homePlayers, setHomePlayers] = useState<TeamPlayer[]>([]);
   const [awayPlayers, setAwayPlayers] = useState<TeamPlayer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -187,7 +179,7 @@ export function AdminMatchDetailPage() {
       toast.info(
         match?.status === "FINISHED"
           ? "Bitmiş oyunu redaktə etmək olmur"
-          : "Əvvəlcə oyunu başladın və ya redaktə rejiminə keçin",
+          : "Əvvəlcə oyunu başlat və ya redaktə rejiminə keç",
         { toastId: "match-not-started" },
       );
       return;
@@ -267,7 +259,7 @@ export function AdminMatchDetailPage() {
       let payload;
       if (eventKind === "GOAL") {
         if (!teamId || !playerId) {
-          setFormError(!teamId ? "Komanda seçin" : "Oyunçu seçin");
+          setFormError(!teamId ? "Komanda seç" : "Oyunçu seç");
           setSubmitting(false);
           return;
         }
@@ -280,7 +272,7 @@ export function AdminMatchDetailPage() {
         };
       } else if (eventKind === "CARD") {
         if (!teamId || !playerId) {
-          setFormError(!teamId ? "Komanda seçin" : "Oyunçu seçin");
+          setFormError(!teamId ? "Komanda seç" : "Oyunçu seç");
           setSubmitting(false);
           return;
         }
@@ -305,7 +297,7 @@ export function AdminMatchDetailPage() {
         };
       } else {
         if (!teamId) {
-          setFormError("Komanda seçin");
+          setFormError("Komanda seç");
           setSubmitting(false);
           return;
         }
@@ -351,13 +343,17 @@ export function AdminMatchDetailPage() {
   };
 
   if (loading) {
-    return <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>;
+    return (
+      <div className="mx-auto max-w-6xl">
+        <SkeletonPage />
+      </div>
+    );
   }
 
   if (error || !match) {
     return (
       <div className="py-16 text-center">
-        <p className="mb-4 text-sm text-rose-600">{error || "Oyun tapılmadı"}</p>
+        <p className="mb-4 text-sm text-danger">{error || "Oyun tapılmadı"}</p>
         <Link to="/admin/football/leagues" className="text-sm font-semibold text-brand">
           ← Geri
         </Link>
@@ -420,11 +416,11 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy || !(match.scheduledAt && match.venue?.trim())}
               onClick={() => setConfirmKind("start")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
               title={
                 match.scheduledAt && match.venue?.trim()
                   ? "Oyunu başlat"
-                  : "Əvvəlcə vaxt və məkan təyin edin"
+                  : "Əvvəlcə vaxt və məkan təyin et"
               }
             >
               <Play className="h-4 w-4" />
@@ -436,7 +432,7 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => openWinnerConfirm("finish")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               <Square className="h-3.5 w-3.5" />
               Oyunu bitir
@@ -447,7 +443,7 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => openWinnerConfirm("winner")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               <Trophy className="h-4 w-4" />
               {match.winnerTeamId ? "Qalibi dəyiş" : "Qalibi seç"}
@@ -458,7 +454,7 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => setConfirmKind("edit")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className={buttonClass("secondary", "md")}
             >
               <Pencil className="h-4 w-4" />
               Redaktə et
@@ -468,7 +464,7 @@ export function AdminMatchDetailPage() {
             <button
               type="button"
               onClick={() => setEditMode(false)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className={buttonClass("secondary", "md")}
             >
               Redaktəni bitir
             </button>
@@ -476,7 +472,7 @@ export function AdminMatchDetailPage() {
         </div>
       }
     >
-      <nav className="mb-5 flex items-center gap-1.5 text-sm text-slate-500">
+      <nav className="mb-5 flex items-center gap-1.5 text-sm text-secondary">
         <Link
           to={
             match.league?.id
@@ -490,17 +486,17 @@ export function AdminMatchDetailPage() {
           {match.league?.name ?? match.championship?.name ?? "Geri"}
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <span className="font-medium text-ink">İdarəetmə</span>
+        <span className="font-medium text-primary">İdarəetmə</span>
       </nav>
 
       <MatchScoreboard match={match} clock={clock} />
 
       {canManageEvents ? (
-        <div className="mb-6 grid gap-2 sm:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <button
             type="button"
             onClick={() => openEventModal("GOAL")}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+            className={buttonClass("primary", "md")}
           >
             <CircleDot className="h-4 w-4" />
             Qol
@@ -508,15 +504,15 @@ export function AdminMatchDetailPage() {
           <button
             type="button"
             onClick={() => openEventModal("CARD")}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-3 py-3 text-sm font-semibold text-amber-950 hover:bg-amber-500"
+            className={buttonClass("secondary", "md")}
           >
-            <TriangleAlert className="h-4 w-4" />
+            <RectangleVertical className="h-4 w-4 fill-card-yellow text-card-yellow" />
             Kart
           </button>
           <button
             type="button"
             onClick={() => openEventModal("SUB")}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-3 py-3 text-sm font-semibold text-white hover:bg-sky-700"
+            className={buttonClass("secondary", "md")}
           >
             <ArrowLeftRight className="h-4 w-4" />
             Dəyişiklik
@@ -524,7 +520,7 @@ export function AdminMatchDetailPage() {
           <button
             type="button"
             onClick={() => openEventModal("NOTE")}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className={buttonClass("secondary", "md")}
           >
             <NotebookPen className="h-4 w-4" />
             Qeyd
@@ -598,17 +594,17 @@ export function AdminMatchDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleDeleteEvent()}
-              className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
+              className={buttonClass("danger", "md")}
             >
-              {busy ? "Gözləyin..." : "Sil"}
+              {busy ? "Gözlə..." : "Sil"}
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-slate-700">
+        <p className="text-sm leading-relaxed text-secondary">
           {deleteTarget ? deleteEventPrompt(deleteTarget.type) : null}
         </p>
-        {deleteError ? <p className="mt-3 text-sm font-medium text-rose-600">{deleteError}</p> : null}
+        {deleteError ? <p className="mt-3 text-sm font-medium text-danger">{deleteError}</p> : null}
       </AdminModal>
 
       <AdminModal
@@ -647,35 +643,35 @@ export function AdminMatchDetailPage() {
                   setConfirmKind(null);
                 }
               }}
-              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              className={buttonClass("primary", "md")}
             >
               Təsdiqlə
             </button>
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-slate-700">
+        <p className="text-sm leading-relaxed text-secondary">
           {confirmKind === "start"
-            ? "Oyunu başlatmaq istədiyinizə əminsiniz? Canlı vaxt server vaxtından etibarən sayılacaq."
+            ? "Oyunu başlatmaq istədiyinə əminsən? Canlı vaxt server vaxtından etibarən sayılacaq."
             : confirmKind === "finish"
-              ? "Oyunu bitirmək istədiyinizə əminsiniz? Nəticə yekun hesab olunacaq. Sonradan redaktə rejimindən dəyişiklik edə bilərsiniz."
+              ? "Oyunu bitirmək istədiyinə əminsən? Nəticə yekun hesab olunacaq. Sonradan redaktə rejimindən dəyişiklik edə bilərsən."
               : confirmKind === "winner"
                 ? "Pley-off oyunu heç-heçə bitib."
-                : "Bu bitmiş oyunu redaktə etmək istədiyinizə əminsiniz? Statistika hadisələrə görə yenidən hesablanacaq."}
+                : "Bu bitmiş oyunu redaktə etmək istədiyinə əminsən? Statistika hadisələrə görə yenidən hesablanacaq."}
         </p>
         {askWinner ? (
           <fieldset className="mt-4">
-            <legend className="mb-2 text-sm font-semibold text-ink">
-              Hesab bərabərdir. Penaltilər və ya əlavə vaxt üzrə qalibi seçin:
+            <legend className="mb-2 text-sm font-semibold text-primary">
+              Hesab bərabərdir. Penaltilər və ya əlavə vaxt üzrə qalibi seç:
             </legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {[match.homeTeam, match.awayTeam].map((team) => (
                 <label
                   key={team.id}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold ${
+                  className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2.5 text-sm font-semibold ${
                     winnerTeamId === team.id
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-800"
-                      : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                      ? "border-success bg-success-muted text-success"
+                      : "border-default text-secondary hover:bg-surface-2"
                   }`}
                 >
                   <input

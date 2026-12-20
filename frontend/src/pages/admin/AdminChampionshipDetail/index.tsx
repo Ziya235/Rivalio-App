@@ -1,4 +1,3 @@
-import { BallLoader } from "../../../components/BallLoader";
 ﻿import { type FormEvent, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AdminPageShell } from "../../../components/admin/AdminLayout";
@@ -32,6 +31,8 @@ import {
   ScheduleMatchModal,
   TieBreakModal,
 } from "./components";
+import { buttonClass } from "../../../components/controls";
+import { SkeletonPage } from "../../../components/Skeleton";
 
 function championshipSubtitle(championship: {
   format: string;
@@ -41,7 +42,7 @@ function championshipSubtitle(championship: {
   description: string | null;
 }): string {
   if (championship.description) return championship.description;
-  const format = championship.format === "PLAYOFF_ONLY" ? "Yalnız Playoff" : "Qrup + Playoff";
+  const format = championship.format === "PLAYOFF_ONLY" ? "Yalnız Pley-off" : "Qrup + Pley-off";
   const legs = championship.matchFormat === "HOME_AWAY" ? "Ev-səfər" : "1 oyun";
   return `${format} · ${legs} · ${championship.teamCount} komanda · ${championship.matchCount} oyun`;
 }
@@ -111,7 +112,7 @@ export function AdminChampionshipDetailPage() {
       return;
     }
     if (isKickoffTooSoon(scheduleAt)) {
-      setModalError("Oyun vaxtı keçmişdə ola bilməz. Ən azı 1 saat sonra seçin.");
+      setModalError("Oyun vaxtı keçmişdə ola bilməz. Ən azı 1 saat sonra seç.");
       return;
     }
     setModalSubmitting(true);
@@ -133,7 +134,7 @@ export function AdminChampionshipDetailPage() {
   const handleFinishChampionship = () => {
     if (
       !window.confirm(
-        "Are you sure you want to finish this championship? This action cannot be undone.",
+        "Çempionatı bitirmək istədiyinə əminsən? Bu əməliyyatı geri qaytarmaq mümkün deyil.",
       )
     ) {
       return;
@@ -149,7 +150,7 @@ export function AdminChampionshipDetailPage() {
   };
 
   const handleStartPlayoff = (tieBreakOrders?: number[][]) => {
-    if (!tieBreakOrders && !window.confirm("Qrup mərhələsini bitirib playoff başlatmaq istəyirsiniz?")) {
+    if (!tieBreakOrders && !window.confirm("Qrup mərhələsini bitirib pley-off başlatmaq istəyirsən?")) {
       return;
     }
     setBusy(true);
@@ -196,7 +197,7 @@ export function AdminChampionshipDetailPage() {
   if (!Number.isInteger(championshipId) || championshipId <= 0) {
     return (
       <AdminPageShell title="Çempionat">
-        <p className="text-sm text-rose-600">Yanlış çempionat ID.</p>
+        <p className="text-sm text-danger">Yanlış çempionat ID.</p>
         <Link
           to="/admin/football/championships"
           className="mt-4 inline-block text-sm font-semibold text-brand hover:underline"
@@ -210,7 +211,7 @@ export function AdminChampionshipDetailPage() {
   if (loading) {
     return (
       <AdminPageShell title="Çempionat">
-        <p className="py-16 text-center text-sm text-slate-500"><BallLoader /></p>
+        <SkeletonPage />
       </AdminPageShell>
     );
   }
@@ -218,7 +219,7 @@ export function AdminChampionshipDetailPage() {
   if (error || !championship) {
     return (
       <AdminPageShell title="Çempionat">
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-md border border-danger/30 bg-danger-muted px-4 py-3 text-sm text-danger">
           {error ?? "Çempionat tapılmadı"}
         </div>
         <Link
@@ -246,7 +247,7 @@ export function AdminChampionshipDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => handleStartPlayoff()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               Pley-off başlat
             </button>
@@ -256,14 +257,14 @@ export function AdminChampionshipDetailPage() {
               type="button"
               disabled={busy}
               onClick={handleFinishChampionship}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className={buttonClass("primary", "md")}
             >
               Çempionatı bitir
             </button>
           ) : null}
           <Link
             to="/admin/football/championships"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className={buttonClass("secondary", "md")}
           >
             Siyahı
           </Link>
@@ -278,7 +279,7 @@ export function AdminChampionshipDetailPage() {
       />
 
       {actionError ? (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="mb-4 rounded-md border border-danger/30 bg-danger-muted px-4 py-3 text-sm text-danger">
           {actionError}
         </div>
       ) : null}

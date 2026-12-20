@@ -14,7 +14,7 @@ export function TeamMark({
   size?: "sm" | "md";
   badge?: string | null;
 }) {
-  const dim = size === "sm" ? "h-7 w-7 text-[10px]" : "h-8 w-8 text-xs";
+  const dim = size === "sm" ? "h-7 w-7 text-xs" : "h-8 w-8 text-xs";
   const mark = logo ? (
     <img src={mediaUrl(logo)} alt="" className={`${dim} shrink-0 rounded-full object-cover`} />
   ) : (
@@ -33,11 +33,11 @@ export function TeamMark({
     >
       {mark}
       {badge ? (
-        <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded bg-slate-800 px-1 text-[10px] font-bold text-white">
+        <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-inverse px-1 text-xs font-bold text-inverse">
           {badge}
         </span>
       ) : null}
-      <span className="truncate font-semibold text-ink">{name}</span>
+      <span className="line-clamp-2 leading-snug break-words font-semibold text-primary">{name}</span>
     </div>
   );
 }

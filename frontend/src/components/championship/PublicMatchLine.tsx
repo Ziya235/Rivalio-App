@@ -38,37 +38,37 @@ export function PublicMatchLine({
     <button
       type="button"
       onClick={() => onOpen(match)}
-      className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50"
+      className="flex w-full flex-col gap-2 px-4 py-3 text-left hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-3"
     >
-      <span className="w-[8.5rem] shrink-0 sm:w-40">
-        <span className="block text-[11px] font-semibold leading-snug text-slate-600">
+      <span className="shrink-0 sm:w-40">
+        <span className="block text-xs font-semibold leading-snug text-secondary">
           {kickoffLabel(match.scheduledAt)}
         </span>
         {place ? (
-          <span className="mt-0.5 block truncate text-[11px] text-slate-400">{place}</span>
+          <span className="mt-0.5 block truncate text-xs text-tertiary">{place}</span>
         ) : null}
       </span>
-      <span className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <span className="match-teams grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2">
         <span className="flex min-w-0 flex-row-reverse items-center gap-2">
           <TeamCrest name={match.homeTeam.name} logo={match.homeTeam.logo} size="sm" />
           <span className="min-w-0 text-right">
-            <span className="block truncate text-sm font-semibold text-ink">{match.homeTeam.name}</span>
+            <span className="line-clamp-2 leading-snug break-words text-sm font-semibold text-primary">{match.homeTeam.name}</span>
             {meta?.homeLabel ? (
-              <span className="block truncate text-[10px] font-semibold text-slate-400">{meta.homeLabel}</span>
+              <span className="block truncate text-xs font-semibold text-tertiary">{meta.homeLabel}</span>
             ) : null}
           </span>
         </span>
         <span className="min-w-[4.5rem] text-center">
-          <span className={`block text-base font-black tabular-nums ${scheduled ? "text-slate-300" : "text-ink"}`}>
+          <span className={`block text-base font-black tabular-nums ${scheduled ? "text-tertiary" : "text-primary"}`}>
             {scheduled ? "— : —" : `${match.homeScore} : ${match.awayScore}`}
           </span>
           {pickedWinner ? (
-            <span className="mt-0.5 block max-w-[7rem] truncate text-[10px] font-semibold text-lime-700">
+            <span className="mt-0.5 block max-w-[7rem] truncate text-xs font-semibold text-brand">
               Qalib: {pickedWinner}
             </span>
           ) : null}
           {minute != null ? (
-            <span className="mt-0.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-rose-600">
+            <span className="mt-0.5 flex items-center justify-center gap-1 text-xs font-semibold text-danger">
               <Radio className="h-3 w-3 animate-pulse" />
               {minute}&apos;
             </span>
@@ -77,9 +77,9 @@ export function PublicMatchLine({
         <span className="flex min-w-0 items-center gap-2">
           <TeamCrest name={match.awayTeam.name} logo={match.awayTeam.logo} size="sm" />
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold text-ink">{match.awayTeam.name}</span>
+            <span className="line-clamp-2 leading-snug break-words text-sm font-semibold text-primary">{match.awayTeam.name}</span>
             {meta?.awayLabel ? (
-              <span className="block truncate text-[10px] font-semibold text-slate-400">{meta.awayLabel}</span>
+              <span className="block truncate text-xs font-semibold text-tertiary">{meta.awayLabel}</span>
             ) : null}
           </span>
         </span>

@@ -25,8 +25,8 @@ export const VALUES = [
 
 export const STEPS = [
   { num: '01', title: 'Profilini yarat', desc: 'İdman növünü, mövqeyini və səviyyəni əlavə et.' },
-  { num: '02', title: 'Komanda qur və ya qoşul', desc: 'Dostlarınla komanda yarat və ya mövcud heyətə request göndər.' },
-  { num: '03', title: 'Rəqib tap', desc: 'Challenge göndər, oyun təşkil et və liqalara qoşul.' },
+  { num: '02', title: 'Komanda qur və ya qoşul', desc: 'Dostlarınla komanda yarat və ya mövcud heyətə sorğu göndər.' },
+  { num: '03', title: 'Rəqib tap', desc: 'Çağırış göndər, oyun təşkil et və liqalara qoşul.' },
   { num: '04', title: 'Oyna və izlə', desc: 'Nəticələri qeyd et, statistikalarını gör və irəlilə.' },
 ]
 

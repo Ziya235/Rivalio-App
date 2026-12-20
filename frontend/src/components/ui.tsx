@@ -1,14 +1,13 @@
-import { type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { mediaUrl } from '../api/base'
+import { buttonClass, controlClass, type ButtonSize, type ButtonVariant } from './controls'
+import { DateInput } from './DateInput'
+import { Select } from './Select'
 
-interface ButtonProps {
-  children: ReactNode
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'
-  size?: 'sm' | 'md' | 'lg'
+interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
+  variant?: ButtonVariant
+  size?: ButtonSize
   onClick?: () => void
-  disabled?: boolean
-  className?: string
-  type?: 'button' | 'submit'
   fullWidth?: boolean
 }
 
@@ -17,65 +16,43 @@ export function Button({
   variant = 'primary',
   size = 'md',
   onClick,
-  disabled,
   className = '',
   type = 'button',
   fullWidth,
+  ...rest
 }: ButtonProps) {
-  const base =
-    'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 cursor-pointer select-none disabled:opacity-40 disabled:cursor-not-allowed'
-
-  const variants = {
-    primary:
-      'bg-[#c5f135] text-[#08080e] hover:bg-[#d4f55a] active:scale-[0.98] glow-lime',
-    secondary:
-      'bg-[#18181f] text-white border border-white/10 hover:bg-[#22222c] active:scale-[0.98]',
-    outline:
-      'bg-transparent text-white border border-white/20 hover:border-[#c5f135] hover:text-[#c5f135] active:scale-[0.98]',
-    ghost: 'bg-transparent text-white/70 hover:text-white hover:bg-white/5 active:scale-[0.98]',
-    danger:
-      'bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 active:scale-[0.98]',
-  }
-
-  const sizes = {
-    sm: 'px-3 py-1.5 text-sm',
-    md: 'px-5 py-2.5 text-sm',
-    lg: 'px-7 py-3.5 text-base',
-  }
-
   return (
     <button
       type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={`${base} ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      onClick={onClick && (() => onClick())}
+      className={`${buttonClass(variant, size)} ${fullWidth ? 'w-full' : ''} ${className}`}
+      {...rest}
     >
       {children}
     </button>
   )
 }
 
+const BADGE_VARIANTS = {
+  neutral: 'bg-surface-3 text-secondary',
+  brand: 'bg-brand-muted text-brand',
+  success: 'bg-success-muted text-success',
+  warning: 'bg-warning-muted text-warning',
+  danger: 'bg-danger-muted text-danger',
+}
+
+export type BadgeVariant = keyof typeof BADGE_VARIANTS
+
 interface BadgeProps {
   children: ReactNode
-  variant?: 'public' | 'private' | 'pending' | 'accepted' | 'rejected' | 'lime' | 'purple' | 'blue' | 'orange'
+  variant?: BadgeVariant
   className?: string
 }
 
-export function Badge({ children, variant = 'lime', className = '' }: BadgeProps) {
-  const variants = {
-    public: 'badge-public',
-    private: 'badge-private',
-    pending: 'badge-pending',
-    accepted: 'badge-accepted',
-    rejected: 'bg-red-500/10 text-red-400 border border-red-500/20',
-    lime: 'bg-[#c5f135]/10 text-[#c5f135] border border-[#c5f135]/20',
-    purple: 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
-    blue: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
-    orange: 'bg-orange-500/10 text-orange-400 border border-orange-500/20',
-  }
+export function Badge({ children, variant = 'brand', className = '' }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${variants[variant]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${BADGE_VARIANTS[variant]} ${className}`}
     >
       {children}
     </span>
@@ -89,15 +66,11 @@ interface CardProps {
   onClick?: () => void
 }
 
-export function Card({ children, className = '', hover, onClick, light }: CardProps & { light?: boolean }) {
+export function Card({ children, className = '', hover, onClick }: CardProps) {
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl ${
-        light
-          ? 'bg-white/70 backdrop-blur-sm border border-gray-200 shadow-sm'
-          : 'bg-[#101017] card-border'
-      } ${hover ? light ? 'hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer' : 'hover-card cursor-pointer' : ''} ${className}`}
+      className={`rounded-lg bg-surface-1 border border-default shadow-card ${hover || onClick ? 'hover-card' : ''} ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
       {children}
     </div>
@@ -120,19 +93,22 @@ export function Avatar({ src, name, size = 'md', className = '' }: AvatarProps) 
     .slice(0, 2)
     .toUpperCase()
 
+  // A photo that fails to load falls back to the initials instead of a cropped alt text.
+  const [brokenSrc, setBrokenSrc] = useState<string>()
   const imageSrc = mediaUrl(src)
-  if (imageSrc) {
+  if (imageSrc && imageSrc !== brokenSrc) {
     return (
       <img
         src={imageSrc}
         alt={name}
+        onError={() => setBrokenSrc(imageSrc)}
         className={`${sizes[size]} rounded-full object-cover flex-shrink-0 ${className}`}
       />
     )
   }
   return (
     <div
-      className={`${sizes[size]} rounded-full bg-gradient-to-br from-[#c5f135]/30 to-[#7c3aed]/30 flex items-center justify-center font-bold text-[#c5f135] flex-shrink-0 ${className}`}
+      className={`${sizes[size]} rounded-full bg-gradient-to-br from-brand/30 to-glow-violet/30 flex items-center justify-center font-bold text-brand flex-shrink-0 ${className}`}
     >
       {initials}
     </div>
@@ -163,34 +139,51 @@ export function Input({
   error,
   readOnly,
   disabled,
-  light,
-}: InputProps & { light?: boolean }) {
+}: InputProps) {
+  const id = useId()
+  const isDate = type === 'date' || type === 'datetime-local'
+
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      {label && <label className={`text-sm font-medium ${light ? 'text-gray-700' : 'text-white/80'}`}>{label}</label>}
-      <div className="relative">
-        {icon && <span className={`absolute left-3 top-1/2 -translate-y-1/2 ${light ? 'text-gray-400' : 'text-white/40'}`}>{icon}</span>}
-        <input
-          type={type}
+      {label && (
+        <label htmlFor={id} className="text-sm font-medium text-primary">
+          {label}
+        </label>
+      )}
+      {isDate ? (
+        <DateInput
+          id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
+          withTime={type === 'datetime-local'}
           readOnly={readOnly}
           disabled={disabled}
-          className={`w-full rounded-xl px-4 py-2.5 text-sm transition-all ${
-            light
-              ? 'bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400'
-              : 'bg-[#18181f] border border-white/10 text-white placeholder-white/30'
-          } ${icon ? 'pl-10' : ''} ${error ? 'border-red-500/50' : ''} ${
-            readOnly || disabled
-              ? 'opacity-70 cursor-default focus:outline-none'
-              : light
-                ? 'focus:outline-none focus:border-emerald-500/50'
-                : 'focus:outline-none focus:border-[#c5f135]/50'
-          }`}
+          invalid={Boolean(error)}
         />
-      </div>
-      {error && <span className="text-xs text-red-400">{error}</span>}
+      ) : (
+        <div className="relative">
+          {icon && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-tertiary">{icon}</span>}
+          <input
+            id={id}
+            type={type}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            readOnly={readOnly}
+            disabled={disabled}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${id}-error` : undefined}
+            className={`${controlClass} h-10 px-3 text-sm ${icon ? 'pl-10' : ''} ${error ? 'border-danger' : ''} ${
+              readOnly ? 'cursor-default opacity-70' : ''
+            }`}
+          />
+        </div>
+      )}
+      {error && (
+        <span id={`${id}-error`} className="text-xs text-danger">
+          {error}
+        </span>
+      )}
     </div>
   )
 }
@@ -203,25 +196,22 @@ interface SelectFieldProps {
   className?: string
 }
 
-export function SelectField({ label, value, onChange, options, className = '', light }: SelectFieldProps & { light?: boolean }) {
+export function SelectField({ label, value, onChange, options, className = '' }: SelectFieldProps) {
+  const id = useId()
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      {label && <label className={`text-sm font-medium ${light ? 'text-gray-700' : 'text-white/80'}`}>{label}</label>}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`w-full rounded-xl px-4 py-2.5 text-sm appearance-none cursor-pointer ${
-          light
-            ? 'bg-gray-50 border border-gray-200 text-gray-900'
-            : 'bg-[#18181f] border border-white/10 text-white'
-        }`}
-      >
+      {label && (
+        <label htmlFor={id} className="text-sm font-medium text-primary">
+          {label}
+        </label>
+      )}
+      <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map((o) => (
-          <option key={o.value} value={o.value} className={light ? 'bg-white' : 'bg-[#18181f]'}>
+          <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   )
 }
@@ -236,59 +226,125 @@ interface StatItemProps {
 export function StatItem({ label, value, sublabel, accent }: StatItemProps) {
   return (
     <div className="flex flex-col items-center gap-0.5">
-      <span className={`text-2xl font-bold ${accent ? 'text-[#c5f135]' : 'text-white'} font-display`}>
+      <span className={`text-2xl font-bold ${accent ? 'text-brand' : 'text-primary'} font-display`}>
         {value}
       </span>
-      <span className="text-xs text-white/50 text-center">{label}</span>
-      {sublabel && <span className="text-xs text-white/30">{sublabel}</span>}
+      <span className="text-xs text-secondary text-center">{label}</span>
+      {sublabel && <span className="text-xs text-tertiary">{sublabel}</span>}
     </div>
   )
 }
 
 export function Divider({ className = '' }: { className?: string }) {
-  return <div className={`h-px bg-white/7 ${className}`} />
+  return <div className={`h-px bg-surface-3 ${className}`} />
 }
 
-interface TabsProps {
-  tabs: string[]
-  active: string
-  onChange: (t: string) => void
+export interface TabItem<T extends string = string> {
+  id: T
+  label: ReactNode
+}
+
+interface TabListProps<T extends string> {
+  tabs: readonly (T | TabItem<T>)[]
+  active: T
+  onChange: (tab: T) => void
   className?: string
-  light?: boolean
 }
 
-export function Tabs({ tabs, active, onChange, className = '', light = false }: TabsProps) {
+const toItem = <T extends string>(tab: T | TabItem<T>): TabItem<T> =>
+  typeof tab === 'string' ? { id: tab, label: tab } : tab
+
+/** Keeps the active tab in view when the row scrolls sideways. */
+function useActiveInView(active: string) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = ref.current
+    const tab = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2
+  }, [active])
+  return ref
+}
+
+/** Page-level tabs: underline, one line, scrolls sideways on narrow screens. */
+export function Tabs<T extends string>({ tabs, active, onChange, className = '' }: TabListProps<T>) {
+  const ref = useActiveInView(active)
   return (
-    <div className={`flex gap-0 overflow-x-auto border-b ${light ? 'border-gray-200' : 'border-white/8'} ${className}`}>
-      {tabs.map((tab) => (
+    <div ref={ref} className={`scroll-row relative flex border-b border-default ${className}`}>
+      {tabs.map(toItem).map((tab) => (
         <button
-          key={tab}
-          onClick={() => onChange(tab)}
-          className={`shrink-0 whitespace-nowrap px-5 py-3 text-sm font-semibold transition-all duration-200 border-b-2 ${
-            active === tab
-              ? light
-                ? 'border-emerald-500 text-emerald-600'
-                : 'border-[#c5f135] text-[#c5f135]'
-              : light
-                ? 'border-transparent text-gray-400 hover:text-gray-700'
-                : 'border-transparent text-white/50 hover:text-white/80'
+          key={tab.id}
+          type="button"
+          aria-pressed={active === tab.id}
+          onClick={() => onChange(tab.id)}
+          className={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-4 text-sm font-semibold whitespace-nowrap transition focus-visible:-outline-offset-2 ${
+            active === tab.id ? 'border-brand text-brand' : 'border-transparent text-secondary hover:text-primary'
           }`}
         >
-          {tab}
+          {tab.label}
         </button>
       ))}
     </div>
   )
 }
 
+/** Filters inside a page: one pill group, the active part is lime. */
+export function SegmentedControl<T extends string>({ tabs, active, onChange, className = '' }: TabListProps<T>) {
+  const ref = useActiveInView(active)
+  return (
+    <div
+      ref={ref}
+      className={`scroll-row relative flex w-fit max-w-full gap-1 rounded-md border border-default bg-surface-2 p-1 ${className}`}
+    >
+      {tabs.map(toItem).map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          aria-pressed={active === tab.id}
+          onClick={() => onChange(tab.id)}
+          className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm px-3 text-sm font-semibold whitespace-nowrap transition focus-visible:-outline-offset-2 ${
+            active === tab.id ? 'bg-brand text-on-brand' : 'text-secondary hover:bg-surface-3 hover:text-primary'
+          }`}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Shown where a list has nothing in it yet: what it is, one sentence, one next step. */
+export function EmptyState({
+  icon,
+  title,
+  text,
+  action,
+  className = '',
+}: {
+  icon: ReactNode
+  title: string
+  text?: string
+  action?: ReactNode
+  className?: string
+}) {
+  return (
+    <div className={`flex flex-col items-center px-4 py-10 text-center ${className}`}>
+      <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-muted text-brand [&_svg]:h-6 [&_svg]:w-6">
+        {icon}
+      </span>
+      <p className="text-base font-semibold text-primary">{title}</p>
+      {text ? <p className="mt-1 max-w-sm text-sm text-secondary">{text}</p> : null}
+      {action ? <div className="mt-5">{action}</div> : null}
+    </div>
+  )
+}
 export function Toast({ message, type = 'success' }: { message: string; type?: 'success' | 'error' }) {
   const colors = {
-    success: 'bg-[#c5f135]/10 border-[#c5f135]/30 text-[#c5f135]',
-    error: 'bg-red-500/10 border-red-500/30 text-red-400',
+    success: 'bg-brand-muted border-brand/30 text-brand',
+    error: 'bg-danger-muted border-danger/30 text-danger',
   }
   return (
     <div
-      className={`fixed bottom-6 right-6 z-[999] px-5 py-3 rounded-xl border ${colors[type]} text-sm font-medium backdrop-blur-sm animate-count`}
+      className={`fixed bottom-6 right-6 z-[999] px-5 py-3 rounded-md border ${colors[type]} text-sm font-medium backdrop-blur-sm animate-count`}
     >
       {message}
     </div>

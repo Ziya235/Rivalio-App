@@ -1,7 +1,8 @@
-import { formatDiff } from "../helpers";
+import { RankMark, StandingsCells, StandingsHeadCells } from "../../../../components/Standings";
 import type { ChampionshipGroup } from "../../../../types/championship";
 import type { Match } from "../../../../types/match";
 import { mediaUrl } from "../../../../api/base";
+import { Badge } from "../../../../components/ui";
 import { teamInitialTone } from "../../../../lib/teamAvatar";
 
 type MiniRow = {
@@ -73,7 +74,7 @@ function Mark({ name, logo }: { name: string; logo: string | null }) {
   }
   return (
     <span
-      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${teamInitialTone(name)}`}
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${teamInitialTone(name)}`}
     >
       {name.slice(0, 1).toUpperCase()}
     </span>
@@ -96,22 +97,18 @@ export function OverviewGroupBoards({
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 className="text-base font-extrabold text-ink">Qrup mərhələsi</h2>
-        <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-            complete ? "bg-lime-100 text-lime-800" : "bg-sky-50 text-sky-700"
-          }`}
-        >
+        <h2 className="font-display text-xl font-bold text-primary">Qrup mərhələsi</h2>
+        <Badge variant={complete ? "neutral" : "success"}>
           {complete ? "Tamamlandı" : "Davam edir"}
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-          <span className="h-2 w-2 rounded-full bg-lime-400" />
+        </Badge>
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary">
+          <span className="h-2 w-2 rounded-full bg-brand" />
           Pley-offa vəsiqə
         </span>
         <button
           type="button"
           onClick={onOpenGroups}
-          className="ml-auto text-sm font-semibold text-slate-500 hover:text-ink"
+          className="ml-auto text-sm font-semibold text-secondary hover:text-primary"
         >
           Qruplara bax ›
         </button>
@@ -123,59 +120,44 @@ export function OverviewGroupBoards({
           return (
             <article
               key={group.id}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+              className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
-                <h3 className="text-sm font-extrabold text-ink">{group.name}</h3>
-                <div className="flex gap-3 text-[10px] font-bold uppercase tracking-wide text-slate-400">
-                  <span className="w-6 text-center">O</span>
-                  <span className="w-8 text-center">+/-</span>
-                  <span className="w-8 text-center">Xal</span>
-                </div>
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th className="lead" colSpan={2}>
+                        <h3 className="font-display text-lg font-bold tracking-normal text-primary normal-case">{group.name}</h3>
+                      </th>
+                      <StandingsHeadCells compact />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="text-center text-tertiary">Komanda yoxdur</td>
+                      </tr>
+                    ) : null}
+                    {rows.map((row, index) => {
+                      const qualifies = index < qualifyCount;
+                      return (
+                        <tr key={row.teamId} className={qualifies ? "is-qualified" : undefined}>
+                          <td className="rank">
+                            <RankMark rank={index + 1} qualifies={qualifies} />
+                          </td>
+                          <td className="lead">
+                            <span className="flex items-center gap-2">
+                              <Mark name={row.name} logo={row.logo} />
+                              <span className="font-semibold text-primary">{row.name}</span>
+                            </span>
+                          </td>
+                          <StandingsCells compact row={row} />
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-              <ul>
-                {rows.length === 0 ? (
-                  <li className="px-3 py-6 text-center text-sm text-slate-400">Komanda yoxdur</li>
-                ) : (
-                  rows.map((row, index) => {
-                    const rank = index + 1;
-                    const qualifies = rank <= qualifyCount;
-                    return (
-                      <li
-                        key={row.teamId}
-                        className={`flex items-center gap-2 px-3 py-2 ${
-                          qualifies ? "bg-lime-50" : "bg-white"
-                        }`}
-                      >
-                        <span
-                          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black ${
-                            qualifies ? "bg-lime-300 text-ink" : "bg-slate-100 text-slate-500"
-                          }`}
-                        >
-                          {rank}
-                        </span>
-                        <Mark name={row.name} logo={row.logo} />
-                        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
-                          {row.name}
-                        </span>
-                        <span className="w-6 text-center text-xs tabular-nums text-slate-500">
-                          {row.played}
-                        </span>
-                        <span
-                          className={`w-8 text-center text-xs font-bold tabular-nums ${
-                            row.diff > 0 ? "text-emerald-600" : row.diff < 0 ? "text-rose-500" : "text-slate-400"
-                          }`}
-                        >
-                          {formatDiff(row.diff)}
-                        </span>
-                        <span className="w-8 text-center text-sm font-black tabular-nums text-ink">
-                          {row.points}
-                        </span>
-                      </li>
-                    );
-                  })
-                )}
-              </ul>
             </article>
           );
         })}

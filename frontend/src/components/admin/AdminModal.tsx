@@ -1,121 +1,10 @@
-import { type FormEvent, type ReactNode, useEffect } from "react";
-import { Check, X } from "lucide-react";
+import { Children, cloneElement, isValidElement, useId, type FormEvent, type ReactElement, type ReactNode } from "react";
+import { controlClass } from "../controls";
+import { Skeleton } from "../Skeleton";
 
-export function AdminModal({
-  open,
-  title,
-  onClose,
-  children,
-  footer,
-  size = "md",
-}: {
-  open: boolean;
-  title: string;
-  onClose: () => void;
-  children: ReactNode;
-  footer?: ReactNode;
-  size?: "md" | "lg";
-}) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open, onClose]);
+export { Modal as AdminModal, ModalCancelButton, ModalSubmitButton } from "../Modal";
 
-  if (!open) return null;
-
-  const widthClass = size === "lg" ? "max-w-2xl" : "max-w-lg";
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        aria-label="Bağla"
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="admin-modal-title"
-        className={`relative z-10 flex max-h-[min(90vh,720px)] w-full ${widthClass} flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl`}
-      >
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2
-            id="admin-modal-title"
-            className="text-lg font-bold text-ink"
-          >
-            {title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer ? (
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-4">
-            {footer}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-export function ModalCancelButton({
-  onClick,
-  disabled,
-}: {
-  onClick: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-    >
-      Ləğv et
-    </button>
-  );
-}
-
-export function ModalSubmitButton({
-  label,
-  loading,
-  formId,
-  disabled,
-}: {
-  label: string;
-  loading?: boolean;
-  formId?: string;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="submit"
-      form={formId}
-      disabled={loading || disabled}
-      className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-ink shadow-sm hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      <Check className="h-4 w-4" />
-      {loading ? "Gözləyin..." : label}
-    </button>
-  );
-}
-
+/** Label, control and hint. The label is tied to the first element among the children. */
 export function Field({
   label,
   required,
@@ -127,40 +16,55 @@ export function Field({
   children: ReactNode;
   hint?: string;
 }) {
+  const id = useId();
+  const items = Children.toArray(children);
+  const control = items.findIndex((child) => isValidElement(child));
+
   return (
-    <label className="mb-4 block">
-      <span className="mb-1.5 block text-sm font-medium text-slate-700">
+    <div data-field className="mb-4">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-secondary">
         {label}
-        {required ? <span className="text-rose-500"> *</span> : null}
-      </span>
-      {children}
-      {hint ? <span className="mt-1 block text-xs text-slate-400">{hint}</span> : null}
-    </label>
+        {required ? <span className="text-danger"> *</span> : null}
+      </label>
+      {items.map((child, index) =>
+        index === control ? cloneElement(child as ReactElement<{ id?: string }>, { id }) : child,
+      )}
+      {hint ? <span className="mt-1 block text-xs text-tertiary">{hint}</span> : null}
+    </div>
   );
 }
 
-export const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/20";
+export const inputClass = `${controlClass} min-h-10 px-3 py-2 text-sm`;
+
 
 export function StatCard({
   label,
   value,
   sub,
   icon,
+  loading,
 }: {
   label: string;
   value: string | number;
   sub?: string;
   icon: ReactNode;
+  loading?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-brand">
-        {icon}
+    <div className="rounded-lg border border-default bg-surface-1 p-3 shadow-card sm:p-4">
+      {/* Narrow screens: icon beside the number, so the cards stay one short row. */}
+      <div className="flex items-center gap-2 sm:block">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-brand-muted text-brand sm:mb-3 sm:h-9 sm:w-9 sm:rounded-md">
+          {icon}
+        </div>
+        {loading ? (
+          <Skeleton className="h-7 w-10 sm:w-12" />
+        ) : (
+          <p className="font-display text-2xl font-bold tabular-nums text-primary sm:text-h2">{value}</p>
+        )}
       </div>
-      <p className="text-2xl font-extrabold text-ink">{value}</p>
-      <p className="mt-0.5 text-sm font-medium text-slate-700">{label}</p>
-      {sub ? <p className="mt-0.5 text-xs text-slate-400">{sub}</p> : null}
+      <p className="mt-1 text-xs font-medium text-secondary sm:mt-0.5 sm:text-sm">{label}</p>
+      {sub && !loading ? <p className="mt-0.5 hidden text-xs text-tertiary sm:block">{sub}</p> : null}
     </div>
   );
 }

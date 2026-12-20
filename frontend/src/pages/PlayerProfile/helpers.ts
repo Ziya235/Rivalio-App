@@ -24,7 +24,7 @@ export function formatDate(value: string | null) {
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value.slice(0, 10)
-  return date.toISOString().slice(0, 10)
+  return date.toISOString().slice(0, 10).split('-').reverse().join('.')
 }
 
 export function displayValue(value: string | number | null | undefined) {

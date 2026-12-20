@@ -10,6 +10,7 @@ import {
 } from "../../../../components/admin/AdminModal";
 import { createLeague } from "../../../../api/admin";
 import { uploadImage } from "../../../../api/teams";
+import { Select } from "../../../../components/Select";
 
 export function CreateLeagueModal({
   open,
@@ -116,7 +117,7 @@ export function CreateLeagueModal({
             required
           />
           {name.trim().length > 0 && name.trim().length < 4 ? (
-            <span className="mt-1 block text-xs font-medium text-rose-600">
+            <span className="mt-1 block text-xs font-medium text-danger">
               Ən azı 4 hərf
             </span>
           ) : null}
@@ -126,13 +127,12 @@ export function CreateLeagueModal({
             className={`${inputClass} min-h-[88px] resize-y`}
             value={description}
             onChange={(event) => setDescription(event.target.value.slice(0, 300))}
-            placeholder="Qısa açıqlama yazın..."
+            placeholder="Qısa açıqlama yaz..."
             maxLength={300}
           />
         </Field>
         <Field label="Görünürlük">
-          <select
-            className={inputClass}
+          <Select
             value={visibility}
             onChange={(event) =>
               setVisibility(event.target.value as "PUBLIC" | "PRIVATE")
@@ -140,7 +140,7 @@ export function CreateLeagueModal({
           >
             <option value="PUBLIC">İctimai</option>
             <option value="PRIVATE">Özəl</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Liqa şəkli" hint="jpg, png, webp — maksimum 5MB">
           <input
@@ -153,7 +153,7 @@ export function CreateLeagueModal({
               event.target.value = "";
               if (!file) return;
               if (!file.type.startsWith("image/")) {
-                setFormError("Yalnız şəkil faylı seçin");
+                setFormError("Yalnız şəkil faylı seç");
                 return;
               }
               if (file.size > 5 * 1024 * 1024) {
@@ -172,20 +172,20 @@ export function CreateLeagueModal({
             <button
               type="button"
               onClick={() => logoInputRef.current?.click()}
-              className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 text-slate-400 transition hover:border-brand hover:text-brand"
+              className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 border-dashed border-default bg-surface-2 text-tertiary transition hover:border-brand hover:text-brand"
             >
               {logoPreview ? (
                 <img src={logoPreview} alt="" className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full flex-col items-center justify-center gap-1">
                   <ImagePlus className="h-5 w-5" />
-                  <span className="text-[10px] font-medium">Şəkil</span>
+                  <span className="text-xs font-medium">Şəkil</span>
                 </span>
               )}
             </button>
             <div className="min-w-0">
-              <p className="truncate text-sm text-slate-600">
-                {logoFile ? logoFile.name : "Profil şəkli seçin"}
+              <p className="truncate text-sm text-secondary">
+                {logoFile ? logoFile.name : "Profil şəkli seç"}
               </p>
               <div className="mt-1.5 flex gap-3">
                 <button
@@ -199,7 +199,7 @@ export function CreateLeagueModal({
                   <button
                     type="button"
                     onClick={clearLogo}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-rose-600"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:text-danger"
                   >
                     <X className="h-3 w-3" />
                     Sil
@@ -209,7 +209,7 @@ export function CreateLeagueModal({
             </div>
           </div>
         </Field>
-        {formError ? <p className="mb-2 text-sm text-rose-600">{formError}</p> : null}
+        {formError ? <p className="mb-2 text-sm text-danger">{formError}</p> : null}
       </ModalForm>
     </AdminModal>
   );

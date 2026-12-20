@@ -22,11 +22,11 @@ export function ChampionshipMatches({
       rounds={roundState.rounds}
       openKey={roundState.currentRound?.key ?? roundState.rounds.at(-1)?.key ?? null}
       renderRound={(round) => (
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-default">
           {groupRoundMatches(round.matches, groups).map((section) => (
             <div key={section.groupId ?? "none"}>
-              <p className="bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">{section.name}</p>
-              <ul className="divide-y divide-slate-100">
+              <p className="bg-surface-2 px-4 py-2 text-caption uppercase text-secondary">{section.name}</p>
+              <ul className="divide-y divide-default">
                 {section.matches.map((match) => (
                   <li key={match.id}>
                     <PublicMatchLine match={match} nowMs={nowMs} onOpen={onOpenMatch} />

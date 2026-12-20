@@ -20,25 +20,28 @@ function ShieldIcon() {
   );
 }
 
-export function LeagueStats({ leagues }: { leagues: League[] }) {
+export function LeagueStats({ leagues, loading }: { leagues: League[]; loading: boolean }) {
   const publicCount = leagues.filter((league) => league.visibility === "PUBLIC").length;
   const teams = leagues.reduce((sum, league) => sum + league._count.teams, 0);
 
   return (
-    <div className="mb-6 grid gap-4 sm:grid-cols-3">
+    <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
       <StatCard
+        loading={loading}
         label="İctimai liqalar"
         value={publicCount}
         sub={`${leagues.length} cəmi`}
         icon={<Trophy className="h-4 w-4" />}
       />
       <StatCard
+        loading={loading}
         label="Özəl liqalar"
         value={leagues.length - publicCount}
-        sub="Yalnız sizin"
+        sub="Yalnız sənin"
         icon={<ShieldIcon />}
       />
       <StatCard
+        loading={loading}
         label="Komandalar"
         value={teams}
         sub="Bütün liqalarda"

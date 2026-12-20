@@ -1,5 +1,3 @@
-import { useOutletContext } from 'react-router-dom'
-import type { AppOutletContext } from '../../App'
 import {
   HeroSection,
   SportsSection,
@@ -13,13 +11,9 @@ import {
 } from './components'
 
 export default function LandingPage() {
-  const { isDarkMode } = useOutletContext<AppOutletContext>()
-
   return (
     <div
-      className={`landing-page min-h-screen transition-colors duration-300 ${
-        isDarkMode ? 'landing-page--dark' : 'landing-page--light'
-      }`}
+      className="min-h-screen bg-bg"
     >
       <HeroSection />
       <SportsSection />

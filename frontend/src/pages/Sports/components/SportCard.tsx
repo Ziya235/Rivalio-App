@@ -1,132 +1,73 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Users, Gamepad2, Trophy, Shield } from 'lucide-react'
-import { Button, Badge } from '../../../components/ui'
-import { SPORTS1 } from '../../../data'
+import { ArrowRight, Bell, Gamepad2, Shield, Swords, Trophy, Users } from 'lucide-react'
+import { Button } from '../../../components/ui'
+import { SPORTS, SPORTS1 } from '../../../data'
 import { useAuth } from '../../../context/AuthContext'
+import { SportIcon } from '../../../components/SportIcon'
+import { SportStatusBadge } from '../../../components/SportStatusBadge'
 
 type SportItem = (typeof SPORTS1)[number]
 
-export function SportCard({ sport, light }: { sport: SportItem; light: boolean }) {
+export function SportCard({ sport }: { sport: SportItem; }) {
   const navigate = useNavigate()
   const { user, isAdmin } = useAuth()
   const isAvailable = sport.id === 'football'
 
+  // Individual sports have no teams, so played games say more than "Komandalar: 0".
+  const games = SPORTS.find((item) => item.id === sport.id)?.games ?? 0
+  const stats = [
+    { icon: Gamepad2, label: 'Oyun formatı', value: sport.teamSize },
+    { icon: Users, label: 'Aktiv oyunçular', value: sport.players.toLocaleString() },
+    sport.teams > 0
+      ? { icon: Shield, label: 'Komandalar', value: sport.teams }
+      : { icon: Swords, label: 'Oyunlar', value: games },
+    { icon: Trophy, label: 'Liqalar', value: sport.leagues },
+  ]
+
   return (
     <div
-      className={`group rounded-3xl overflow-hidden transition-all duration-300 hover:-translate-y-1 ${
-        light
-          ? 'bg-white/70 backdrop-blur-sm border border-white/80 shadow-[0_10px_40px_rgba(15,23,42,0.06)] hover:shadow-[0_20px_60px_rgba(15,23,42,0.1)]'
-          : 'bg-[#101017] border border-white/5 hover:border-white/10'
-      }`}
+      className="group rounded-lg overflow-hidden transition-all duration-200 bg-surface-1 border border-default hover:border-strong"
     >
       <div className="grid lg:grid-cols-[1fr_380px]">
-        <div className="p-6 sm:p-8">
-          <div className="flex items-start gap-4 mb-7">
+        <div className="p-5 sm:p-8">
+          <div className="flex items-start gap-4 mb-6">
             <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0"
-              style={{
-                background: `${sport.color}18`,
-                border: `1px solid ${sport.color}30`,
-              }}
+              className={`w-12 h-12 sm:w-16 sm:h-16 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                isAvailable ? 'bg-brand-muted text-brand' : 'bg-surface-2 text-secondary'
+              }`}
             >
-              {sport.icon}
+              <SportIcon sport={sport.id} size={30} />
             </div>
 
             <div className="min-w-0">
               <div className="flex items-center gap-3 flex-wrap mb-2">
                 <h2
-                  className={`font-display text-3xl sm:text-4xl font-bold ${
-                    light ? 'text-gray-900' : 'text-white'
-                  }`}
+                  className="font-display text-h2 text-primary"
                 >
                   {sport.name}
                 </h2>
 
-                <Badge variant="lime">{sport.status}</Badge>
+                <SportStatusBadge available={isAvailable} />
               </div>
 
               <p
-                className={`text-sm sm:text-base leading-relaxed max-w-xl ${
-                  light ? 'text-gray-500' : 'text-white/45'
-                }`}
+                className="text-sm sm:text-base leading-relaxed max-w-xl text-secondary"
               >
                 {sport.description}
               </p>
             </div>
           </div>
 
-          <div className={`grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 ${isAdmin ? '' : 'mb-7'}`}>
-            <div
-              className={`rounded-2xl p-4 border transition-colors ${
-                light
-                  ? 'bg-white/60 border-gray-200/70'
-                  : 'bg-[#0a0a11] border-white/5'
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <Gamepad2 size={15} style={{ color: sport.color }} />
-                <span className={`text-xs ${light ? 'text-gray-400' : 'text-white/40'}`}>
-                  Oyun formatı
-                </span>
+          <div className={`grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 ${isAdmin ? '' : 'mb-6'}`}>
+            {stats.map((stat) => (
+              <div key={stat.label} className="rounded-lg border border-default bg-bg p-3 sm:p-4">
+                <div className="mb-2 flex items-center gap-2 text-xs text-tertiary">
+                  <stat.icon aria-hidden="true" size={15} className="shrink-0" />
+                  {stat.label}
+                </div>
+                <div className="font-display text-xl font-bold text-primary sm:text-2xl">{stat.value}</div>
               </div>
-              <div className={`font-display text-lg sm:text-xl font-bold ${light ? 'text-gray-900' : 'text-white'}`}>
-                {sport.teamSize}
-              </div>
-            </div>
-
-            <div
-              className={`rounded-2xl p-4 border transition-colors ${
-                light
-                  ? 'bg-white/60 border-gray-200/70'
-                  : 'bg-[#0a0a11] border-white/5'
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <Users size={15} className="text-emerald-500" />
-                <span className={`text-xs ${light ? 'text-gray-400' : 'text-white/40'}`}>
-                  Aktiv oyunçular
-                </span>
-              </div>
-              <div className={`font-display text-2xl font-bold ${light ? 'text-gray-900' : 'text-white'}`}>
-                {sport.players.toLocaleString()}
-              </div>
-            </div>
-
-            <div
-              className={`rounded-2xl p-4 border transition-colors ${
-                light
-                  ? 'bg-white/60 border-gray-200/70'
-                  : 'bg-[#0a0a11] border-white/5'
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <Shield size={15} className="text-blue-400" />
-                <span className={`text-xs ${light ? 'text-gray-400' : 'text-white/40'}`}>
-                  Komandalar
-                </span>
-              </div>
-              <div className={`font-display text-2xl font-bold ${light ? 'text-gray-900' : 'text-white'}`}>
-                {sport.teams}
-              </div>
-            </div>
-
-            <div
-              className={`rounded-2xl p-4 border transition-colors ${
-                light
-                  ? 'bg-white/60 border-gray-200/70'
-                  : 'bg-[#0a0a11] border-white/5'
-              }`}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <Trophy size={15} className="text-purple-400" />
-                <span className={`text-xs ${light ? 'text-gray-400' : 'text-white/40'}`}>
-                  Liqalar
-                </span>
-              </div>
-              <div className={`font-display text-2xl font-bold ${light ? 'text-gray-900' : 'text-white'}`}>
-                {sport.leagues}
-              </div>
-            </div>
+            ))}
           </div>
 
           {!isAdmin ? (
@@ -137,11 +78,12 @@ export function SportCard({ sport, light }: { sport: SportItem; light: boolean }
                   : undefined
               }
               disabled={!isAvailable}
+              title={isAvailable ? undefined : 'Tezliklə'}
               size="lg"
             >
               {isAvailable && !user ? (
                 <>
-                  Açıq liqalara bax
+                  İctimai liqalara bax
                   <ArrowRight size={18} />
                 </>
               ) : isAvailable ? (
@@ -150,44 +92,27 @@ export function SportCard({ sport, light }: { sport: SportItem; light: boolean }
                   <ArrowRight size={18} />
                 </>
               ) : (
-                'Tezliklə'
+                <>
+                  <Bell size={18} />
+                  Xəbər ver
+                </>
               )}
             </Button>
           ) : null}
         </div>
 
-        <div className="relative h-[240px] lg:h-auto min-h-[280px] overflow-hidden">
+        <div className="relative h-40 overflow-hidden max-lg:order-first sm:h-60 lg:h-auto lg:min-h-[280px]">
           <img
             src={sport.image}
             alt={sport.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-
-          <div
-            className={`hidden lg:block absolute inset-0 ${
-              light
-                ? 'bg-gradient-to-r from-white/60 via-white/5 to-transparent'
-                : 'bg-gradient-to-r from-[#101017]/80 via-[#101017]/10 to-transparent'
+            className={`absolute inset-0 w-full h-full object-cover ${
+              isAvailable ? 'group-hover:scale-105 transition-transform duration-200' : 'opacity-70 grayscale'
             }`}
           />
 
           <div
-            className={`lg:hidden absolute inset-0 ${
-              light
-                ? 'bg-gradient-to-b from-transparent via-transparent to-white/20'
-                : 'bg-gradient-to-b from-transparent via-transparent to-[#101017]/50'
-            }`}
+            className="hidden lg:block absolute inset-0 bg-gradient-to-r from-surface-1/80 via-surface-1/10 to-transparent"
           />
-
-          <div
-            className={`absolute bottom-5 right-5 w-14 h-14 rounded-2xl flex items-center justify-center text-2xl backdrop-blur-md border ${
-              light
-                ? 'bg-white/70 border-white/80 shadow-lg'
-                : 'bg-black/30 border-white/10'
-            }`}
-          >
-            {sport.icon}
-          </div>
         </div>
       </div>
     </div>

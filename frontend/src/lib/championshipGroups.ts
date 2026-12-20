@@ -53,7 +53,7 @@ export function validateGroupSlots({
     return "Komanda sayı seçilmiş qrup tutumuna uyğun deyil.";
   }
   if (teamCount < totalSlots) {
-    return "Komanda sayı qruplardakı ümumi slot sayından azdır.";
+    return "Komanda sayı qruplardakı ümumi yer sayından azdır.";
   }
   if (teamCount > totalSlots) {
     return "Komanda sayı seçilmiş qrup tutumuna uyğun deyil.";

@@ -1,17 +1,19 @@
-import { BallLoader } from '../../../components/BallLoader'
-import { Badge } from '../../../components/ui'
 import type { League } from '../../../types/league'
 import { TeamLogo } from './TeamLogo'
+import { VisibilityBadge } from '../../../components/CompetitionBadges'
+import { EmptyState } from '../../../components/ui'
+import { SkeletonTable } from '../../../components/Skeleton'
+import { buttonClass } from '../../../components/controls'
+import { Trophy } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 export function LeaguesTab({
-  light,
   loading,
   error,
   publicLeagues,
   privateLeagues,
   onOpenLeague,
 }: {
-  light: boolean
   loading: boolean
   error: string | null
   publicLeagues: League[]
@@ -19,10 +21,25 @@ export function LeaguesTab({
   onOpenLeague: (id: number) => void
 }) {
   if (loading) {
-    return <p className={`text-sm ${light ? 'text-gray-400' : 'text-white/40'}`}><BallLoader /></p>
+    return <SkeletonTable rows={4} />
   }
   if (error) {
-    return <p className="text-sm text-red-400">{error}</p>
+    return <p className="text-sm text-danger">{error}</p>
+  }
+
+  if (publicLeagues.length === 0 && privateLeagues.length === 0) {
+    return (
+      <EmptyState
+        icon={<Trophy />}
+        title="Hələ liqan yoxdur"
+        text="Komandan liqaya qoşulanda burada görünəcək."
+        action={
+          <Link to="/sports/football?tab=all-leagues" className={buttonClass()}>
+            Liqalara bax
+          </Link>
+        }
+      />
+    )
   }
 
   return (
@@ -32,42 +49,35 @@ export function LeaguesTab({
         { title: 'Özəl liqalar', leagues: privateLeagues },
       ].map(({ title, leagues }) => (
         <div key={title}>
-          <h3 className={`font-display text-xl font-700 mb-3 ${light ? 'text-gray-900' : 'text-white'}`}>
+          <h3 className="text-h3 mb-3 text-primary">
             {title}
           </h3>
           <div className="space-y-3">
             {leagues.length > 0 ? (
               leagues.map((league) => {
-                const isPublic = league.visibility === 'PUBLIC'
                 return (
                   <button
                     type="button"
                     key={league.id}
-                    className={`w-full rounded-2xl p-4 flex items-center gap-3 text-left ${
-                      light
-                        ? 'bg-white/70 backdrop-blur-sm border border-gray-200 hover:shadow-md hover:-translate-y-0.5 transition-all'
-                        : 'bg-[#101017] card-border hover-card'
-                    }`}
+                    className="w-full rounded-lg p-4 flex items-center gap-3 text-left bg-surface-1 border border-default shadow-card hover-card"
                     onClick={() => onOpenLeague(league.id)}
                   >
-                    <TeamLogo src={league.logo} name={league.name} light={light} size="sm" />
+                    <TeamLogo src={league.logo} name={league.name} size="sm" />
                     <div className="flex-1 min-w-0">
-                      <div className={`font-medium truncate ${light ? 'text-gray-900' : 'text-white'}`}>
+                      <div className="font-medium truncate text-primary">
                         {league.name}
                       </div>
-                      <div className={`text-xs ${light ? 'text-gray-400' : 'text-white/40'}`}>
+                      <div className="text-xs text-tertiary">
                         {league.sport?.name ?? 'Liqa'}
                         {league.season ? ` · ${league.season}` : ''}
                       </div>
                     </div>
-                    <Badge variant={isPublic ? 'public' : 'private'}>
-                      {isPublic ? 'İctimai' : 'Özəl'}
-                    </Badge>
+                    <VisibilityBadge visibility={league.visibility} />
                   </button>
                 )
               })
             ) : (
-              <div className={`text-sm ${light ? 'text-gray-400' : 'text-white/30'}`}>Yoxdur</div>
+              <p className="text-sm text-tertiary">Bu siyahıda hələ liqa yoxdur.</p>
             )}
           </div>
         </div>

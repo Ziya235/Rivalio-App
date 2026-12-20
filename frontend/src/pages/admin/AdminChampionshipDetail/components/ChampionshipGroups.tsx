@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { Crosshair, Radio } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Crosshair } from "lucide-react";
 import type { GroupRoundView } from "../../../../lib/championshipRounds";
 import type { ChampionshipGroup } from "../../../../types/championship";
 import type { Match } from "../../../../types/match";
@@ -8,6 +8,7 @@ import { FixtureRow } from "./FixtureRow";
 import { GroupSelector, type GroupCardInfo } from "./GroupSelector";
 import { GroupStandings } from "./GroupStandings";
 import { RoundAccordion } from "./RoundAccordion";
+import { SegmentedControl } from "../../../../components/ui";
 
 function leaderName(matches: Match[]): string | null {
   const table = new Map<number, { name: string; points: number; diff: number; scored: number }>();
@@ -96,26 +97,11 @@ export function ChampionshipGroups({
 
   if (!activeGroup || activeId == null || !view) {
     return (
-      <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-12 text-center text-sm text-slate-500">
+      <p className="rounded-lg border border-dashed border-default bg-surface-1 px-4 py-12 text-center text-sm text-secondary">
         Qrup yoxdur.
       </p>
     );
   }
-
-  const pill = (id: GroupMatchView, label: string, extra?: ReactNode) => (
-    <button
-      type="button"
-      onClick={() => setMatchView(id)}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
-        matchView === id
-          ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
-          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
-      }`}
-    >
-      {extra}
-      {label}
-    </button>
-  );
 
   return (
     <div className="space-y-4">
@@ -128,18 +114,38 @@ export function ChampionshipGroups({
           matches={matches}
         />
         <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            {pill("all", "Bütün turlar")}
-            {pill("current", "Cari tur", <Crosshair className="h-3.5 w-3.5" />)}
-            {pill("live", "Canlı oyunlar", <Radio className="h-3.5 w-3.5 text-rose-500" />)}
-          </div>
+          <SegmentedControl
+        active={matchView}
+        onChange={setMatchView}
+        tabs={[
+          { id: "all", label: "Bütün turlar" },
+          {
+            id: "current",
+            label: (
+              <>
+                <Crosshair className="h-3.5 w-3.5" />
+                Cari tur
+              </>
+            ),
+          },
+          {
+            id: "live",
+            label: (
+              <>
+                <span className="h-1.5 w-1.5 rounded-full bg-danger" />
+                Canlı oyunlar
+              </>
+            ),
+          },
+        ]}
+      />
           {matchView === "all" ? (
             <RoundAccordion
               key={activeGroup.id}
               rounds={view.rounds}
               openKey={view.current?.key ?? view.rounds.at(-1)?.key ?? null}
               renderRound={(round) => (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-default">
                   {round.matches.map((match) => (
                     <li key={match.id}>
                       <FixtureRow
@@ -157,12 +163,12 @@ export function ChampionshipGroups({
           ) : null}
           {matchView === "current" ? (
             view.current ? (
-              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-100 px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Cari tur</p>
-                  <h3 className="text-base font-extrabold text-ink">{view.current.label}</h3>
+              <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+                <div className="border-b border-default px-4 py-3">
+                  <p className="text-caption uppercase text-tertiary">Cari tur</p>
+                  <h3 className="font-display text-xl font-bold text-primary">{view.current.label}</h3>
                 </div>
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-default">
                   {view.current.matches.map((match) => (
                     <li key={match.id}>
                       <FixtureRow
@@ -177,19 +183,19 @@ export function ChampionshipGroups({
                 </ul>
               </section>
             ) : (
-              <p className="rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">
+              <p className="rounded-lg border border-default bg-surface-1 px-4 py-10 text-center text-sm text-secondary">
                 {view.complete ? "Bu qrupun qrup mərhələsi tamamlanıb." : "Bu qrupda oyun yoxdur."}
               </p>
             )
           ) : null}
           {matchView === "live" ? (
             liveMatches.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">
+              <p className="rounded-lg border border-dashed border-default bg-surface-1 px-4 py-10 text-center text-sm text-secondary">
                 Hazırda canlı oyun yoxdur.
               </p>
             ) : (
-              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <ul className="divide-y divide-slate-100">
+              <section className="overflow-hidden rounded-lg border border-default bg-surface-1 shadow-card">
+                <ul className="divide-y divide-default">
                   {liveMatches.map((match) => (
                     <li key={match.id}>
                       <FixtureRow

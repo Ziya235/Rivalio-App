@@ -33,43 +33,15 @@ export function leagueStatusLabel(status: League["status"]): string {
   return COMPETITION_PHASE_LABEL[leaguePhase(status)];
 }
 
-export function competitionPhaseClass(phase: CompetitionPhase): string {
-  if (phase === "ONGOING") {
-    return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200";
-  }
-  if (phase === "FINISHED") {
-    return "bg-sky-50 text-sky-700 ring-1 ring-sky-200";
-  }
-  return "bg-amber-50 text-amber-800 ring-1 ring-amber-200";
-}
-
-export function competitionPhaseBadgeClass(phase: CompetitionPhase, light: boolean): string {
-  if (phase === "ONGOING") {
-    return light
-      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-      : "border-emerald-400/30 bg-emerald-500/15 text-emerald-300";
-  }
-  if (phase === "FINISHED") {
-    return light
-      ? "border-sky-200 bg-sky-50 text-sky-700"
-      : "border-sky-400/30 bg-sky-500/15 text-sky-300";
-  }
-  return light
-    ? "border-amber-200 bg-amber-50 text-amber-800"
-    : "border-amber-300/30 bg-amber-400/15 text-amber-200";
-}
-
 export function visibilityLabel(visibility: string | null | undefined): string {
   return visibility === "PUBLIC" ? "İctimai" : "Özəl";
 }
 
-export function visibilityBadgeClass(visibility: string | null | undefined, light: boolean): string {
-  if (visibility === "PUBLIC") {
-    return light
-      ? "border-sky-200 bg-sky-50 text-sky-700"
-      : "border-sky-400/30 bg-sky-500/15 text-sky-300";
-  }
-  return light
-    ? "border-violet-200 bg-violet-50 text-violet-700"
-    : "border-violet-400/30 bg-violet-500/15 text-violet-300";
-}
+/** Badge colours for a single match. */
+export const MATCH_STATUS_VARIANT = {
+  SCHEDULED: "warning",
+  LIVE: "danger",
+  FINISHED: "neutral",
+  CANCELLED: "neutral",
+  POSTPONED: "neutral",
+} as const;

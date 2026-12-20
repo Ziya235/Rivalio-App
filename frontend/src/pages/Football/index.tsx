@@ -1,4 +1,3 @@
-import { BallLoader } from "../../components/BallLoader";
 import {
   useCallback,
   useEffect,
@@ -7,11 +6,10 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
-import { Navigate, useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Tabs } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
-import type { AppOutletContext } from "../../App";
 import {
   createTeam,
   fetchTeams,
@@ -57,13 +55,12 @@ import {
   PlayerSearchTab,
   TeamTab,
 } from "./components";
+import { SkeletonCards } from "../../components/Skeleton";
 
 export default function FootballPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isDarkMode } = useOutletContext<AppOutletContext>();
-  const light = !isDarkMode;
   const tabFromUrl = SLUG_TAB[searchParams.get("tab") ?? ""];
   const [tab, setTab] = useState<Tab>(tabFromUrl ?? "Komanda profilim");
   const [myTeams, setMyTeams] = useState<TeamSummary[]>([]);
@@ -177,7 +174,7 @@ export default function FootballPage() {
     e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Yalnız şəkil faylı seçin");
+      toast.error("Yalnız şəkil faylı seç");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -233,7 +230,7 @@ export default function FootballPage() {
     const hostTeamId = Number(psTeamId || primaryCaptainTeam?.id);
     const needed = Number(psNeeded);
     if (!hostTeamId) {
-      toast.error("Öz komandanızı seçin");
+      toast.error("Öz komandanı seç");
       return;
     }
     if (!psVenue.trim() || !needed || needed < 1) {
@@ -269,7 +266,7 @@ export default function FootballPage() {
   const onCreateChallenge = async () => {
     const teamId = Number(chTeamId || primaryCaptainTeam?.id);
     if (!teamId) {
-      toast.error("Komanda seçin");
+      toast.error("Komanda seç");
       return;
     }
     if (!chVenue.trim()) {
@@ -302,7 +299,7 @@ export default function FootballPage() {
 
   const onJoinLeague = async (leagueId: number, teamId: number) => {
     if (!teamId) {
-      toast.error("Əvvəlcə kapitan olduğunuz komanda seçin");
+      toast.error("Əvvəlcə kapitan olduğun komanda seç");
       return;
     }
     setBusy(true);
@@ -334,7 +331,7 @@ export default function FootballPage() {
 
   const onJoinChampionship = async (championshipId: number, teamId: number) => {
     if (!teamId) {
-      toast.error("Əvvəlcə kapitan olduğunuz komanda seçin");
+      toast.error("Əvvəlcə kapitan olduğun komanda seç");
       return;
     }
     setBusy(true);
@@ -428,7 +425,7 @@ export default function FootballPage() {
 
   const onRequestChallenge = (challengeId: number, teamId: string) => {
     if (!teamId) {
-      toast.error("Hansı komanda ilə sorğu göndərəcəyinizi seçin");
+      toast.error("Hansı komanda ilə sorğu göndərəcəyini seç");
       return;
     }
     setBusy(true);
@@ -445,7 +442,7 @@ export default function FootballPage() {
     setRespondingId(requestId);
     void respondChallengeRequest(requestId, action)
       .then(() => {
-        toast.success(action === "accept" ? "Challenge qəbul edildi" : "Sorğu rədd edildi");
+        toast.success(action === "accept" ? "Çağırış qəbul edildi" : "Sorğu rədd edildi");
         return load();
       })
       .catch((err) => toast.error(err instanceof Error ? err.message : "Xəta"))
@@ -489,34 +486,32 @@ export default function FootballPage() {
   const otherChallenges = challenges.filter((c) => !isOwnChallenge(c));
 
   return (
-    <div className={`min-h-screen pt-24 pb-20 ${light ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]" : "bg-[#08080e]"}`}>
+    <div className="min-h-screen pt-24 pb-20 bg-bg">
       <div className="max-w-[1100px] mx-auto px-4 sm:px-6">
         <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className={`font-display text-5xl font-bold ${light ? "text-gray-900" : "text-white"}`}>Futbol</h1>
-            <p className={`mt-1 ${light ? "text-gray-500" : "text-white/45"}`}>
-              Komandanız, oyunçu axtarışı, oyun təklifləri, liqalar və çempionatlar
+            <h1 className="font-display text-h1 text-primary">Futbol</h1>
+            <p className="mt-1 text-secondary">
+              Komandan, liqalar, çempionatlar, oyunçu axtarışı və oyun təklifləri
             </p>
           </div>
-          <UserSearch light={light} />
+          <UserSearch />
         </div>
 
         <Tabs
           tabs={[...TABS]}
           active={tab}
           onChange={(t) => setActiveTab(t as Tab)}
-          light={light}
         />
 
         {loading ? (
-          <p className={`text-center py-16 ${light ? "text-gray-400" : "text-white/40"}`}><BallLoader /></p>
+          <SkeletonCards count={4} className="mt-6 grid gap-4 sm:grid-cols-2" />
         ) : error ? (
-          <p className="text-rose-400 text-center py-16">{error}</p>
+          <p className="text-danger text-center py-16">{error}</p>
         ) : null}
 
         {!loading && !error && tab === "Komanda profilim" ? (
           <TeamTab
-            light={light}
             myTeams={myTeams}
             userId={user.id}
             onCreate={() => setModal("team")}
@@ -526,7 +521,6 @@ export default function FootballPage() {
 
         {!loading && !error && tab === "Oyunçu axtarışı" ? (
           <PlayerSearchTab
-            light={light}
             isCaptain={isCaptain}
             mySearches={mySearches}
             otherSearches={otherSearches}
@@ -545,7 +539,6 @@ export default function FootballPage() {
 
         {!loading && !error && tab === "Oyun təklifləri" ? (
           <ChallengeTab
-            light={light}
             isCaptain={isCaptain}
             captainTeams={captainTeams}
             myChallenges={myChallenges}
@@ -568,7 +561,6 @@ export default function FootballPage() {
 
         {!loading && !error && tab === "Liqalar" ? (
           <LeagueList
-            light={light}
             items={leagues}
             emptyText="Liqa yoxdur"
             hint="İctimai və özəl liqalar.  Özəl liqaya yalnız iştirakçılar baxa bilər"
@@ -585,7 +577,6 @@ export default function FootballPage() {
 
         {!loading && !error && tab === "Çempionatlar" ? (
           <ChampionshipList
-            light={light}
             items={championships}
             emptyText="Çempionat yoxdur"
             hint="İctimai və özəl çempionatlar. Özəl çempionata yalnız iştirakçılar baxa bilər"
@@ -602,7 +593,6 @@ export default function FootballPage() {
 
       <CreateTeamModal
         open={modal === "team"}
-        light={light}
         busy={busy}
         teamName={teamName}
         teamCity={teamCity}
@@ -623,7 +613,6 @@ export default function FootballPage() {
 
       <CreatePlayerSearchModal
         open={modal === "playerSearch"}
-        light={light}
         busy={busy}
         captainOptions={captainOptions}
         psTeamId={psTeamId}
@@ -642,7 +631,6 @@ export default function FootballPage() {
 
       <CreateChallengeModal
         open={modal === "challenge"}
-        light={light}
         busy={busy}
         captainOptions={captainOptions}
         chTeamId={chTeamId}

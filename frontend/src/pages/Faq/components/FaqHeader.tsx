@@ -1,21 +1,17 @@
-export function FaqHeader({ light }: { light: boolean }) {
+export function FaqHeader() {
   return (
     <div className="mb-12 text-center">
       <p
-        className={`text-xs font-semibold uppercase tracking-[0.2em] mb-4 ${
-          light ? 'text-[#4d6b0b]' : 'text-[#c5f135]'
-        }`}
+        className="text-caption uppercase mb-4 text-brand"
       >
         Dəstək
       </p>
       <h1
-        className={`font-display text-5xl sm:text-6xl font-bold mb-4 ${
-          light ? 'text-gray-900' : 'text-white'
-        }`}
+        className="font-display text-h1 mb-4 text-primary"
       >
         Tez-tez verilən suallar
       </h1>
-      <p className={`text-lg ${light ? 'text-gray-500' : 'text-white/45'}`}>
+      <p className="text-lg text-secondary">
         Qeydiyyat, komandalar, liqalar və chat haqqında ən çox soruşulan suallar.
       </p>
     </div>

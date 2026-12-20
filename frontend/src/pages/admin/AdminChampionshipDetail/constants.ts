@@ -27,12 +27,12 @@ export const PLAYOFF_STAGES: MatchStage[] = [
 ];
 
 export const STAGE_COLUMN_CLASS: Record<MatchStage, string> = {
-  GROUP_STAGE: "bg-slate-100 text-slate-700",
-  PRELIMINARY: "bg-violet-100 text-violet-800",
-  ROUND_OF_16: "bg-indigo-100 text-indigo-800",
-  QUARTER_FINAL: "bg-sky-100 text-sky-800",
-  SEMI_FINAL: "bg-emerald-100 text-emerald-800",
-  FINAL: "bg-amber-100 text-amber-800",
+  GROUP_STAGE: "bg-surface-2 text-secondary",
+  PRELIMINARY: "bg-surface-2 text-secondary",
+  ROUND_OF_16: "bg-surface-2 text-secondary",
+  QUARTER_FINAL: "bg-info-muted text-info",
+  SEMI_FINAL: "bg-success-muted text-success",
+  FINAL: "bg-warning-muted text-warning",
 };
 
 export type ChampScorerRow = {

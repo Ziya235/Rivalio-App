@@ -55,7 +55,7 @@ async function champFetch<T>(
 
   if (!res.ok) {
     throw new ChampApiError(
-      (data as { message?: string }).message || "Something went wrong",
+      (data as { message?: string }).message || "Xəta baş verdi. Yenidən cəhd et.",
       res.status,
       {
         code: (data as { code?: string }).code,

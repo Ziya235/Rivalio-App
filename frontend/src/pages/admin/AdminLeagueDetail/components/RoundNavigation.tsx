@@ -4,14 +4,14 @@ import { ROUND_STATUS_LABEL } from "../constants";
 import type { LeagueRoundGroup } from "../helpers";
 
 function chipClass(round: LeagueRoundGroup, selected: boolean): string {
-  if (selected) return "border-ink bg-ink text-white shadow-sm";
+  if (selected) return "border-brand bg-brand text-on-brand";
   if (round.status === "completed") {
-    return "border-emerald-100 bg-emerald-50 text-emerald-800 hover:bg-emerald-100";
+    return "border-success/30 bg-success-muted text-success hover:border-success";
   }
   if (round.status === "current") {
-    return "border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100";
+    return "border-info/30 bg-info-muted text-info hover:border-info";
   }
-  return "border-slate-200 bg-white text-slate-700 hover:bg-slate-50";
+  return "border-default bg-surface-1 text-secondary hover:bg-surface-2";
 }
 
 export function RoundNavigation({
@@ -54,7 +54,7 @@ export function RoundNavigation({
         aria-label="Əvvəlki tur"
         disabled={activeIndex <= 0}
         onClick={() => selectByOffset(-1)}
-        className="inline-flex h-[4.25rem] w-16 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-[4.25rem] w-16 shrink-0 items-center justify-center rounded-md border border-default bg-surface-1 text-secondary hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
@@ -72,9 +72,9 @@ export function RoundNavigation({
                   }}
                   onClick={() => onSelect(round.key)}
                   title={ROUND_STATUS_LABEL[round.status]}
-                  className={`flex h-[4.25rem] w-16 shrink-0 flex-col items-center justify-center rounded-xl border transition ${chipClass(round, selected)}`}
+                  className={`flex h-[4.25rem] w-16 shrink-0 flex-col items-center justify-center rounded-md border transition ${chipClass(round, selected)}`}
                 >
-                  <span className="text-[10px] font-semibold tracking-wide opacity-70">TUR</span>
+                  <span className="text-xs font-semibold tracking-wide opacity-70">TUR</span>
                   <span className="text-lg font-bold leading-none tabular-nums">
                     {round.round ?? "—"}
                   </span>
@@ -82,9 +82,9 @@ export function RoundNavigation({
               );
             })}
           </div>
-          <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-surface-2">
             <div
-              className="h-full rounded-full bg-emerald-400"
+              className="h-full rounded-full bg-success"
               style={{
                 width: `${rounds.length === 0 ? 0 : (completedCount / rounds.length) * 100}%`,
               }}
@@ -97,7 +97,7 @@ export function RoundNavigation({
         aria-label="Növbəti tur"
         disabled={activeIndex >= rounds.length - 1}
         onClick={() => selectByOffset(1)}
-        className="inline-flex h-[4.25rem] w-16 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-[4.25rem] w-16 shrink-0 items-center justify-center rounded-md border border-default bg-surface-1 text-secondary hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <ChevronRight className="h-5 w-5" />
       </button>

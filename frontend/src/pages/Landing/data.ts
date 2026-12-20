@@ -14,49 +14,41 @@ export const FEATURES = [
     icon: Search,
     title: 'Oyunçu tap',
     desc: 'Müxtəlif idman növləri üzrə öz səviyyənə və yerləşdiyin əraziyə uyğun oyunçular tap.',
-    color: '#c5f135',
   },
   {
     icon: Users,
     title: 'Komanda yarat',
     desc: 'Dostlarınla və ya digər istifadəçilərlə öz komandanı yarat və komanda üzvlərini idarə et.',
-    color: '#3b82f6',
   },
   {
     icon: UserPlus,
     title: 'Komandaya qoşul',
-    desc: 'Public komandaları kəşf et və həmin komandada oynamaq üçün request göndər.',
-    color: '#a855f7',
+    desc: 'İctimai komandaları kəşf et və həmin komandada oynamaq üçün sorğu göndər.',
   },
   {
     icon: Swords,
     title: 'Rəqib tap',
-    desc: 'Komandan üçün digər komandaları tap və oyun keçirmək üçün challenge request göndər.',
-    color: '#f97316',
+    desc: 'Komandan üçün digər komandaları tap və oyun keçirmək üçün çağırış göndər.',
   },
   {
     icon: Trophy,
     title: 'Liqalara qoşul',
-    desc: 'Public liqaları kəşf et, qoşulduğun private liqaları gör və standings məlumatlarını izlə.',
-    color: '#eab308',
+    desc: 'İctimai liqaları kəşf et, qoşulduğun özəl liqaları gör və turnir cədvəlini izlə.',
   },
   {
     icon: BarChart2,
     title: 'Statistikaları izlə',
-    desc: 'Komandaların xallarını, oyun nəticələrini, qələbə, məğlubiyyət, qol və assist məlumatlarını izlə.',
-    color: '#22c55e',
+    desc: 'Komandaların xallarını, oyun nəticələrini, qələbə, məğlubiyyət, qol və asist məlumatlarını izlə.',
   },
   {
     icon: MessageCircle,
     title: 'Mesajlaş',
     desc: 'Dostların, komanda üzvlərin və qəbul olunmuş istifadəçilərlə chat vasitəsilə əlaqə saxla.',
-    color: '#06b6d4',
   },
   {
     icon: Shield,
     title: 'Güvənli platforma',
     desc: 'Doğrulanmış istifadəçilər, moderasiya edilmiş icma və məxfi məlumat qoruması.',
-    color: '#ec4899',
   },
 ]
 
@@ -96,7 +88,7 @@ export const TESTIMONIALS = [
     rating: 5,
   },
   {
-    text: 'Bir gündə rəqib komanda tapıb oyun təşkil edə bildik. Platform çox rahat işləyir.',
+    text: 'Bir gündə rəqib komanda tapıb oyun təşkil edə bildik. Platforma çox rahat işləyir.',
     name: 'Tural Həsənov',
     city: 'Gəncə',
     sport: 'Futbol',
@@ -115,28 +107,24 @@ export const TESTIMONIALS = [
 
 export const FAQS = [
   {
-    q: 'Rivalio nədir?',
-    a: 'Rivalio, oyunçuların müxtəlif idman növləri üzrə rəqib, komanda yoldaşı və idman partnyoru tapmasına kömək edən sosial idman platformasıdır.',
-  },
-  {
     q: 'Rivalio nədir və necə istifadə edə bilərəm?',
-    a: 'Rivalio həvəskar futbolçuları, komandaları və liqaları bir araya gətirən idman platformasıdır. Platformada komanda yarada, oyunçular tapa, liqalara qoşula, çempionatları izləyə və digər komandalarla rəqabət apara bilərsən. Məqsədimiz hər oyunu yeni bir fürsətə çevirməkdir — Play. Compete. Become a Rival.',
+    a: 'Rivalio müxtəlif idman növləri üzrə rəqib, komanda yoldaşı və idman partnyoru tapmağa kömək edən sosial idman platformasıdır: həvəskar oyunçuları, komandaları və liqaları bir araya gətirir. Platformada komanda yarada, oyunçular tapa, liqalara qoşula, çempionatları izləyə və digər komandalarla rəqabət apara bilərsən. Məqsədimiz hər oyunu yeni bir fürsətə çevirməkdir — Play. Compete. Become a Rival.',
   },
   {
     q: 'Platformada necə komanda yarada bilərəm?',
-    a: 'Qeydiyyatdan keçdikdən sonra "Komanda Yarat" düyməsinə klikləyin, idman növünü, komanda adını və digər məlumatları doldurun.',
+    a: 'Qeydiyyatdan keçdikdən sonra "Komanda Yarat" düyməsinə kliklə, idman növünü, komanda adını və digər məlumatları doldur.',
   },
   {
     q: 'Komandaya necə qoşula bilərəm?',
-    a: 'Komandalar bölməsindən istədiyiniz komandanı tapın və "Qoşulmaq üçün request göndər" düyməsinə klikləyin. Komanda kapitanı sorğunuzu qəbul edəcək.',
+    a: 'Komandalar bölməsindən istədiyin komandanı tap və "Qoşulmaq üçün sorğu göndər" düyməsinə kliklə. Komanda kapitanı sorğunu qəbul edəcək.',
   },
   {
-    q: 'Private liqaları kim görə bilər?',
-    a: 'Private liqalar yalnız həmin liqaya üzv olan istifadəçilərə görünür. Üzv olmayanlar yalnız liqanın adını görə bilər.',
+    q: 'Özəl liqaları kim görə bilər?',
+    a: 'Özəl liqalar yalnız həmin liqaya üzv olan istifadəçilərə görünür. Üzv olmayanlar yalnız liqanın adını görə bilər.',
   },
   {
     q: 'Digər istifadəçilərlə necə mesajlaşa bilərəm?',
-    a: 'Dostluğunuzda olan şəxslərlə birbaşa chat əlaqəsi qura bilərsiniz. Komanda üzvləri üçün ayrıca qrup chat yaradılır.',
+    a: 'Dostlarınla birbaşa yazışa bilərsən. Komanda üzvləri üçün ayrıca qrup chat yaradılır.',
   },
   {
     q: 'Rivalio bütün idman növlərini dəstəkləyir?',

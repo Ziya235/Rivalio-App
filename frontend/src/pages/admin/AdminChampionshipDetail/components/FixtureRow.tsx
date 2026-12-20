@@ -3,8 +3,10 @@ import { livePlayingMinute } from "../../../../lib/matchClock";
 import { penaltyWinnerName } from "../../../../lib/playoff";
 import type { Match } from "../../../../types/match";
 import { MATCH_STATUS_LABEL } from "../constants";
-import { canEditSchedule, formatCompactWhen, isFixtureReady, matchStatusClass } from "../helpers";
+import { canEditSchedule, formatCompactWhen, isFixtureReady } from "../helpers";
 import { TeamMark } from "./TeamMark";
+import { Badge } from "../../../../components/ui";
+import { MATCH_STATUS_VARIANT } from "../../../../lib/competitionStatus";
 
 function scoreLabel(match: Match): string {
   if (match.status === "SCHEDULED" || match.status === "POSTPONED") return "— : —";
@@ -34,24 +36,24 @@ export function FixtureRow({
       <button
         type="button"
         onClick={() => (ready || !editable ? onEnter(match) : onSelect(match))}
-        className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2 text-left"
+        className="match-teams grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2 text-left"
       >
         <TeamMark name={match.homeTeam.name} logo={match.homeTeam.logo} align="right" size="sm" />
         <span
           className={`min-w-[4.5rem] text-center text-base font-black tabular-nums ${
             match.status === "SCHEDULED" || match.status === "POSTPONED"
-              ? "text-slate-300"
-              : "text-ink"
+              ? "text-tertiary"
+              : "text-primary"
           }`}
         >
           {scoreLabel(match)}
           {pickedWinner ? (
-            <span className="mt-0.5 block max-w-[7rem] truncate text-[10px] font-semibold text-lime-700">
+            <span className="mt-0.5 block max-w-[7rem] truncate text-xs font-semibold text-brand">
               Qalib: {pickedWinner}
             </span>
           ) : null}
           {minute != null ? (
-            <span className="mt-0.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-rose-600">
+            <span className="mt-0.5 flex items-center justify-center gap-1 text-xs font-semibold text-danger">
               <Radio className="h-3 w-3 animate-pulse" />
               {minute}&apos;
             </span>
@@ -60,19 +62,15 @@ export function FixtureRow({
         <TeamMark name={match.awayTeam.name} logo={match.awayTeam.logo} size="sm" />
       </button>
       <div className="flex shrink-0 items-center justify-end gap-1.5">
-        <span className="hidden text-[11px] text-slate-400 sm:inline">
+        <span className="hidden text-xs text-tertiary sm:inline">
           {formatCompactWhen(match.scheduledAt)}
         </span>
-        <span
-          className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${matchStatusClass(match.status)}`}
-        >
-          {MATCH_STATUS_LABEL[match.status]}
-        </span>
+        <Badge variant={MATCH_STATUS_VARIANT[match.status]}>{MATCH_STATUS_LABEL[match.status]}</Badge>
         {editable ? (
           <button
             type="button"
             onClick={() => onSelect(match)}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-ink"
+            className="rounded-md p-1.5 text-tertiary hover:bg-surface-3 hover:text-primary"
             title="Vaxt və məkan"
           >
             <Pencil className="h-4 w-4" />
@@ -82,11 +80,11 @@ export function FixtureRow({
           type="button"
           disabled={!ready}
           onClick={() => onEnter(match)}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
-          title={ready ? "Oyuna gir" : "Əvvəlcə vaxt və məkan seçin"}
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-secondary hover:bg-surface-3 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+          title={ready ? "Oyuna gir" : "Əvvəlcə vaxt və məkan seç"}
         >
           <span className="hidden sm:inline">Oyuna gir</span>
-          <ChevronRight className="h-4 w-4 text-slate-300" />
+          <ChevronRight className="h-4 w-4 text-tertiary" />
         </button>
       </div>
     </div>

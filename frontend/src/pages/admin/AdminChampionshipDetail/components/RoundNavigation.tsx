@@ -21,7 +21,7 @@ export function RoundNavigation({
     rounds.some((round) => round.round === currentRound.round);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm">
+    <div className="rounded-md border border-default bg-surface-1 px-3 py-3 shadow-card">
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -31,19 +31,19 @@ export function RoundNavigation({
             const previous = rounds[index - 1];
             if (previous) onSelect(previous.round);
           }}
-          className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-md border border-default bg-surface-1 px-2 text-sm font-semibold text-secondary hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" />
           <span className="hidden sm:inline">Əvvəlki</span>
         </button>
         <div
-          className={`flex min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-3 py-2 ${
-            isCurrent ? "bg-ink text-white" : "bg-slate-50 text-ink"
+          className={`flex min-w-0 flex-1 flex-col items-center justify-center rounded-md px-3 py-2 ${
+            isCurrent ? "bg-inverse text-inverse" : "bg-surface-2 text-primary"
           }`}
         >
           <span className="truncate text-sm font-extrabold">{active?.label ?? "Tur yoxdur"}</span>
           {isCurrent ? (
-            <span className="text-[11px] font-semibold text-white/70">Cari tur</span>
+            <span className="text-xs font-semibold text-secondary">Cari tur</span>
           ) : null}
         </div>
         <button
@@ -54,7 +54,7 @@ export function RoundNavigation({
             const next = rounds[index + 1];
             if (next) onSelect(next.round);
           }}
-          className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-md border border-default bg-surface-1 px-2 text-sm font-semibold text-secondary hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <span className="hidden sm:inline">Növbəti</span>
           <ChevronRight className="h-4 w-4" />
@@ -65,7 +65,7 @@ export function RoundNavigation({
           <button
             type="button"
             onClick={() => onSelect(currentRound.round)}
-            className="text-xs font-semibold text-sky-700 hover:underline"
+            className="text-xs font-semibold text-info hover:underline"
           >
             Cari tura qayıt
           </button>

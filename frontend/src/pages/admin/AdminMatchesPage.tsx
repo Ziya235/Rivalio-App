@@ -29,6 +29,9 @@ import type {
   Match,
   MatchStatus,
 } from "../../types/match";
+import { Select } from "../../components/Select";
+import { DateInput } from "../../components/DateInput";
+import { buttonClass } from "../../components/controls";
 
 const STATUS_LABEL: Record<MatchStatus, string> = {
   SCHEDULED: "Planlaşdırılıb",
@@ -45,14 +48,14 @@ function isUpcoming(status: MatchStatus): boolean {
 function statusBadgeClass(status: MatchStatus): string {
   switch (status) {
     case "LIVE":
-      return "bg-rose-50 text-rose-700 ring-1 ring-rose-200";
+      return "bg-danger-muted text-danger ring-1 ring-danger/30";
     case "FINISHED":
-      return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200";
+      return "bg-success-muted text-success ring-1 ring-success/30";
     case "CANCELLED":
     case "POSTPONED":
-      return "bg-slate-100 text-slate-500 ring-1 ring-slate-200";
+      return "bg-surface-2 text-secondary ring-1 ring-default";
     default:
-      return "bg-sky-50 text-sky-700 ring-1 ring-sky-200";
+      return "bg-info-muted text-info ring-1 ring-info/30";
   }
 }
 
@@ -80,7 +83,7 @@ function TeamMark({
       }`}
     >
       {mark}
-      <span className="truncate font-semibold text-ink">{name}</span>
+      <span className="truncate font-semibold text-primary">{name}</span>
     </div>
   );
 }
@@ -110,10 +113,10 @@ function MatchRow({ match }: { match: Match }) {
     <li>
       <Link
         to={`/admin/football/matches/${match.id}`}
-        className="flex flex-col gap-3 px-4 py-4 transition hover:bg-slate-50/80 sm:flex-row sm:items-center sm:gap-4"
+        className="flex flex-col gap-3 px-4 py-4 transition hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-4"
       >
-        <div className="flex w-full shrink-0 items-center gap-2 text-xs text-slate-500 sm:w-36 sm:flex-col sm:items-start sm:gap-1">
-          <span className="inline-flex items-center gap-1 font-medium text-slate-600">
+        <div className="flex w-full shrink-0 items-center gap-2 text-xs text-secondary sm:w-36 sm:flex-col sm:items-start sm:gap-1">
+          <span className="inline-flex items-center gap-1 font-medium text-secondary">
             <Calendar className="h-3.5 w-3.5" />
             {formatWhen(match.scheduledAt)}
           </span>
@@ -130,16 +133,16 @@ function MatchRow({ match }: { match: Match }) {
           />
           <div className="min-w-[4.5rem] text-center">
             {match.status === "SCHEDULED" ? (
-              <span className="text-lg font-bold tracking-wide text-slate-300">
+              <span className="text-lg font-bold tracking-wide text-tertiary">
                 vs
               </span>
             ) : (
-              <span className="text-xl font-black tabular-nums text-ink">
+              <span className="text-xl font-black tabular-nums text-primary">
                 {match.homeScore}:{match.awayScore}
               </span>
             )}
             {match.status === "LIVE" && match.minute != null ? (
-              <span className="mt-0.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-rose-600">
+              <span className="mt-0.5 flex items-center justify-center gap-1 text-xs font-semibold text-danger">
                 <Radio className="h-3 w-3 animate-pulse" />
                 {match.minute}&apos;
               </span>
@@ -150,13 +153,13 @@ function MatchRow({ match }: { match: Match }) {
 
         <div className="flex items-center justify-between gap-2 sm:w-40 sm:justify-end">
           <span
-            className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${statusBadgeClass(
+            className={`inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${statusBadgeClass(
               match.status,
             )}`}
           >
             {STATUS_LABEL[match.status]}
           </span>
-          <ChevronRight className="h-4 w-4 text-slate-300" />
+          <ChevronRight className="h-4 w-4 text-tertiary" />
         </div>
       </Link>
     </li>
@@ -340,11 +343,11 @@ export function AdminMatchesPage() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!leagueId) {
-      flash("Liqa seçin", "error");
+      flash("Liqa seç", "error");
       return;
     }
     if (!homeTeamId || !awayTeamId) {
-      flash("Ev sahibi və qonaq komandaları seçin", "error");
+      flash("Ev sahibi və qonaq komandaları seç", "error");
       return;
     }
     if (homeTeamId === awayTeamId) {
@@ -395,13 +398,13 @@ export function AdminMatchesPage() {
   return (
     <AdminPageShell
       title="Oyunlar"
-      subtitle="Oyunlar liqaya görə ayrılır. Tab seçin, sonra həmin liqanın matçlarını idarə edin."
+      subtitle="Oyunlar liqaya görə ayrılır. Tab seç, sonra həmin liqanın oyunlarını idarə et."
       action={
         <button
           type="button"
           onClick={openModal}
           disabled={leagues.length === 0}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-ink shadow-sm hover:bg-brand-dark disabled:opacity-50"
+          className={buttonClass("primary", "md")}
         >
           <Plus className="h-4 w-4" />
           Oyun əlavə et
@@ -410,10 +413,10 @@ export function AdminMatchesPage() {
     >
       {toast ? (
         <div
-          className={`fixed top-6 right-6 z-[999] max-w-sm rounded-xl border px-5 py-3 text-sm font-medium shadow-lg backdrop-blur-sm ${
+          className={`fixed top-6 right-6 z-[999] max-w-sm rounded-md border px-5 py-3 text-sm font-medium shadow-overlay backdrop-blur-sm ${
             toast.type === "error"
-              ? "border-red-200 bg-red-50 text-red-600"
-              : "border-emerald-200 bg-emerald-50 text-emerald-700"
+              ? "border-danger/30 bg-danger-muted text-danger"
+              : "border-success/30 bg-success-muted text-success"
           }`}
         >
           {toast.message}
@@ -426,10 +429,10 @@ export function AdminMatchesPage() {
               key={league.id}
               type="button"
               onClick={() => selectLeague(league.id)}
-              className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
+              className={`shrink-0 rounded-md px-3.5 py-2 text-sm font-semibold transition ${
                 selectedLeagueId === league.id
-                  ? "bg-ink text-white"
-                  : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                  ? "bg-inverse text-inverse"
+                  : "bg-surface-1 text-secondary ring-1 ring-default hover:bg-surface-2"
               }`}
             >
               {league.name}
@@ -439,7 +442,7 @@ export function AdminMatchesPage() {
         </div>
 
         <div className="relative w-full sm:max-w-xs sm:self-end">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -450,18 +453,18 @@ export function AdminMatchesPage() {
       </div>
 
       {loading ? (
-        <p className="rounded-xl border border-slate-200 bg-white px-4 py-14 text-center text-sm text-slate-500 shadow-sm">
+        <p className="rounded-md border border-default bg-surface-1 px-4 py-14 text-center text-sm text-secondary shadow-card">
           <BallLoader />
         </p>
       ) : error ? (
-        <p className="rounded-xl border border-slate-200 bg-white px-4 py-14 text-center text-sm text-rose-600 shadow-sm">
+        <p className="rounded-md border border-default bg-surface-1 px-4 py-14 text-center text-sm text-danger shadow-card">
           {error}
         </p>
       ) : leagues.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-14 text-center shadow-sm">
-          <Trophy className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-          <p className="text-sm text-slate-500">
-            Əvvəlcə liqa və komanda yaradın.
+        <div className="rounded-md border border-default bg-surface-1 px-4 py-14 text-center shadow-card">
+          <Trophy className="mx-auto mb-3 h-8 w-8 text-tertiary" />
+          <p className="text-sm text-secondary">
+            Əvvəlcə liqa və komanda yarat.
           </p>
           <Link
             to="/admin/football/leagues"
@@ -471,24 +474,24 @@ export function AdminMatchesPage() {
           </Link>
         </div>
       ) : filtered.length === 0 ? (
-        <p className="rounded-xl border border-slate-200 bg-white px-4 py-14 text-center text-sm text-slate-500 shadow-sm">
+        <p className="rounded-md border border-default bg-surface-1 px-4 py-14 text-center text-sm text-secondary shadow-card">
           Bu liqada oyun yoxdur.
         </p>
       ) : (
         <div className="space-y-6">
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-              <h2 className="text-sm font-bold text-ink">Keçiriləcək oyunlar</h2>
-              <span className="text-xs font-semibold text-slate-400">
+          <section className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+            <div className="flex items-center justify-between border-b border-default px-4 py-3">
+              <h2 className="font-display text-lg font-bold text-primary">Keçiriləcək oyunlar</h2>
+              <span className="text-xs font-semibold text-tertiary">
                 {upcoming.length}
               </span>
             </div>
             {upcoming.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-slate-500">
+              <p className="px-4 py-10 text-center text-sm text-secondary">
                 Planlaşdırılmış oyun yoxdur.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-default">
                 {upcoming.map((match) => (
                   <MatchRow key={match.id} match={match} />
                 ))}
@@ -496,19 +499,19 @@ export function AdminMatchesPage() {
             )}
           </section>
 
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-              <h2 className="text-sm font-bold text-ink">Keçirilmiş oyunlar</h2>
-              <span className="text-xs font-semibold text-slate-400">
+          <section className="overflow-hidden rounded-md border border-default bg-surface-1 shadow-card">
+            <div className="flex items-center justify-between border-b border-default px-4 py-3">
+              <h2 className="font-display text-lg font-bold text-primary">Keçirilmiş oyunlar</h2>
+              <span className="text-xs font-semibold text-tertiary">
                 {past.length}
               </span>
             </div>
             {past.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-slate-500">
+              <p className="px-4 py-10 text-center text-sm text-secondary">
                 Bitmiş oyun yoxdur.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-default">
                 {past.map((match) => (
                   <MatchRow key={match.id} match={match} />
                 ))}
@@ -539,8 +542,7 @@ export function AdminMatchesPage() {
       >
         <ModalForm id="create-match-form" onSubmit={handleCreate}>
           <Field label="Liqa" required>
-            <select
-              className={inputClass}
+            <Select
               value={leagueId}
               onChange={(e) => {
                 setLeagueId(e.target.value ? Number(e.target.value) : "");
@@ -549,19 +551,18 @@ export function AdminMatchesPage() {
               }}
               required
             >
-              <option value="">Seçin...</option>
+              <option value="">Seç...</option>
               {leagues.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Ev sahibi" required>
-              <select
-                className={inputClass}
+              <Select
                 value={homeTeamId}
                 onChange={(e) =>
                   setHomeTeamId(e.target.value ? Number(e.target.value) : "")
@@ -569,17 +570,16 @@ export function AdminMatchesPage() {
                 disabled={!leagueId || teams.length === 0}
                 required
               >
-                <option value="">Seçin...</option>
+                <option value="">Seç...</option>
                 {teams.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Qonaq" required>
-              <select
-                className={inputClass}
+              <Select
                 value={awayTeamId}
                 onChange={(e) =>
                   setAwayTeamId(e.target.value ? Number(e.target.value) : "")
@@ -587,18 +587,18 @@ export function AdminMatchesPage() {
                 disabled={!leagueId || teams.length === 0}
                 required
               >
-                <option value="">Seçin...</option>
+                <option value="">Seç...</option>
                 {teams.map((t) => (
                   <option key={t.id} value={t.id} disabled={t.id === homeTeamId}>
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           </div>
 
           {leagueId && teams.length < 2 ? (
-            <p className="mb-4 text-sm text-amber-600">
+            <p className="mb-4 text-sm text-warning">
               Bu liqada ən azı 2 komanda lazımdır.{" "}
               <Link
                 to={`/admin/football/leagues/${leagueId}`}
@@ -615,9 +615,8 @@ export function AdminMatchesPage() {
               required
               hint="Ən azı 1 saat sonra olmalıdır"
             >
-              <input
-                type="datetime-local"
-                className={inputClass}
+              <DateInput
+                withTime
                 value={scheduledAt}
                 min={minScheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}

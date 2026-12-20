@@ -5,7 +5,6 @@ import type { User } from '../../../types/auth'
 import { PhotoLightbox } from './PhotoLightbox'
 
 export function ProfileHeader({
-  light,
   user,
   fullName,
   age,
@@ -17,7 +16,6 @@ export function ProfileHeader({
   onChangePhoto,
   onImageChange,
 }: {
-  light: boolean
   user: User
   fullName: string
   age: number | null
@@ -29,28 +27,24 @@ export function ProfileHeader({
   onChangePhoto: () => void
   onImageChange: (e: ChangeEvent<HTMLInputElement>) => void
 }) {
-  const card = light
-    ? 'bg-white/75 border border-white/80 shadow-sm'
-    : 'bg-[#101017] border border-white/8'
+  const card = 'bg-surface-1 border border-default'
 
   return (
     <>
-      <div className={`mb-8 rounded-3xl p-5 sm:p-6 ${card}`}>
+      <div className={`mb-8 rounded-lg p-5 sm:p-6 ${card}`}>
         <div className="flex items-center gap-4 sm:gap-5">
           <div className="relative shrink-0">
             <button
               type="button"
               onClick={onOpenPhoto}
-              className="block cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c5f135]"
+              className="block cursor-pointer rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               aria-label="Profil şəklini aç"
             >
               <Avatar
                 src={user.image || undefined}
                 name={fullName}
                 size="xl"
-                className={`!h-20 !w-20 sm:!h-24 sm:!w-24 !rounded-2xl border-4 ${
-                  light ? 'border-white shadow-md' : 'border-white/10'
-                }`}
+                className="!h-20 !w-20 sm:!h-24 sm:!w-24 !rounded-lg border-4 border-default"
               />
             </button>
             <input
@@ -61,9 +55,7 @@ export function ProfileHeader({
               onChange={onImageChange}
             />
             <span
-              className={`pointer-events-none absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 shadow-sm ${
-                light ? 'border-white bg-emerald-600 text-white' : 'border-[#101017] bg-[#c5f135] text-[#08080e]'
-              }`}
+              className="pointer-events-none absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 shadow-card border-surface-1 bg-brand text-on-brand"
             >
               <Camera size={13} />
             </span>
@@ -71,18 +63,16 @@ export function ProfileHeader({
 
           <div className="flex min-w-0 flex-1 flex-col justify-center">
             <h1
-              className={`font-display text-3xl sm:text-4xl font-800 leading-tight truncate ${
-                light ? 'text-gray-900' : 'text-white'
-              }`}
+              className="font-display text-h2 truncate text-primary"
             >
               {fullName}
             </h1>
-            <p className={`mt-1 text-sm ${light ? 'text-gray-500' : 'text-white/50'}`}>
+            <p className="mt-1 text-sm text-secondary">
               @{user.username}
               {age !== null ? ` · ${age} yaş` : ''}
             </p>
             {user.bio ? (
-              <p className={`mt-1.5 text-sm max-w-xl line-clamp-2 ${light ? 'text-gray-600' : 'text-white/55'}`}>
+              <p className="mt-1.5 text-sm max-w-xl line-clamp-2 text-secondary">
                 {user.bio}
               </p>
             ) : null}
@@ -97,14 +87,12 @@ export function ProfileHeader({
           ].map((stat) => (
             <div
               key={stat.label}
-              className={`flex flex-1 flex-col items-center rounded-2xl px-3 py-3 text-center ${
-                light ? 'bg-white/80 border border-gray-200/80' : 'bg-white/5 border border-white/8'
-              }`}
+              className="flex flex-1 flex-col items-center rounded-lg px-3 py-3 text-center bg-bg border border-default"
             >
-              <div className={`font-display text-2xl font-700 ${light ? 'text-gray-900' : 'text-[#c5f135]'}`}>
+              <div className="font-display text-2xl font-bold text-brand">
                 {stat.value}
               </div>
-              <div className={`text-[11px] mt-0.5 ${light ? 'text-gray-400' : 'text-white/40'}`}>
+              <div className="text-sm mt-0.5 text-secondary">
                 {stat.label}
               </div>
             </div>
@@ -114,7 +102,6 @@ export function ProfileHeader({
 
       <PhotoLightbox
         open={photoOpen}
-        light={light}
         src={user.image}
         name={fullName}
         uploading={uploadingImage}

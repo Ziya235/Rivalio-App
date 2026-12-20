@@ -1,11 +1,10 @@
-import { BallLoader } from "../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Radio } from "lucide-react";
+import { ArrowLeft, MapPin, Radio, RectangleVertical, ArrowLeftRight, NotebookPen } from "lucide-react";
 import { fetchVisibleChampionshipMatch } from "../api/championships";
 import { fetchLeagueMatch } from "../api/leagues";
 import { ChampError, TeamCrest } from "../components/championship/ChampShared";
-import { Button } from "../components/ui";
+import { Button, Badge } from "../components/ui";
 import {
   formatChampWhen,
   formatMatchStamp,
@@ -16,6 +15,9 @@ import {
 import type { Match, MatchEvent } from "../types/match";
 import { penaltyWinnerName } from "../lib/playoff";
 import { computeMatchClock } from "../lib/matchClock";
+import { SkeletonPage } from "../components/Skeleton";
+import { MATCH_STATUS_VARIANT } from "../lib/competitionStatus";
+import { SportIcon } from "../components/SportIcon";
 
 function playerLabel(
   player: MatchEvent["player"] | MatchEvent["playerIn"],
@@ -24,19 +26,23 @@ function playerLabel(
   return `${player.firstName} ${player.lastName}`.trim();
 }
 
-function eventIcon(type: MatchEvent["type"]): string {
+function EventIcon({ type }: { type: MatchEvent["type"] }) {
   switch (type) {
     case "GOAL":
     case "OWN_GOAL":
-      return "⚽";
+      return <SportIcon sport="football" size={16} className="inline text-brand" />;
     case "YELLOW_CARD":
-      return "🟨";
+      return (
+        <RectangleVertical size={16} aria-label="Sarı kart" className="inline fill-card-yellow text-card-yellow" />
+      );
     case "RED_CARD":
-      return "🟥";
+      return (
+        <RectangleVertical size={16} aria-label="Qırmızı kart" className="inline fill-card-red text-card-red" />
+      );
     case "SUBSTITUTION":
-      return "🔄";
+      return <ArrowLeftRight size={16} className="inline text-info" />;
     default:
-      return "📝";
+      return <NotebookPen size={16} className="inline text-tertiary" />;
   }
 }
 
@@ -64,19 +70,20 @@ function EventRow({
   event: MatchEvent;
   side: "home" | "away";
 }) {
-  const icon = eventIcon(event.type);
   const minute = `${event.minute}'`;
   const detail = eventDetail(event);
   const isHome = side === "home";
 
   return (
     <li
-      className={`flex items-start gap-2 text-sm text-gray-700 ${
+      className={`flex items-start gap-2 text-sm text-secondary ${
         isHome ? "flex-row-reverse text-right" : "text-left"
       }`}
     >
-      <span className="mt-0.5 shrink-0 text-base leading-none">{icon}</span>
-      <span className="shrink-0 font-semibold tabular-nums text-gray-500">
+      <span className="mt-0.5 shrink-0 leading-none">
+        <EventIcon type={event.type} />
+      </span>
+      <span className="shrink-0 font-semibold tabular-nums text-secondary">
         {minute}
       </span>
       <span className="min-w-0 leading-snug">{detail}</span>
@@ -148,7 +155,7 @@ export default function ChampionshipMatchPage() {
   );
 
   const bg =
-    "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]";
+    "bg-bg";
   const backTo = isLeague
     ? `/leagues/${leagueId}?tab=matches`
     : `/sports/football/championships/${championshipId}?tab=matches`;
@@ -156,9 +163,11 @@ export default function ChampionshipMatchPage() {
 
   if (loading) {
     return (
-      <p className={`min-h-screen pt-24 text-center text-gray-400 ${bg}`}>
-        <BallLoader />
-      </p>
+      <div className={`min-h-screen pt-24 pb-20 ${bg}`}>
+        <div className="mx-auto max-w-3xl px-4">
+          <SkeletonPage />
+        </div>
+      </div>
     );
   }
 
@@ -201,23 +210,19 @@ export default function ChampionshipMatchPage() {
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <Link
           to={backTo}
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-600"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand"
         >
           <ArrowLeft size={15} />
           {backLabel}
         </Link>
 
-        <div className="rounded-3xl border border-gray-200 bg-white/85 p-5 shadow-sm sm:p-8">
+        <div className="rounded-lg border border-default bg-surface-1 p-5 shadow-card sm:p-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-secondary">
               {match.stage ? (
-                <span className="rounded-md bg-sky-50 px-2 py-0.5 font-semibold text-sky-700">
-                  {STAGE_LABEL[match.stage]}
-                </span>
+                <Badge variant="neutral">{STAGE_LABEL[match.stage]}</Badge>
               ) : match.round ? (
-                <span className="rounded-md bg-sky-50 px-2 py-0.5 font-semibold text-sky-700">
-                  {match.round}-ci tur
-                </span>
+                <Badge variant="neutral">{match.round}-ci tur</Badge>
               ) : null}
               <span>
                 {isLeague
@@ -226,14 +231,12 @@ export default function ChampionshipMatchPage() {
               </span>
             </div>
             {match.status === "LIVE" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-2.5 py-1 text-xs font-bold text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-solid px-2.5 py-1 text-xs font-bold text-on-solid">
                 <Radio size={12} className="animate-pulse" />
-                LIVE {clock ? clock.label : ""}
+                CANLI {clock ? clock.label : ""}
               </span>
             ) : (
-              <span className="rounded-md bg-gray-50 px-2 py-0.5 text-xs font-semibold text-gray-500">
-                {MATCH_STATUS_LABEL[match.status]}
-              </span>
+              <Badge variant={MATCH_STATUS_VARIANT[match.status]}>{MATCH_STATUS_LABEL[match.status]}</Badge>
             )}
           </div>
 
@@ -244,20 +247,20 @@ export default function ChampionshipMatchPage() {
                 logo={match.homeTeam.logo}
                 size="lg"
               />
-              <p className="font-semibold text-gray-900">{match.homeTeam.name}</p>
+              <p className="font-semibold text-primary">{match.homeTeam.name}</p>
             </div>
             <div className="text-center">
               {scheduled ? (
-                <p className="font-display text-3xl font-black tracking-wide text-gray-300">
+                <p className="font-display text-h2 tracking-wide text-tertiary">
                   VS
                 </p>
               ) : (
-                <p className="font-display text-4xl font-black tabular-nums text-gray-900">
+                <p className="font-display text-h1 tabular-nums text-primary">
                   {match.homeScore} - {match.awayScore}
                 </p>
               )}
               {penaltyWinner ? (
-                <p className="mt-1 text-xs font-semibold text-emerald-600">
+                <p className="mt-1 text-xs font-semibold text-brand">
                   Qalib: {penaltyWinner}
                 </p>
               ) : null}
@@ -268,28 +271,28 @@ export default function ChampionshipMatchPage() {
                 logo={match.awayTeam.logo}
                 size="lg"
               />
-              <p className="font-semibold text-gray-900">{match.awayTeam.name}</p>
+              <p className="font-semibold text-primary">{match.awayTeam.name}</p>
             </div>
           </div>
 
-          <p className="mt-5 flex items-center justify-center gap-1.5 text-sm text-gray-400">
+          <p className="mt-5 flex items-center justify-center gap-1.5 text-sm text-tertiary">
             <MapPin size={14} />
             {venueOf(match)}
           </p>
 
           {hasEvents ? (
-            <div className="mt-6 border-t border-gray-100 pt-4">
-              <h3 className="mb-3 text-center text-sm font-bold text-gray-800">
+            <div className="mt-6 border-t border-default pt-4">
+              <h3 className="mb-3 text-center text-sm font-bold text-primary">
                 Hadisələr
               </h3>
               <div className="grid grid-cols-2 gap-x-4 sm:gap-x-8">
-                <ul className="space-y-2.5 border-r border-gray-100 pr-3 sm:pr-5">
+                <ul className="space-y-2.5 border-r border-default pr-3 sm:pr-5">
                   {homeEvents.length > 0 ? (
                     homeEvents.map((event) => (
                       <EventRow key={event.id} event={event} side="home" />
                     ))
                   ) : (
-                    <li className="text-right text-xs text-gray-300">—</li>
+                    <li className="text-right text-xs text-tertiary">—</li>
                   )}
                 </ul>
                 <ul className="space-y-2.5 pl-3 sm:pl-5">
@@ -298,22 +301,22 @@ export default function ChampionshipMatchPage() {
                       <EventRow key={event.id} event={event} side="away" />
                     ))
                   ) : (
-                    <li className="text-left text-xs text-gray-300">—</li>
+                    <li className="text-left text-xs text-tertiary">—</li>
                   )}
                 </ul>
               </div>
               {unassignedEvents.length > 0 ? (
-                <ul className="mt-4 space-y-1.5 border-t border-gray-50 pt-3 text-center">
+                <ul className="mt-4 space-y-1.5 border-t border-default pt-3 text-center">
                   {unassignedEvents.map((event) => (
-                    <li key={event.id} className="text-sm text-gray-500">
-                      {eventIcon(event.type)} {event.minute}' {eventDetail(event)}
+                    <li key={event.id} className="text-sm text-secondary">
+                      <EventIcon type={event.type} /> {event.minute}' {eventDetail(event)}
                     </li>
                   ))}
                 </ul>
               ) : null}
             </div>
           ) : (
-            <p className="mt-6 text-center text-sm text-gray-400">
+            <p className="mt-6 text-center text-sm text-tertiary">
               Hələ hadisə yoxdur.
             </p>
           )}

@@ -62,13 +62,13 @@ function RoundBody({
 }) {
   const sections = groupRoundMatches(round.matches, groups);
   return (
-    <div className="divide-y divide-slate-100">
+    <div className="divide-y divide-default">
       {sections.map((section) => (
         <div key={section.groupId ?? "none"}>
-          <p className="bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+          <p className="bg-surface-2 px-4 py-2 text-caption uppercase text-secondary">
             {section.name}
           </p>
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-default">
             {section.matches.map((match) => (
               <li key={match.id}>
                 <FixtureRow

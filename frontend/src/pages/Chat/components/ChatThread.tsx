@@ -88,7 +88,7 @@ export function ChatThread({
             {typingName ? (
               <span className={theme.accent}>{typingName} yazır...</span>
             ) : presence.online ? (
-              <span className={theme.accent}>● Online</span>
+              <span className={theme.accent}>● Onlayn</span>
             ) : (
               formatLastSeen(presence.lastSeenAt)
             )}
@@ -136,13 +136,13 @@ export function ChatThread({
                 className={`flex ${isMine ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-sm ${
+                  className={`max-w-[70%] rounded-lg px-4 py-2.5 text-sm ${
                     isMine ? theme.myBubble : theme.theirBubble
                   }`}
                 >
                   <div>{message.content}</div>
                   <div
-                    className={`text-[10px] mt-1 ${
+                    className={`text-xs mt-1 ${
                       isMine ? theme.myBubbleTime : theme.theirBubbleTime
                     }`}
                   >
@@ -175,7 +175,7 @@ export function ChatThread({
 
       <div className={`px-4 py-3 border-t ${theme.sidebarBorder} ${theme.headerBg}`}>
         <div
-          className={`flex items-end gap-2 border rounded-2xl px-4 py-2.5 ${theme.inputBg}`}
+          className={`flex items-end gap-2 border rounded-lg px-4 py-2.5 ${theme.inputBg}`}
         >
           <textarea
             value={messageInput}
@@ -194,7 +194,7 @@ export function ChatThread({
             type="button"
             onClick={onSend}
             disabled={!messageInput.trim()}
-            className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all disabled:opacity-30 flex-shrink-0 ${theme.accentBg}`}
+            className={`w-8 h-8 rounded-md flex items-center justify-center transition-all disabled:opacity-30 flex-shrink-0 ${theme.accentBg}`}
           >
             <Send size={14} />
           </button>

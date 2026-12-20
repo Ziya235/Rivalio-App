@@ -1,14 +1,12 @@
-export function AboutHeader({ light }: { light: boolean }) {
+export function AboutHeader() {
   return (
     <div className="mb-16 max-w-3xl">
       <h1
-        className={`font-display text-5xl sm:text-6xl font-bold mb-5 leading-tight ${
-          light ? 'text-gray-900' : 'text-white'
-        }`}
+        className="font-display text-h1 mb-5 text-primary"
       >
         Oyunçu, komanda və rəqib tapmaq üçün sosial idman platforması
       </h1>
-      <p className={`text-lg leading-relaxed ${light ? 'text-gray-500' : 'text-white/45'}`}>
+      <p className="text-lg leading-relaxed text-secondary">
         Rivalio Azərbaycanda idman həvəskarlarını bir araya gətirir. Meydanda yoldaş,
         komanda və ya növbəti rəqibini tap, liqalara qoşul və nəticələrini izlə.
       </p>

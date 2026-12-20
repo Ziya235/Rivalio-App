@@ -42,9 +42,9 @@ export function PlayoffTeamRow({
         </span>
       )}
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-ink">{name}</p>
+        <p className="truncate text-sm font-semibold text-primary">{name}</p>
         {badge ? (
-          <p className="text-[11px] font-semibold text-slate-400">{badge}</p>
+          <p className="text-xs font-semibold text-tertiary">{badge}</p>
         ) : null}
       </div>
     </div>
@@ -66,13 +66,13 @@ export function PlayoffMatchCard({
   const ready = isFixtureReady(match);
   const editable = allowSchedule && canEditSchedule(match);
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+    <div className="rounded-md border border-default bg-surface-1 p-3 shadow-card">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="truncate text-[11px] font-medium text-slate-500">
+        <span className="truncate text-xs font-medium text-secondary">
           {formatCompactWhen(match.scheduledAt)}
         </span>
         <span
-          className={`inline-flex shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${matchStatusClass(
+          className={`inline-flex shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-semibold ${matchStatusClass(
             match.status,
           )}`}
         >
@@ -92,9 +92,9 @@ export function PlayoffMatchCard({
         />
         <div className="min-w-[2.75rem] text-center">
           {match.status === "SCHEDULED" || match.status === "POSTPONED" ? (
-            <span className="text-sm font-bold text-slate-300">vs</span>
+            <span className="text-sm font-bold text-tertiary">vs</span>
           ) : (
-            <span className="text-base font-black tabular-nums text-ink">
+            <span className="text-base font-black tabular-nums text-primary">
               {match.homeScore}:{match.awayScore}
             </span>
           )}
@@ -110,7 +110,7 @@ export function PlayoffMatchCard({
           <button
             type="button"
             onClick={() => onSelect(match)}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-ink"
+            className="rounded-md p-1 text-tertiary hover:bg-surface-3 hover:text-primary"
             title="Vaxt və məkan"
           >
             <Pencil className="h-3.5 w-3.5" />
@@ -120,8 +120,8 @@ export function PlayoffMatchCard({
           type="button"
           disabled={!ready}
           onClick={() => onEnter(match)}
-          className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-slate-500 hover:bg-slate-100 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
-          title={ready ? "Oyuna gir" : "Əvvəlcə vaxt və məkan seçin"}
+          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold text-secondary hover:bg-surface-3 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+          title={ready ? "Oyuna gir" : "Əvvəlcə vaxt və məkan seç"}
         >
           Oyuna gir
           <ChevronRight className="h-3.5 w-3.5" />
@@ -133,14 +133,14 @@ export function PlayoffMatchCard({
 
 export function PlayoffPlaceholderCard({ item }: { item: PlayoffPlaceholder }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
-      <p className="mb-2 text-[11px] font-medium text-slate-400">Gözlənilir</p>
+    <div className="rounded-md border border-dashed border-default bg-surface-2 p-3">
+      <p className="mb-2 text-xs font-medium text-tertiary">Gözlənilir</p>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <p className="truncate text-right text-xs font-semibold text-slate-500">
+        <p className="truncate text-right text-xs font-semibold text-secondary">
           {item.homeLabel}
         </p>
-        <span className="text-sm font-bold text-slate-300">vs</span>
-        <p className="truncate text-xs font-semibold text-slate-500">
+        <span className="text-sm font-bold text-tertiary">vs</span>
+        <p className="truncate text-xs font-semibold text-secondary">
           {item.awayLabel}
         </p>
       </div>
@@ -169,7 +169,7 @@ export function PlayoffStageColumn({
     <div className="flex w-[17rem] shrink-0">
       <div className="flex w-full flex-col">
         <div
-          className={`mb-3 rounded-lg px-3 py-2 text-center text-sm font-bold shadow-sm ${STAGE_COLUMN_CLASS[stage]}`}
+          className={`mb-3 rounded-md px-3 py-2 text-center text-sm font-bold shadow-card ${STAGE_COLUMN_CLASS[stage]}`}
         >
           {STAGE_LABEL[stage]}
         </div>
@@ -190,7 +190,7 @@ export function PlayoffStageColumn({
       </div>
       {showConnector ? (
         <div className="mx-1 hidden w-5 shrink-0 self-stretch sm:block" aria-hidden>
-          <div className="mt-[2.6rem] h-[calc(100%-2.6rem)] w-full border-t border-r border-slate-200/90" />
+          <div className="mt-[2.6rem] h-[calc(100%-2.6rem)] w-full border-t border-r border-default" />
         </div>
       ) : null}
     </div>

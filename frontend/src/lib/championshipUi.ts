@@ -26,8 +26,8 @@ export const PLAYOFF_STAGES: MatchStage[] = [
 ];
 
 export const FORMAT_LABEL: Record<ChampionshipFormat, string> = {
-  GROUP_AND_PLAYOFF: "Group Stage + Playoff",
-  PLAYOFF_ONLY: "Playoff",
+  GROUP_AND_PLAYOFF: "Qrup + Pley-off",
+  PLAYOFF_ONLY: "Pley-off",
 };
 
 export const MATCH_STATUS_LABEL: Record<MatchStatus, string> = {
@@ -55,7 +55,7 @@ export function currentStageLabel(
   if (status === "REGISTRATION" || status === "DRAFT") return null;
   if (currentStage && STAGE_LABEL[currentStage]) return STAGE_LABEL[currentStage];
   if (status === "GROUP_STAGE") return STAGE_LABEL.GROUP_STAGE;
-  if (status === "PLAYOFF") return "Playoff";
+  if (status === "PLAYOFF") return "Pley-off";
   if (status === "COMPLETED" || status === "FINISHED") return STAGE_LABEL.FINAL;
   return null;
 }

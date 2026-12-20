@@ -1,14 +1,12 @@
-import { BallLoader } from "../../components/BallLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Link,
   useNavigate,
-  useOutletContext,
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { Lock, Target, Trophy } from "lucide-react";
-import { Badge, Button } from "../../components/ui";
+import { Target, Trophy } from "lucide-react";
+import { Button, Tabs, EmptyState } from "../../components/ui";
 import {
   fetchLeague,
   fetchLeagueMatches,
@@ -18,13 +16,11 @@ import {
 import { mediaUrl } from "../../api/base";
 import type { League, LeaguePlayerRow, StandingRow } from "../../types/league";
 import type { Match } from "../../types/match";
-import type { AppOutletContext } from "../../App";
-import {
-  competitionPhaseClass,
-  leaguePhase,
-  leagueStatusLabel,
-} from "../../lib/competitionStatus";
+import { leaguePhase } from "../../lib/competitionStatus";
 import { LeagueMatches } from "./components/LeagueMatches";
+import { PhaseBadge, VisibilityBadge } from "../../components/CompetitionBadges";
+import { SkeletonPage } from "../../components/Skeleton";
+import { StandingsCells, StandingsHeadCells } from "../../components/Standings";
 
 type TabId = "standings" | "matches" | "goals" | "assists" | "ga";
 
@@ -36,11 +32,6 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "ga", label: "Qol + Asist" },
 ];
 
-function formatDiff(value: number): string {
-  if (value > 0) return `+${value}`;
-  return String(value);
-}
-
 function playerName(row: LeaguePlayerRow): string {
   return `${row.firstName} ${row.lastName}`.trim();
 }
@@ -50,21 +41,12 @@ export default function LeagueDetailPage() {
   const leagueId = Number(leagueIdParam);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isDarkMode } = useOutletContext<AppOutletContext>();
-  const light = !isDarkMode;
-  const bg = light
-    ? "[background:linear-gradient(135deg,#E8FFF3_0%,#EAF8FF_48%,#F2EDFF_100%)]"
-    : "bg-[#08080e]";
-  const card = light
-    ? "bg-white/70 backdrop-blur-sm border-gray-200"
-    : "border-white/10 bg-[#101017]";
-  const muted = light ? "text-gray-500" : "text-white/45";
-  const ink = light ? "text-gray-900" : "text-white";
-  const soft = light ? "text-gray-600" : "text-white/70";
-  const rowHover = light
-    ? "border-gray-100 hover:bg-gray-50/70"
-    : "border-white/5 hover:bg-white/[0.03]";
-  const borderSoft = light ? "border-gray-200" : "border-white/10";
+  const bg = "bg-bg";
+  const card = "border-default bg-surface-1";
+  const muted = "text-secondary";
+  const ink = "text-primary";
+  const soft = "text-secondary";
+  const borderSoft = "border-default";
 
   const tabParam = searchParams.get("tab");
   const activeTab: TabId = TABS.some((t) => t.id === tabParam)
@@ -157,18 +139,18 @@ export default function LeagueDetailPage() {
 
   if (loading) {
     return (
-      <p
-        className={`min-h-screen pt-24 text-center ${bg} ${light ? "text-gray-400" : "text-white/40"}`}
-      >
-        <BallLoader />
-      </p>
+      <div className={`min-h-screen pt-24 pb-20 ${bg}`}>
+        <div className="mx-auto max-w-[1000px] px-4 sm:px-6">
+          <SkeletonPage />
+        </div>
+      </div>
     );
   }
 
   if (error || !league) {
     return (
       <div className={`min-h-screen pt-24 text-center ${bg}`}>
-        <p className="mb-4 text-rose-400">
+        <p className="mb-4 text-danger">
           {error?.includes("do not have access") ||
           error?.includes("giriş")
             ? "Bu özəl liqaya yalnız iştirakçılar baxa bilər"
@@ -186,38 +168,36 @@ export default function LeagueDetailPage() {
     empty: string,
     columns: "goals" | "assists" | "ga",
   ) => (
-    <div className={`overflow-hidden rounded-2xl border ${card}`}>
+    <div className={`overflow-clip rounded-lg border ${card}`}>
       {rows.length === 0 ? (
-        <p className={`px-4 py-12 text-center text-sm ${muted}`}>{empty}</p>
+        <EmptyState icon={<Target />} title={empty} text="Oyunlar başlayandan sonra cədvəl dolacaq." />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left text-sm">
+        <div className="table-wrap">
+          <table className="data-table">
             <thead>
-              <tr
-                className={`border-b text-xs font-semibold uppercase tracking-wide ${borderSoft} ${muted}`}
-              >
-                <th className="px-3 py-3 text-center">#</th>
-                <th className="px-3 py-3">Oyunçu</th>
-                <th className="px-3 py-3">Komanda</th>
-                <th className="px-2 py-3 text-center">O</th>
+              <tr>
+                <th className="rank">#</th>
+                <th className="lead">Oyunçu</th>
+                <th className="hidden sm:table-cell">Komanda</th>
+                <th className="num">O</th>
                 {columns === "goals" || columns === "ga" ? (
-                  <th className="px-2 py-3 text-center">Qol</th>
+                  <th className="num">Qol</th>
                 ) : null}
                 {columns === "assists" || columns === "ga" ? (
-                  <th className="px-2 py-3 text-center">Asist</th>
+                  <th className="num">Asist</th>
                 ) : null}
                 {columns === "ga" ? (
-                  <th className="px-2 py-3 text-center">Cəmi</th>
+                  <th className="num">Cəmi</th>
                 ) : null}
               </tr>
             </thead>
             <tbody>
               {rows.map((row, index) => (
-                <tr key={row.id} className={`border-b ${rowHover}`}>
-                  <td className={`px-3 py-3 text-center font-medium ${muted}`}>
+                <tr key={row.id}>
+                  <td className={`rank font-medium ${muted}`}>
                     {index + 1}
                   </td>
-                  <td className="px-3 py-3">
+                  <td className="lead">
                     <Link
                       to={`/players/${row.id}`}
                       className="group flex items-center gap-2.5"
@@ -230,25 +210,18 @@ export default function LeagueDetailPage() {
                         />
                       ) : (
                         <span
-                          className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
-                            light
-                              ? "bg-gray-100 text-gray-500"
-                              : "bg-white/10 text-white/50"
-                          }`}
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold bg-surface-3 text-secondary"
                         >
                           {playerName(row).slice(0, 1).toUpperCase()}
                         </span>
                       )}
                       <span>
                         <span
-                          className={`block font-semibold ${ink} ${
-                            light
-                              ? "group-hover:text-emerald-600"
-                              : "group-hover:text-[#c5f135]"
-                          }`}
+                          className={`block font-semibold ${ink} group-hover:text-brand`}
                         >
                           {playerName(row)}
                         </span>
+                        <span className="block text-xs text-tertiary sm:hidden">{row.team.name}</span>
                         {row.shirtNumber != null ? (
                           <span className={`text-xs ${muted}`}>
                             #{row.shirtNumber}
@@ -257,24 +230,22 @@ export default function LeagueDetailPage() {
                       </span>
                     </Link>
                   </td>
-                  <td className={`px-3 py-3 ${soft}`}>{row.team.name}</td>
-                  <td className={`px-2 py-3 text-center ${soft}`}>
+                  <td className={`hidden sm:table-cell ${soft}`}>{row.team.name}</td>
+                  <td className={`num ${soft}`}>
                     {row.matchesPlayed}
                   </td>
                   {columns === "goals" || columns === "ga" ? (
-                    <td className={`px-2 py-3 text-center font-bold ${ink}`}>
+                    <td className={`num font-bold ${ink}`}>
                       {row.goals}
                     </td>
                   ) : null}
                   {columns === "assists" || columns === "ga" ? (
-                    <td className={`px-2 py-3 text-center font-bold ${ink}`}>
+                    <td className={`num font-bold ${ink}`}>
                       {row.assists}
                     </td>
                   ) : null}
                   {columns === "ga" ? (
-                    <td
-                      className={`px-2 py-3 text-center font-extrabold ${ink}`}
-                    >
+                    <td className={`num font-extrabold ${ink}`}>
                       {row.goals + row.assists}
                     </td>
                   ) : null}
@@ -292,88 +263,40 @@ export default function LeagueDetailPage() {
       <div className="mx-auto max-w-[1000px] px-4 sm:px-6">
         <div className="mb-6">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <h1 className={`font-display text-4xl font-bold ${ink}`}>
+            <h1 className={`font-display text-h2 sm:text-h1 ${ink}`}>
               {league.name}
             </h1>
-            <span
-              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${competitionPhaseClass(leaguePhase(league.status))}`}
-            >
-              {leagueStatusLabel(league.status)}
-            </span>
-            <Badge
-              variant={league.visibility === "PUBLIC" ? "public" : "private"}
-            >
-              {league.visibility === "PUBLIC" ? (
-                "Public"
-              ) : (
-                <span className="inline-flex items-center gap-1">
-                  <Lock size={10} /> Private
-                </span>
-              )}
-            </Badge>
+            <PhaseBadge phase={leaguePhase(league.status)} />
+            <VisibilityBadge visibility={league.visibility} />
           </div>
-          <p className={`text-sm ${muted}`}>
-            {league.description ? ` · ${league.description}` : ""}
-          </p>
+          {league.description ? (
+            <p className={`text-sm ${muted}`}>{league.description}</p>
+          ) : null}
         </div>
 
-        <div className="mb-5 flex flex-wrap gap-2">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setTab(tab.id)}
-              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                activeTab === tab.id
-                  ? light
-                    ? "bg-gray-900 text-white"
-                    : "bg-white text-gray-900"
-                  : light
-                    ? "bg-white/80 text-gray-600 ring-1 ring-gray-200 hover:bg-white"
-                    : "bg-white/5 text-white/60 ring-1 ring-white/10 hover:bg-white/10"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <Tabs tabs={TABS} active={activeTab} onChange={setTab} className="mb-5" />
 
         {activeTab === "standings" ? (
-          <div className={`overflow-hidden rounded-2xl border ${card}`}>
+          <div className={`overflow-clip rounded-lg border ${card}`}>
             <div
               className={`flex items-center gap-2 border-b px-4 py-3 ${borderSoft}`}
             >
               <Trophy
                 size={16}
-                className={light ? "text-emerald-500" : "text-[#c5f135]"}
+                className="text-brand"
               />
               <h2 className={`font-semibold ${ink}`}>Turnir cədvəli</h2>
             </div>
             {standings.length === 0 ? (
-              <p className={`px-4 py-10 text-center text-sm ${muted}`}>
-                Hələ komanda yoxdur
-              </p>
+              <EmptyState icon={<Trophy />} title="Hələ komanda yoxdur" text="Komandalar qoşulandan sonra turnir cədvəli burada görünəcək." />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+              <div className="table-wrap">
+                <table className="data-table">
                   <thead>
-                    <tr
-                      className={`border-b text-xs uppercase ${borderSoft} ${muted}`}
-                    >
-                      <th className="px-3 py-3 text-center">#</th>
-                      <th className="px-3 py-3 text-left">Komanda</th>
-                      <th className="px-2 py-3 text-center">O</th>
-                      <th className="px-2 py-3 text-center">Q</th>
-                      <th className="px-2 py-3 text-center">H</th>
-                      <th className="px-2 py-3 text-center">M</th>
-                      <th className="px-2 py-3 text-center" title="Vurulan qollar">
-                        V
-                      </th>
-                      <th className="px-2 py-3 text-center" title="Buraxılan qollar">
-                        B
-                      </th>
-                      <th className="px-2 py-3 text-center">TF</th>
-                      <th className="px-2 py-3 text-center">X</th>
+                    <tr>
+                      <th className="rank">#</th>
+                      <th className="lead">Komanda</th>
+                      <StandingsHeadCells />
                     </tr>
                   </thead>
                   <tbody>
@@ -389,12 +312,12 @@ export default function LeagueDetailPage() {
                             navigate(`/teams/${row.teamId}`);
                           }
                         }}
-                        className={`cursor-pointer border-b ${rowHover}`}
+                        className="cursor-pointer"
                       >
-                        <td className={`px-3 py-3 text-center ${muted}`}>
+                        <td className={`rank ${muted}`}>
                           {i + 1}
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="lead">
                           <span
                             className={`flex items-center gap-2.5 font-medium ${ink}`}
                           >
@@ -406,52 +329,32 @@ export default function LeagueDetailPage() {
                               />
                             ) : (
                               <span
-                                className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold ${
-                                  light
-                                    ? "bg-emerald-50 text-emerald-600"
-                                    : "bg-white/10 text-[#c5f135]"
-                                }`}
+                                className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold bg-brand-muted text-brand"
                               >
                                 {row.teamName.slice(0, 1)}
                               </span>
                             )}
                             <span
                               className={
-                                light
-                                  ? "hover:text-emerald-600"
-                                  : "hover:text-[#c5f135]"
+                                "hover:text-brand"
                               }
                             >
                               {row.teamName}
                             </span>
                           </span>
                         </td>
-                        <td className={`px-2 py-3 text-center ${soft}`}>
-                          {row.played}
-                        </td>
-                        <td className={`px-2 py-3 text-center ${soft}`}>
-                          {row.wins}
-                        </td>
-                        <td className={`px-2 py-3 text-center ${soft}`}>
-                          {row.draws}
-                        </td>
-                        <td className={`px-2 py-3 text-center ${soft}`}>
-                          {row.losses}
-                        </td>
-                        <td className={`px-2 py-3 text-center ${soft}`}>
-                          {row.goalsFor}
-                        </td>
-                        <td className={`px-2 py-3 text-center ${soft}`}>
-                          {row.goalsAgainst}
-                        </td>
-                        <td className={`px-2 py-3 text-center ${soft}`}>
-                          {formatDiff(row.goalDifference)}
-                        </td>
-                        <td
-                          className={`px-2 py-3 text-center font-bold ${ink}`}
-                        >
-                          {row.points}
-                        </td>
+                        <StandingsCells
+                          row={{
+                            played: row.played,
+                            won: row.wins,
+                            drawn: row.draws,
+                            lost: row.losses,
+                            goalsFor: row.goalsFor,
+                            goalsAgainst: row.goalsAgainst,
+                            diff: row.goalDifference,
+                            points: row.points,
+                          }}
+                        />
                       </tr>
                     ))}
                   </tbody>
@@ -465,7 +368,6 @@ export default function LeagueDetailPage() {
           <LeagueMatches
             leagueId={leagueId}
             matches={matches}
-            light={light}
             onOpenMatch={(match) => navigate(`/leagues/${leagueId}/matches/${match.id}`)}
           />
         ) : null}
@@ -476,7 +378,7 @@ export default function LeagueDetailPage() {
               className={`mb-3 flex items-center gap-2 text-sm font-semibold ${soft}`}
             >
               <Target
-                className={`h-4 w-4 ${light ? "text-emerald-500" : "text-[#c5f135]"}`}
+                className="h-4 w-4 text-brand"
               />
               Qol cədvəli
             </div>

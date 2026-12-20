@@ -40,16 +40,16 @@ export function deleteEventPrompt(type: MatchEventType): string {
   switch (type) {
     case "GOAL":
     case "OWN_GOAL":
-      return "Qolu silmək istədiyinizə əminsiniz?";
+      return "Qolu silmək istədiyinə əminsən?";
     case "YELLOW_CARD":
     case "RED_CARD":
-      return "Kartı silmək istədiyinizə əminsiniz?";
+      return "Kartı silmək istədiyinə əminsən?";
     case "SUBSTITUTION":
-      return "Dəyişikliyi silmək istədiyinizə əminsiniz?";
+      return "Dəyişikliyi silmək istədiyinə əminsən?";
     case "NOTE":
-      return "Qeydi silmək istədiyinizə əminsiniz?";
+      return "Qeydi silmək istədiyinə əminsən?";
     default:
-      return "Bu hadisəni silmək istədiyinizə əminsiniz?";
+      return "Bu hadisəni silmək istədiyinə əminsən?";
   }
 }
 

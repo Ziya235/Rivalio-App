@@ -1,13 +1,11 @@
 import { Eye, EyeOff } from 'lucide-react'
 
 export function PasswordField({
-  light,
   value,
   showPass,
   onChange,
   onToggle,
 }: {
-  light: boolean
   value: string
   showPass: boolean
   onChange: (value: string) => void
@@ -15,27 +13,29 @@ export function PasswordField({
 }) {
   return (
     <div>
-      <label className={`text-sm font-medium block mb-1.5 ${light ? 'text-gray-700' : 'text-white/80'}`}>
-        Şifrə
-      </label>
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <label htmlFor="login-password" className="text-sm font-medium text-primary">
+          Şifrə
+        </label>
+        {/* There is no password reset page yet. */}
+        <button type="button" disabled title="Tezliklə" className="cursor-not-allowed text-sm text-tertiary">
+          Şifrəni unutdum
+        </button>
+      </div>
       <div className="relative">
         <input
+          id="login-password"
           type={showPass ? 'text' : 'password'}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="••••••••"
-          className={`w-full rounded-xl px-4 py-2.5 pr-10 text-sm transition-colors ${
-            light
-              ? 'bg-white/50 border border-gray-200/80 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-sky-500/50'
-              : 'bg-[#18181f] border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-[#c5f135]/50'
-          }`}
+          className="w-full rounded-md px-4 py-2.5 pr-10 text-sm transition-colors bg-surface-2 border border-default text-primary placeholder:text-tertiary focus:outline-none focus:border-brand/30"
         />
         <button
           type="button"
           onClick={onToggle}
-          className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors ${
-            light ? 'text-gray-400 hover:text-gray-600' : 'text-white/30 hover:text-white/60'
-          }`}
+          aria-label={showPass ? 'Şifrəni gizlət' : 'Şifrəni göstər'}
+          className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors text-tertiary hover:text-secondary"
         >
           {!showPass ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>

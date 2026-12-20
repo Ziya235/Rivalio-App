@@ -1,4 +1,5 @@
-import { AdminModal } from "../../../../components/admin/AdminModal";
+import { AdminModal, ModalCancelButton } from "../../../../components/admin/AdminModal";
+import { buttonClass } from "../../../../components/controls";
 
 export function FinishLeagueModal({
   open,
@@ -27,25 +28,18 @@ export function FinishLeagueModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+            className={buttonClass("primary", "md")}
           >
             Bağla
           </button>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={finishing}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              Ləğv et
-            </button>
+            <ModalCancelButton onClick={onClose} disabled={finishing} />
             <button
               type="button"
               disabled={finishing}
               onClick={onConfirm}
-              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className={buttonClass("primary", "md")}
             >
               {finishing ? "Bitirilir..." : "Liqanı bitir"}
             </button>
@@ -54,22 +48,22 @@ export function FinishLeagueModal({
       }
     >
       {blocked ? (
-        <div className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <p className="font-semibold text-ink">Liqada hələ tamamlanmamış oyunlar var.</p>
+        <div className="space-y-2 text-sm leading-relaxed text-secondary">
+          <p className="font-semibold text-primary">Liqada hələ tamamlanmamış oyunlar var.</p>
           <p>Liqanı bitirmək üçün bütün oyunlar tamamlanmalıdır.</p>
-          <p className="font-medium text-slate-800">
+          <p className="font-medium text-primary">
             {unfinishedCount} oyun hələ keçirilməyib.
           </p>
         </div>
       ) : (
-        <div className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <p className="font-semibold text-ink">
-            Liqanı bitirmək istədiyinizə əminsinizmi?
+        <div className="space-y-2 text-sm leading-relaxed text-secondary">
+          <p className="font-semibold text-primary">
+            Liqanı bitirmək istədiyinə əminsən?
           </p>
           <p>Bu əməliyyatdan sonra liqa tamamlanmış kimi işarələnəcək.</p>
         </div>
       )}
-      {error ? <p className="mt-3 text-sm font-medium text-rose-600">{error}</p> : null}
+      {error ? <p className="mt-3 text-sm font-medium text-danger">{error}</p> : null}
     </AdminModal>
   );
 }
