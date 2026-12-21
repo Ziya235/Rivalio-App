@@ -51,4 +51,8 @@ export const FAQS = [
     q: 'Hesabımı necə silə bilərəm?',
     a: 'Hesab silmə və ya məlumatlarınla bağlı sorğular üçün dəstək komandası ilə əlaqə saxla. Silinmədən əvvəl komanda kapitanlığı və liqa üzvlüyü yoxlanılır.',
   },
+  {
+    q: 'Bakı haranın paytaxtıdır?',
+    a: 'Bakı Azərbaycanın paytaxtıdır.',
+  },
 ]
