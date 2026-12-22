@@ -104,7 +104,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshChatUnread = useCallback(async () => {
-    if (!user) return;
+    // Admins have no chat; the API refuses them.
+    if (!user || user.role === "ADMIN") return;
     const since = localStorage.getItem(chatSeenKey(user.id));
     const data = await fetchUnreadPeopleCount(since);
     if (!mountedRef.current) return;

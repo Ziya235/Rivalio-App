@@ -14,6 +14,7 @@ import Footer from './components/Footer'
 import { AdminLayout } from './components/admin/AdminLayout'
 import { useAuth } from './context/AuthContext'
 import { useTheme } from './lib/useTheme'
+import { accessRole, routeDecision, type RouteAccess } from './lib/access'
 import LandingPage from './pages/Landing'
 import SportsPage from './pages/Sports'
 import FootballPage from './pages/Football'
@@ -135,18 +136,35 @@ function AppLayout() {
   )
 }
 
-function BlockAdminFromSports({ children }: { children: ReactNode }) {
-  const { isAdmin, isLoading } = useAuth()
+/**
+ * Route guard for the user-facing app (rules in lib/access.ts).
+ * Guests go to /login; admins on a player page go to `adminTo`, which is
+ * always a page they may open, so the redirect cannot loop.
+ */
+function Guard({
+  access,
+  adminTo = '/admin',
+  children,
+}: {
+  access: RouteAccess
+  adminTo?: string
+  children: ReactNode
+}) {
+  const { user, isLoading } = useAuth()
   if (isLoading) return null
-  if (isAdmin) return <Navigate to="/admin" replace />
+  const decision = routeDecision(access, accessRole(user))
+  if (decision === 'login') return <Navigate to="/login" replace />
+  if (decision === 'deny') return <Navigate to={adminTo} replace />
   return children
 }
 
-function RequireUser({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth()
-  if (isLoading) return null
-  if (!user) return <Navigate to="/login" replace />
-  return children
+/** Signed-in normal users only. */
+function RequirePlayer({ children, adminTo }: { children: ReactNode; adminTo?: string }) {
+  return (
+    <Guard access="player" adminTo={adminTo}>
+      {children}
+    </Guard>
+  )
 }
 
 
@@ -200,80 +218,110 @@ export default function App() {
           <Route
             path="sports/football"
             element={
-              <RequireUser>
-                <BlockAdminFromSports>
-                  <FootballPage />
-                </BlockAdminFromSports>
-              </RequireUser>
+              <RequirePlayer>
+                <FootballPage />
+              </RequirePlayer>
             }
           />
           
           <Route
             path="sports/football/championships/:championshipId"
             element={
-              <BlockAdminFromSports>
+              <RequirePlayer>
                 <ChampionshipDetailPage />
-              </BlockAdminFromSports>
+              </RequirePlayer>
             }
           />
           <Route
             path="sports/football/championships/:championshipId/matches/:matchId"
             element={
-              <BlockAdminFromSports>
+              <RequirePlayer>
                 <ChampionshipMatchPage />
-              </BlockAdminFromSports>
+              </RequirePlayer>
             }
           />
           {/* <Route path="teams/create" element={<CreateTeamPage />} /> */}
-          <Route path="teams" element={<Navigate to="/sports/football?tab=team" replace />} />
+          <Route
+            path="teams"
+            element={
+              <RequirePlayer>
+                <Navigate to="/sports/football?tab=team" replace />
+              </RequirePlayer>
+            }
+          />
           <Route
             path="teams/:teamId"
             element={
-              <RequireUser>
+              <RequirePlayer>
                 <TeamDetailPage />
-              </RequireUser>
+              </RequirePlayer>
             }
           />
           {/* <Route path="find-opponent" element={<FindOpponentPage />} /> */}
-          <Route path="leagues" element={<PublicLeaguesPage />} />
-          <Route path="leagues/:leagueId" element={<LeagueDetailPage />} />
+          <Route
+            path="leagues"
+            element={
+              <RequirePlayer>
+                <PublicLeaguesPage />
+              </RequirePlayer>
+            }
+          />
+          <Route
+            path="leagues/:leagueId"
+            element={
+              <RequirePlayer>
+                <LeagueDetailPage />
+              </RequirePlayer>
+            }
+          />
           <Route
             path="leagues/:leagueId/matches/:matchId"
-            element={<ChampionshipMatchPage />}
+            element={
+              <RequirePlayer>
+                <ChampionshipMatchPage />
+              </RequirePlayer>
+            }
           />
           <Route
             path="players/:playerId"
             element={
-              <RequireUser>
+              <RequirePlayer adminTo="/profile">
                 <PlayerProfilePage />
-              </RequireUser>
+              </RequirePlayer>
             }
           />
           <Route
             path="users/:userId"
             element={
-              <RequireUser>
+              <RequirePlayer adminTo="/profile">
                 <PlayerProfilePage />
-              </RequireUser>
+              </RequirePlayer>
             }
           />
           <Route
             path="chat"
             element={
-              <RequireUser>
+              <RequirePlayer>
                 <ChatPage />
-              </RequireUser>
+              </RequirePlayer>
             }
           />
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
-          <Route path="profile" element={<MyProfilePage />} />
+          <Route
+            path="profile"
+            element={
+              <Guard access="account">
+                <MyProfilePage />
+              </Guard>
+            }
+          />
           <Route
             path="notifications"
             element={
-              <RequireUser>
+              <RequirePlayer adminTo="/admin/notifications">
                 <NotificationsPage />
-              </RequireUser>
+              </RequirePlayer>
             }
           />
           <Route path="about-us" element={<AboutUsPage />} />

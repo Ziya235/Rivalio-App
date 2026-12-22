@@ -4,12 +4,13 @@ import {
   getPlayerProfile,
 } from "../controllers/playerController.js";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { rejectAdmin } from "../middlewares/roleMiddleware.js";
 import { adminMiddleware } from "../middlewares/adminMiddleware.js";
 import { permissionMiddleware } from "../middlewares/permissionMiddleware.js";
 
 const router = express.Router();
 
-router.get("/players/:playerId", authMiddleware, getPlayerProfile);
+router.get("/players/:playerId", authMiddleware, rejectAdmin, getPlayerProfile);
 
 router.delete(
   "/leagues/:leagueId/teams/:teamId/players/:playerId",

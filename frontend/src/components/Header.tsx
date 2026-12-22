@@ -226,22 +226,24 @@ export default function Header({
               ) : isLoggedIn && user ? (
                 <>
                   <NotificationBell />
-                  <button
-                    type="button"
-                    onClick={() => navigate('/chat')}
-                    className={`relative hidden h-9 w-9 items-center justify-center rounded-md transition-colors lg:flex ${
-                      onChatPage ? 'bg-brand-muted text-brand' : iconButton
-                    }`}
-                    aria-label={chatBadge > 0 ? `Chat, ${chatCount} oxunmamış` : 'Chat'}
-                    title="Chat"
-                  >
-                    <MessageCircle size={18} />
-                    {chatBadge > 0 ? (
-                      <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-on-brand text-xs font-bold flex items-center justify-center">
-                        {chatCount}
-                      </span>
-                    ) : null}
-                  </button>
+                  {isAdmin ? null : (
+                    <button
+                      type="button"
+                      onClick={() => navigate('/chat')}
+                      className={`relative hidden h-9 w-9 items-center justify-center rounded-md transition-colors lg:flex ${
+                        onChatPage ? 'bg-brand-muted text-brand' : iconButton
+                      }`}
+                      aria-label={chatBadge > 0 ? `Chat, ${chatCount} oxunmamış` : 'Chat'}
+                      title="Chat"
+                    >
+                      <MessageCircle size={18} />
+                      {chatBadge > 0 ? (
+                        <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-on-brand text-xs font-bold flex items-center justify-center">
+                          {chatCount}
+                        </span>
+                      ) : null}
+                    </button>
+                  )}
 
                   <div className="relative" ref={menuRef}>
                     <button
@@ -392,19 +394,21 @@ export default function Header({
 
                 {isLoggedIn ? (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => goFromMenu('/chat')}
-                      className={`${MENU_ROW} ${onChatPage ? 'bg-brand-muted text-brand' : MENU_ROW_IDLE}`}
-                    >
-                      <MessageCircle />
-                      Chat
-                      {chatBadge > 0 ? (
-                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-bold text-on-brand">
-                          {chatCount}
-                        </span>
-                      ) : null}
-                    </button>
+                    {isAdmin ? null : (
+                      <button
+                        type="button"
+                        onClick={() => goFromMenu('/chat')}
+                        className={`${MENU_ROW} ${onChatPage ? 'bg-brand-muted text-brand' : MENU_ROW_IDLE}`}
+                      >
+                        <MessageCircle />
+                        Chat
+                        {chatBadge > 0 ? (
+                          <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-bold text-on-brand">
+                            {chatCount}
+                          </span>
+                        ) : null}
+                      </button>
+                    )}
                     {isAdmin ? (
                       <button
                         type="button"

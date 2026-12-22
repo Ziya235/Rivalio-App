@@ -14,7 +14,6 @@ import {
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 import { adminMiddleware } from "../middlewares/adminMiddleware.js";
 import { permissionMiddleware } from "../middlewares/permissionMiddleware.js";
-import { optionalAuthMiddleware } from "../middlewares/optionalAuthMiddleware.js";
 
 const router = express.Router();
 
@@ -25,8 +24,8 @@ router.get(
   listMyMatches,
 );
 
-router.get("/leagues/:leagueId/matches", optionalAuthMiddleware, listLeagueMatches);
-router.get("/matches/:matchId", optionalAuthMiddleware, getMatchById);
+router.get("/leagues/:leagueId/matches", authMiddleware, listLeagueMatches);
+router.get("/matches/:matchId", authMiddleware, getMatchById);
 
 router.post(
   "/leagues/:leagueId/matches/generate",

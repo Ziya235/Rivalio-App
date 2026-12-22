@@ -1,6 +1,7 @@
 import { prisma } from "../config/db.js";
 import { parsePositiveInt, teamSelect, userBriefSelect } from "../utils/helpers.js";
 import { getTeamLeagueStats } from "../utils/leagueStats.js";
+import { isAdminUser } from "../utils/roleAccess.js";
 
 const teamDetailInclude = {
   captain: { select: userBriefSelect },
@@ -297,10 +298,11 @@ export const addPlayerByUsername = async (req, res) => {
         firstName: true,
         lastName: true,
         image: true,
+        role: true,
       },
     });
 
-    if (!user) {
+    if (!user || isAdminUser(user)) {
       return res.status(404).json({
         success: false,
         message: "User not found",

@@ -5,6 +5,7 @@ import {
   userBriefSelect,
 } from "../utils/helpers.js";
 import { emitSocialRequestsChanged } from "../socket/socket.emit.js";
+import { isAdminUser } from "../utils/roleAccess.js";
 
 const inviteInclude = {
   team: { select: teamSelect },
@@ -45,10 +46,10 @@ export const invitePlayerToTeam = async (req, res) => {
 
     const user = await prisma.user.findUnique({
       where: { username: username.trim().toLowerCase() },
-      select: { id: true },
+      select: { id: true, role: true },
     });
 
-    if (!user) {
+    if (!user || isAdminUser(user)) {
       return res.status(404).json({
         success: false,
         message: "User not found",

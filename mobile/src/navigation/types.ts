@@ -26,7 +26,6 @@ export type RootStackParamList = {
   // Guest (the public web pages + auth)
   Landing: undefined;
   GuestSports: undefined;
-  PublicLeagues: undefined;
   Login: undefined;
   Register: undefined;
   // Everyone

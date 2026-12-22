@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { rejectAdmin } from "../middlewares/roleMiddleware.js";
 import { createRateLimiter } from "../middlewares/rateLimitMiddleware.js";
 import {
   createFriendRequest,
@@ -22,7 +23,7 @@ const friendRequestLimiter = createRateLimiter({
   keyPrefix: "friend-request",
 });
 
-router.use(authMiddleware);
+router.use(authMiddleware, rejectAdmin);
 
 router.get("/status/:userId", getFriendStatus);
 router.get("/presence/:userId", getUserPresence);

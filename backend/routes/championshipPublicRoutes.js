@@ -1,5 +1,6 @@
 import express from "express";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { rejectAdmin } from "../middlewares/roleMiddleware.js";
 import {
   getVisibleChampionshipHandler,
   getVisibleMatchHandler,
@@ -11,7 +12,7 @@ import {
 
 const router = express.Router();
 
-router.use(authMiddleware);
+router.use(authMiddleware, rejectAdmin);
 
 router.get("/", listVisibleChampionshipsHandler);
 router.get("/matches/:matchId", getVisibleMatchHandler);

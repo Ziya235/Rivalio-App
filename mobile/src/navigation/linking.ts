@@ -45,11 +45,11 @@ export function buildLinking(mode: "guest" | "user" | "admin"): LinkingOptions<R
     return {
       prefixes,
       config: {
-        screens: { Landing: "", GuestSports: "sports", PublicLeagues: "leagues", About: "about-us", Faq: "faq", Login: "login", Register: "register" },
+        screens: { Landing: "", GuestSports: "sports", About: "about-us", Faq: "faq", Login: "login", Register: "register" },
       },
       async getInitialURL() {
         const url = await Linking.getInitialURL();
-        if (url && !/\/\/(login|register|sports|leagues|about-us|faq)?\/?$/.test(url)) rememberPendingLink(url);
+        if (url && !/\/\/(login|register|sports|about-us|faq)?\/?$/.test(url)) rememberPendingLink(url);
         initialConsumed = true;
         return null;
       },

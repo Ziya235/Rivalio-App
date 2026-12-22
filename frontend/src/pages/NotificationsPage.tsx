@@ -87,7 +87,8 @@ export default function NotificationsPage() {
   }, [refreshNotifications]);
 
   const loadExtras = useCallback(async () => {
-    if (!user) {
+    // Player-search, challenge and team-invite lists are player features.
+    if (!user || isAdmin) {
       setLoading(false);
       return;
     }
@@ -109,7 +110,7 @@ export default function NotificationsPage() {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, isAdmin]);
 
   useEffect(() => {
     void loadExtras();

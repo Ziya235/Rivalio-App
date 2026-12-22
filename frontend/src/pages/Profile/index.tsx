@@ -37,7 +37,7 @@ import { SkeletonPage } from '../../components/Skeleton'
 
 export default function MyProfilePage() {
   const navigate = useNavigate()
-  const { user, isLoading, updateProfile, updateProfileImage } = useAuth()
+  const { user, isLoading, isAdmin, updateProfile, updateProfileImage } = useAuth()
   const bg = 'bg-bg'
   const [photoOpen, setPhotoOpen] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -67,7 +67,8 @@ export default function MyProfilePage() {
   }, [user, editing])
 
   useEffect(() => {
-    if (!user) {
+    // An admin's profile is a personal account page: no teams, leagues or friends.
+    if (!user || isAdmin) {
       setMyTeams([])
       setMyLeagues([])
       setMyChampionships([])
@@ -124,7 +125,7 @@ export default function MyProfilePage() {
     return () => {
       cancelled = true
     }
-  }, [user])
+  }, [user, isAdmin])
 
   const captainTeams = useMemo(
     () => (user ? myTeams.filter((team) => team.captainId === user.id) : []),
@@ -283,14 +284,17 @@ export default function MyProfilePage() {
           onClosePhoto={() => setPhotoOpen(false)}
           onChangePhoto={handleChangePhoto}
           onImageChange={handleImageChange}
+          showPlayerStats={!isAdmin}
         />
 
-        <Tabs
-          tabs={[...PROFILE_TABS]}
-          active={tab}
-          onChange={(next) => setTab(next as ProfileTab)}
-          className="mb-8 overflow-x-auto"
-        />
+        {isAdmin ? null : (
+          <Tabs
+            tabs={[...PROFILE_TABS]}
+            active={tab}
+            onChange={(next) => setTab(next as ProfileTab)}
+            className="mb-8 overflow-x-auto"
+          />
+        )}
 
         {tab === 'Profil Məlumatları' ? (
           <ProfileInfoTab

@@ -14,7 +14,7 @@ export const authenticateSocket = async (socket, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true },
+      select: { id: true, role: true },
     });
 
     if (!user) {
@@ -22,6 +22,7 @@ export const authenticateSocket = async (socket, next) => {
     }
 
     socket.userId = user.id;
+    socket.userRole = user.role;
     next();
   } catch {
     next(new Error("Unauthorized"));

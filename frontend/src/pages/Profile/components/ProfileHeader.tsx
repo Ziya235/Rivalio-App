@@ -15,6 +15,7 @@ export function ProfileHeader({
   onClosePhoto,
   onChangePhoto,
   onImageChange,
+  showPlayerStats = true,
 }: {
   user: User
   fullName: string
@@ -26,6 +27,8 @@ export function ProfileHeader({
   onClosePhoto: () => void
   onChangePhoto: () => void
   onImageChange: (e: ChangeEvent<HTMLInputElement>) => void
+  /** Games, goals and assists; off for admins, who are not players. */
+  showPlayerStats?: boolean
 }) {
   const card = 'bg-surface-1 border border-default'
 
@@ -79,25 +82,27 @@ export function ProfileHeader({
           </div>
         </div>
 
-        <div className="mt-5 flex gap-2 sm:gap-3">
-          {[
-            { label: 'Oyun', value: user.gamesPlayed ?? 0 },
-            { label: 'Qol', value: user.goals ?? 0 },
-            { label: 'Asist', value: user.assists ?? 0 },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="flex flex-1 flex-col items-center rounded-lg px-3 py-3 text-center bg-bg border border-default"
-            >
-              <div className="font-display text-2xl font-bold text-brand">
-                {stat.value}
+        {showPlayerStats ? (
+          <div className="mt-5 flex gap-2 sm:gap-3">
+            {[
+              { label: 'Oyun', value: user.gamesPlayed ?? 0 },
+              { label: 'Qol', value: user.goals ?? 0 },
+              { label: 'Asist', value: user.assists ?? 0 },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="flex flex-1 flex-col items-center rounded-lg px-3 py-3 text-center bg-bg border border-default"
+              >
+                <div className="font-display text-2xl font-bold text-brand">
+                  {stat.value}
+                </div>
+                <div className="text-sm mt-0.5 text-secondary">
+                  {stat.label}
+                </div>
               </div>
-              <div className="text-sm mt-0.5 text-secondary">
-                {stat.label}
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <PhotoLightbox

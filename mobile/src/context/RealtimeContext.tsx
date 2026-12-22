@@ -64,7 +64,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   }, [userId]);
 
   const refreshChatUnread = useCallback(async () => {
-    if (!userId) return;
+    // Admins have no chat; the API refuses them.
+    if (!userId || user?.role === "ADMIN") return;
     try {
       const since = chatSeenAt.current;
       const data = await chatApi.unreadPeople(since);
@@ -72,7 +73,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     } catch {
       // Non-critical badge.
     }
-  }, [userId]);
+  }, [userId, user?.role]);
 
   const clearChatBadge = useCallback(() => {
     if (!userId) return;

@@ -12,6 +12,7 @@ import {
 import { trackConversationViewer } from "./conversationRooms.js";
 import { userBriefSelect } from "../utils/helpers.js";
 import { prisma } from "../config/db.js";
+import { ADMIN_FORBIDDEN_MESSAGE, isAdminUser } from "../utils/roleAccess.js";
 
 const typingState = new Map();
 const typingLimiter = new Map();
@@ -26,6 +27,25 @@ const canEmitTyping = (key, intervalMs = 1500) => {
 
 export const registerSocketHandlers = (io, socket) => {
   const userId = socket.userId;
+
+  // Admins keep the socket for notifications, but never chat.
+  if (isAdminUser({ role: socket.userRole })) {
+    for (const event of [
+      "join_conversation",
+      "send_message",
+      "mark_messages_read",
+      "typing_start",
+      "typing_stop",
+    ]) {
+      socket.on(event, (payload) => {
+        socket.emit("error_message", {
+          message: ADMIN_FORBIDDEN_MESSAGE,
+          clientMessageId: payload?.clientMessageId,
+        });
+      });
+    }
+    return;
+  }
 
   socket.on("join_conversation", async ({ conversationId }) => {
     try {

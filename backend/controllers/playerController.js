@@ -1,5 +1,6 @@
 import { prisma } from "../config/db.js";
 import { getPlayerLeagueStats } from "../utils/leagueStats.js";
+import { isAdminUser } from "../utils/roleAccess.js";
 
 export const getPlayerProfile = async (req, res) => {
   try {
@@ -34,12 +35,14 @@ export const getPlayerProfile = async (req, res) => {
             bio: true,
             workplace: true,
             school: true,
+            role: true,
           },
         },
       },
     });
 
-    if (!player) {
+    // Admin accounts are not players and stay hidden from the user-facing app.
+    if (!player || isAdminUser(player.user)) {
       return res.status(404).json({
         success: false,
         message: "Player not found",

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { rejectAdmin } from "../middlewares/roleMiddleware.js";
 import {
   createDirectConversation,
   getConversations,
@@ -9,7 +10,7 @@ import {
 
 const router = Router();
 
-router.use(authMiddleware);
+router.use(authMiddleware, rejectAdmin);
 
 router.get("/", getConversations);
 router.get("/unread-people", getUnreadPeople);

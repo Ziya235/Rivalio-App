@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { rejectAdmin } from "../middlewares/roleMiddleware.js";
 import { createRateLimiter } from "../middlewares/rateLimitMiddleware.js";
 import { getUserProfile, searchUsers } from "../controllers/userController.js";
 
@@ -11,7 +12,7 @@ const searchLimiter = createRateLimiter({
   keyPrefix: "user-search",
 });
 
-router.use(authMiddleware);
+router.use(authMiddleware, rejectAdmin);
 
 router.get("/search", searchLimiter, searchUsers);
 router.get("/:userId", getUserProfile);

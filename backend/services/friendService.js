@@ -7,6 +7,7 @@ import {
   markFriendRequestNotificationsRead,
 } from "./notificationService.js";
 import { emitToUser } from "../socket/socket.emit.js";
+import { VISIBLE_USER_WHERE, hiddenUserError, isAdminUser } from "../utils/roleAccess.js";
 
 const friendRequestInclude = {
   sender: { select: userBriefSelect },
@@ -29,6 +30,8 @@ export const getFriendshipStatus = async (currentUserId, otherUserId) => {
   if (currentUserId === otherId) {
     return { status: "SELF" };
   }
+
+  await assertVisibleUsers(otherId);
 
   const friendship = await prisma.friendship.findUnique({
     where: { user1Id_user2Id: areFriendsWhere(currentUserId, otherId) },
@@ -91,10 +94,10 @@ export const sendFriendRequest = async (senderId, receiverId) => {
 
   const receiverUser = await prisma.user.findUnique({
     where: { id: receiver },
-    select: { id: true },
+    select: { id: true, role: true },
   });
 
-  if (!receiverUser) {
+  if (!receiverUser || isAdminUser(receiverUser)) {
     const error = new Error("User not found");
     error.status = 404;
     throw error;
@@ -148,7 +151,7 @@ export const sendFriendRequest = async (senderId, receiverId) => {
 
 export const listIncomingRequests = async (userId) => {
   const requests = await prisma.friendRequest.findMany({
-    where: { receiverId: userId, status: "PENDING" },
+    where: { receiverId: userId, status: "PENDING", sender: VISIBLE_USER_WHERE },
     orderBy: { createdAt: "desc" },
     include: friendRequestInclude,
   });
@@ -157,7 +160,7 @@ export const listIncomingRequests = async (userId) => {
 
 export const listOutgoingRequests = async (userId) => {
   const requests = await prisma.friendRequest.findMany({
-    where: { senderId: userId, status: "PENDING" },
+    where: { senderId: userId, status: "PENDING", receiver: VISIBLE_USER_WHERE },
     orderBy: { createdAt: "desc" },
     include: friendRequestInclude,
   });
@@ -315,7 +318,10 @@ export const cancelFriendRequest = async (userId, requestId) => {
 export const listFriends = async (userId) => {
   const friendships = await prisma.friendship.findMany({
     where: {
-      OR: [{ user1Id: userId }, { user2Id: userId }],
+      OR: [
+        { user1Id: userId, user2: VISIBLE_USER_WHERE },
+        { user2Id: userId, user1: VISIBLE_USER_WHERE },
+      ],
     },
     orderBy: { createdAt: "desc" },
     include: {
@@ -357,7 +363,19 @@ export const removeFriend = async (userId, friendUserId) => {
   return { success: true };
 };
 
+/** Throws 404 when any of the given users is an admin (or missing). */
+export const assertVisibleUsers = async (...userIds) => {
+  const ids = [...new Set(userIds.map(Number))];
+  const visible = await prisma.user.count({
+    where: { id: { in: ids }, ...VISIBLE_USER_WHERE },
+  });
+  if (visible !== ids.length) throw hiddenUserError();
+};
+
 export const assertFriendship = async (userIdA, userIdB) => {
+  // Admins never chat, even over a friendship made before this rule existed.
+  await assertVisibleUsers(userIdA, userIdB);
+
   const friendship = await prisma.friendship.findUnique({
     where: { user1Id_user2Id: areFriendsWhere(userIdA, userIdB) },
   });

@@ -81,6 +81,8 @@ export default function NotificationBell({
   const mutedText = "text-secondary";
 
   const loadExtraNotifications = useCallback(async () => {
+    // Player-search, challenge and team-invite lists are player features.
+    if (isAdmin) return;
     try {
       const [playerSearch, challenges, teamInvites] = await Promise.all([
         fetchMyPlayerSearchNotifications(),
@@ -96,7 +98,7 @@ export default function NotificationBell({
     } catch {
       // Keep previously loaded extra notifications if a refresh fails.
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!user) {

@@ -1,5 +1,6 @@
 import { prisma } from "../config/db.js";
 import { getPlayerProfile } from "./playerController.js";
+import { VISIBLE_USER_WHERE, canViewUserProfile } from "../utils/roleAccess.js";
 
 const SEARCH_LIMIT = 12;
 
@@ -43,7 +44,7 @@ export const searchUsers = async (req, res) => {
 
     const users = await prisma.user.findMany({
       where: {
-        role: "USER",
+        ...VISIBLE_USER_WHERE,
         OR: [
           { username: { contains: q, mode: "insensitive" } },
           { firstName: { contains: q, mode: "insensitive" } },
@@ -120,6 +121,7 @@ export const getUserProfile = async (req, res) => {
         bio: true,
         workplace: true,
         school: true,
+        role: true,
         gamesPlayed: true,
         goals: true,
         assists: true,
@@ -131,7 +133,7 @@ export const getUserProfile = async (req, res) => {
       },
     });
 
-    if (!user) {
+    if (!user || !canViewUserProfile(req.user, user)) {
       return res.status(404).json({
         success: false,
         message: "User not found",

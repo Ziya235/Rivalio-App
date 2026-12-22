@@ -35,6 +35,7 @@ import {
   respondChampionshipJoinRequest,
 } from "../controllers/championshipJoinController.js";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { rejectAdmin } from "../middlewares/roleMiddleware.js";
 import { adminMiddleware } from "../middlewares/adminMiddleware.js";
 import { permissionMiddleware } from "../middlewares/permissionMiddleware.js";
 import { uploadImage } from "../middlewares/uploadMiddleware.js";
@@ -59,49 +60,56 @@ router.post(
   },
   uploadPublicImage,
 );
-router.post("/teams", authMiddleware, createUserTeam);
+router.post("/teams", authMiddleware, rejectAdmin, createUserTeam);
 router.get("/teams/:teamId", authMiddleware, getTeamById);
-router.post("/teams/:teamId/players/by-username", authMiddleware, addPlayerByUsername);
+router.post("/teams/:teamId/players/by-username", authMiddleware, rejectAdmin, addPlayerByUsername);
 router.post(
   "/teams/:teamId/player-invites",
   authMiddleware,
+  rejectAdmin,
   invitePlayerToTeam,
 );
-router.delete("/teams/:teamId/players/:playerId", authMiddleware, removeTeamPlayer);
+router.delete("/teams/:teamId/players/:playerId", authMiddleware, rejectAdmin, removeTeamPlayer);
 router.get(
   "/me/team-player-invite-notifications",
   authMiddleware,
+  rejectAdmin,
   listMyTeamPlayerInviteNotifications,
 );
 router.post(
   "/team-player-invites/:inviteId/respond",
   authMiddleware,
+  rejectAdmin,
   respondTeamPlayerInvite,
 );
 
 // —— League invites / join requests ——
-router.get("/me/team-invites", authMiddleware, listMyTeamInvites);
-router.post("/team-invites/:inviteId/respond", authMiddleware, respondTeamInvite);
+router.get("/me/team-invites", authMiddleware, rejectAdmin, listMyTeamInvites);
+router.post("/team-invites/:inviteId/respond", authMiddleware, rejectAdmin, respondTeamInvite);
 
 router.get(
   "/me/championship-invites",
   authMiddleware,
+  rejectAdmin,
   listMyChampionshipInvitesHandler,
 );
 router.post(
   "/championship-invites/:inviteId/respond",
   authMiddleware,
+  rejectAdmin,
   respondChampionshipInviteHandler,
 );
 
 router.post(
   "/championships/:championshipId/join-requests",
   authMiddleware,
+  rejectAdmin,
   requestJoinChampionship,
 );
 router.post(
   "/championship-join-requests/:requestId/cancel",
   authMiddleware,
+  rejectAdmin,
   cancelChampionshipJoinRequest,
 );
 router.post(
@@ -135,6 +143,7 @@ router.delete(
 router.post(
   "/leagues/:leagueId/join-requests",
   authMiddleware,
+  rejectAdmin,
   requestJoinPublicLeague,
 );
 router.get(
@@ -146,6 +155,7 @@ router.get(
 router.post(
   "/league-join-requests/:requestId/cancel",
   authMiddleware,
+  rejectAdmin,
   cancelJoinRequest,
 );
 router.post(

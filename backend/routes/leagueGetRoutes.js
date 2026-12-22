@@ -1,5 +1,5 @@
 import express from "express";
-import { optionalAuthMiddleware } from "../middlewares/optionalAuthMiddleware.js";
+import { authMiddleware } from "../middlewares/authMiddleware.js";
 import {
   getLeagues,
   getLeagueById,
@@ -13,7 +13,7 @@ import {
 
 const router = express.Router();
 
-router.use(optionalAuthMiddleware);
+router.use(authMiddleware);
 
 router.get("/", getLeagues);
 router.get("/:leagueId", getLeagueById);
