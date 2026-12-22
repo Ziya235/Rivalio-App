@@ -74,19 +74,14 @@ export function SportCard({ sport }: { sport: SportItem; }) {
             <Button
               onClick={
                 isAvailable
-                  ? () => navigate(user ? `/sports/${sport.id}` : '/leagues')
+                  ? () => navigate(user ? `/sports/${sport.id}` : '/login')
                   : undefined
               }
               disabled={!isAvailable}
               title={isAvailable ? undefined : 'Tezliklə'}
               size="lg"
             >
-              {isAvailable && !user ? (
-                <>
-                  İctimai liqalara bax
-                  <ArrowRight size={18} />
-                </>
-              ) : isAvailable ? (
+              {isAvailable ? (
                 <>
                   {sport.name} bölməsinə keç
                   <ArrowRight size={18} />
