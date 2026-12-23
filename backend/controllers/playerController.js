@@ -1,6 +1,10 @@
 import { prisma } from "../config/db.js";
 import { getPlayerLeagueStats } from "../utils/leagueStats.js";
 import { isAdminUser } from "../utils/roleAccess.js";
+import {
+  ROSTER_TX_OPTIONS,
+  trackPlayerRemoved,
+} from "../services/leagueRosterService.js";
 
 export const getPlayerProfile = async (req, res) => {
   try {
@@ -194,9 +198,10 @@ export const deletePlayer = async (req, res) => {
       });
     }
 
-    await prisma.player.delete({
-      where: { id: playerId },
-    });
+    await prisma.$transaction(async (tx) => {
+      await trackPlayerRemoved(tx, { playerId, actorId: req.user.id });
+      await tx.player.delete({ where: { id: playerId } });
+    }, ROSTER_TX_OPTIONS);
 
     return res.status(200).json({
       success: true,

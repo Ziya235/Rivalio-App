@@ -8,6 +8,13 @@ import type {
   MatchStatus,
   MatchType,
 } from "../types/match";
+import type {
+  LeagueRosters,
+  MatchRosters,
+  RosterEntry,
+  RosterEntryDetail,
+  TeamRosterWithHistory,
+} from "../types/roster";
 
 async function adminFetch<T>(
   path: string,
@@ -286,6 +293,45 @@ export function finishLeague(leagueId: number): Promise<League> {
     method: "POST",
     body: "{}",
   });
+}
+
+// —— League rosters ——
+
+export function fetchLeagueRosters(leagueId: number): Promise<LeagueRosters> {
+  return adminFetch<LeagueRosters>(`/api/leagues/${leagueId}/rosters`);
+}
+
+export function fetchTeamRoster(
+  leagueId: number,
+  teamId: number,
+): Promise<TeamRosterWithHistory> {
+  return adminFetch<TeamRosterWithHistory>(
+    `/api/leagues/${leagueId}/teams/${teamId}/roster`,
+  );
+}
+
+export function fetchRosterEntry(
+  leagueId: number,
+  entryId: number,
+): Promise<RosterEntryDetail> {
+  return adminFetch<RosterEntryDetail>(
+    `/api/leagues/${leagueId}/roster-entries/${entryId}`,
+  );
+}
+
+export function reviewRosterEntry(
+  leagueId: number,
+  entryId: number,
+  action: "approve" | "reject",
+): Promise<RosterEntry> {
+  return adminFetch<RosterEntry>(
+    `/api/leagues/${leagueId}/roster-entries/${entryId}/${action}`,
+    { method: "POST", body: "{}" },
+  );
+}
+
+export function fetchMatchRosters(matchId: number): Promise<MatchRosters> {
+  return adminFetch<MatchRosters>(`/api/matches/${matchId}/rosters`);
 }
 
 export type { TeamDetail };

@@ -865,6 +865,8 @@ export const updateMatch = async (req, res) => {
           status: true,
           homeTeamId: true,
           awayTeamId: true,
+          leagueId: true,
+          matchType: true,
           statsApplied: true,
         },
       });
@@ -1021,6 +1023,7 @@ export const addMatchEvent = async (req, res) => {
 
     const playerError = await findEventPlayerError({
       matchId,
+      match,
       event: {
         type: eventType,
         minute: minuteValue,
@@ -1267,6 +1270,7 @@ export const updateMatchEvent = async (req, res) => {
 
     const playerError = await findEventPlayerError({
       matchId,
+      match,
       existing,
       event: {
         id: existing.id,

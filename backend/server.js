@@ -9,6 +9,7 @@ import cors from "cors";
 import authRoutes from "./routes/authRoutes.js";
 import leagueRoutes from "./routes/leagueRoutes.js";
 import leagueGetRoutes from "./routes/leagueGetRoutes.js";
+import leagueRosterRoutes from "./routes/leagueRosterRoutes.js";
 import teamRoutes from "./routes/teamRoutes.js";
 import playerRoutes from "./routes/playerRoutes.js";
 import matchRoutes from "./routes/matchRoutes.js";
@@ -45,6 +46,8 @@ app.use(morgan("dev"));
 app.use("/uploads", express.static(uploadsDir));
 
 app.use("/api/auth", authRoutes);
+// Before leagueGetRoutes, whose router-wide auth would otherwise run twice.
+app.use("/api", leagueRosterRoutes);
 app.use("/api/leagues", leagueGetRoutes);
 app.use("/api/leagues", leagueRoutes);
 app.use("/api", teamRoutes);

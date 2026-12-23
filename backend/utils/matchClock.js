@@ -226,6 +226,8 @@ export async function persistIfClockExpired(match, now = new Date()) {
         status: true,
         homeTeamId: true,
         awayTeamId: true,
+        leagueId: true,
+        matchType: true,
         statsApplied: true,
       },
     });

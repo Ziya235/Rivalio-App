@@ -2,6 +2,11 @@ import { prisma } from "../config/db.js";
 import { parsePositiveInt, teamSelect, userBriefSelect } from "../utils/helpers.js";
 import { getTeamLeagueStats } from "../utils/leagueStats.js";
 import { isAdminUser } from "../utils/roleAccess.js";
+import {
+  ROSTER_TX_OPTIONS,
+  trackPlayerAdded,
+  trackPlayerRemoved,
+} from "../services/leagueRosterService.js";
 
 const teamDetailInclude = {
   captain: { select: userBriefSelect },
@@ -321,40 +326,46 @@ export const addPlayerByUsername = async (req, res) => {
       });
     }
 
-    const player = await prisma.player.create({
-      data: {
-        firstName: user.firstName,
-        lastName: user.lastName,
-        position: position?.trim() || null,
-        shirtNumber: shirtNumber || null,
-        photo: user.image || null,
-        teamId,
-        userId: user.id,
-      },
-      include: {
-        user: { select: userBriefSelect },
-      },
-    });
-
-    // Sync into leagues this team belongs to
-    const memberships = await prisma.leagueTeam.findMany({
-      where: { teamId },
-      select: { leagueId: true },
-    });
-
-    for (const m of memberships) {
-      await prisma.leagueMember.upsert({
-        where: {
-          leagueId_userId: { leagueId: m.leagueId, userId: user.id },
-        },
-        create: {
-          leagueId: m.leagueId,
+    const player = await prisma.$transaction(async (tx) => {
+      const created = await tx.player.create({
+        data: {
+          firstName: user.firstName,
+          lastName: user.lastName,
+          position: position?.trim() || null,
+          shirtNumber: shirtNumber || null,
+          photo: user.image || null,
+          teamId,
           userId: user.id,
-          role: "PLAYER",
         },
-        update: {},
+        include: {
+          user: { select: userBriefSelect },
+        },
       });
-    }
+
+      // Sync into leagues this team belongs to
+      const memberships = await tx.leagueTeam.findMany({
+        where: { teamId },
+        select: { leagueId: true },
+      });
+
+      for (const m of memberships) {
+        await tx.leagueMember.upsert({
+          where: {
+            leagueId_userId: { leagueId: m.leagueId, userId: user.id },
+          },
+          create: {
+            leagueId: m.leagueId,
+            userId: user.id,
+            role: "PLAYER",
+          },
+          update: {},
+        });
+      }
+
+      // Joined leagues: the new player waits for the league admin.
+      await trackPlayerAdded(tx, { player: created, actorId: req.user.id });
+      return created;
+    }, ROSTER_TX_OPTIONS);
 
     return res.status(201).json({
       success: true,
@@ -425,7 +436,11 @@ export const removeTeamPlayer = async (req, res) => {
       });
     }
 
-    await prisma.player.delete({ where: { id: playerId } });
+    // League rosters keep the removed player in their history.
+    await prisma.$transaction(async (tx) => {
+      await trackPlayerRemoved(tx, { playerId, actorId: req.user.id });
+      await tx.player.delete({ where: { id: playerId } });
+    }, ROSTER_TX_OPTIONS);
 
     return res.status(200).json({
       success: true,

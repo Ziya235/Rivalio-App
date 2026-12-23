@@ -1,4 +1,5 @@
 import { prisma } from "../config/db.js";
+import { registerInitialRoster } from "../services/leagueRosterService.js";
 
 /**
  * When a team joins a league, sync all roster users (and captain) as LeagueMembers.
@@ -39,17 +40,28 @@ export const syncTeamPlayersAsLeagueMembers = async (tx, leagueId, teamId) => {
   }
 };
 
-export const addTeamToLeague = async (tx, leagueId, teamId) => {
+/**
+ * Links the team to the league. On first joining, the current roster is
+ * saved as the league's approved initial roster (see leagueRosterService).
+ */
+export const addTeamToLeague = async (tx, leagueId, teamId, actorId = null) => {
   const client = tx || prisma;
 
-  const membership = await client.leagueTeam.upsert({
+  const existing = await client.leagueTeam.findUnique({
     where: {
       leagueId_teamId: { leagueId, teamId },
     },
-    create: { leagueId, teamId },
-    update: {},
+  });
+  if (existing) {
+    await syncTeamPlayersAsLeagueMembers(client, leagueId, teamId);
+    return existing;
+  }
+
+  const membership = await client.leagueTeam.create({
+    data: { leagueId, teamId },
   });
 
   await syncTeamPlayersAsLeagueMembers(client, leagueId, teamId);
+  await registerInitialRoster(client, { leagueId, teamId, actorId });
   return membership;
 };
