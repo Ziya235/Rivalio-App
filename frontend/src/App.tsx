@@ -42,6 +42,7 @@ import PublicLeaguesPage from './pages/PublicLeaguesPage'
 import NotFoundPage from './pages/NotFoundPage'
 import AboutUsPage from './pages/AboutUs'
 import FaqPage from './pages/Faq'
+import { PrivacyPage, TermsPage } from './pages/Legal'
 
 const NO_HEADER = ['/login', '/register']
 const NO_FOOTER = ['/chat', '/login', '/register']
@@ -96,7 +97,9 @@ function AppLayout() {
     location.pathname === '/notifications' ||
     location.pathname === '/chat' ||
     location.pathname === '/about-us' ||
-    location.pathname === '/faq'
+    location.pathname === '/faq' ||
+    location.pathname === '/privacy' ||
+    location.pathname === '/terms'
   const isLightMode = !isDarkMode
 
   return (
@@ -326,6 +329,8 @@ export default function App() {
           />
           <Route path="about-us" element={<AboutUsPage />} />
           <Route path="faq" element={<FaqPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="terms" element={<TermsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
