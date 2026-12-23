@@ -49,6 +49,12 @@ model User {
   teamPlayerInvitesReceived TeamPlayerInvite[]    @relation("TeamPlayerInvitee")
   teamPlayerInvitesSent     TeamPlayerInvite[]    @relation("TeamPlayerInviter")
 
+  leagueRosterEntries         LeagueRosterEntry[]  @relation("LeagueRosterEntryUser")
+  leagueRosterEntriesAdded    LeagueRosterEntry[]  @relation("LeagueRosterEntryAddedBy")
+  leagueRosterEntriesRemoved  LeagueRosterEntry[]  @relation("LeagueRosterEntryRemovedBy")
+  leagueRosterEntriesReviewed LeagueRosterEntry[]  @relation("LeagueRosterEntryReviewedBy")
+  leagueRosterChanges         LeagueRosterChange[] @relation("LeagueRosterChangeActor")
+
   friendRequestsSent     FriendRequest[]           @relation("FriendRequestSender")
   friendRequestsReceived FriendRequest[]           @relation("FriendRequestReceiver")
   friendshipsAsUser1     Friendship[]              @relation("FriendshipUser1")
@@ -256,6 +262,8 @@ model League {
   matches      Match[]
   teamInvites  LeagueTeamInvite[]
   joinRequests LeagueJoinRequest[]
+  rosterEntries LeagueRosterEntry[]
+  rosterChanges LeagueRosterChange[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -295,6 +303,8 @@ model Team {
   playerSearchesHost     PlayerSearch[]      @relation("PlayerSearchHost")
   playerSearchesOpponent PlayerSearch[]      @relation("PlayerSearchOpponent")
   playerInvites          TeamPlayerInvite[]
+  leagueRosterEntries    LeagueRosterEntry[]
+  leagueRosterChanges    LeagueRosterChange[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -333,12 +343,98 @@ model Player {
   assistEvents MatchEvent[] @relation("EventAssist")
   subInEvents  MatchEvent[] @relation("EventPlayerIn")
   subOutEvents MatchEvent[] @relation("EventPlayerOut")
+  leagueRosterEntries LeagueRosterEntry[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([teamId, userId])
   @@index([userId])
+}
+
+enum LeagueRosterStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+enum LeagueRosterOrigin {
+  /// On the roster when the team joined the league
+  INITIAL
+  /// Added by the captain after the team joined the league
+  ADDED
+}
+
+enum LeagueRosterChangeType {
+  INITIAL_REGISTRATION
+  PLAYER_ADDED
+  PLAYER_REMOVED
+  PLAYER_APPROVED
+  PLAYER_REJECTED
+}
+
+/// One player's place on one team's roster in one league. The name and photo
+/// are copied in, so the record outlives the Player row when the player leaves.
+model LeagueRosterEntry {
+  id          Int     @id @default(autoincrement())
+  leagueId    Int
+  teamId      Int
+  /// Null once the Player row is deleted (the player left the team)
+  playerId    Int?
+  userId      Int?
+  firstName   String
+  lastName    String
+  position    String?
+  shirtNumber Int?
+  photo       String?
+
+  origin LeagueRosterOrigin
+  status LeagueRosterStatus
+
+  addedAt      DateTime  @default(now())
+  addedById    Int?
+  reviewedAt   DateTime?
+  reviewedById Int?
+  removedAt    DateTime?
+  removedById  Int?
+
+  league     League  @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  team       Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  player     Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  user       User?   @relation("LeagueRosterEntryUser", fields: [userId], references: [id], onDelete: SetNull)
+  addedBy    User?   @relation("LeagueRosterEntryAddedBy", fields: [addedById], references: [id], onDelete: SetNull)
+  reviewedBy User?   @relation("LeagueRosterEntryReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  removedBy  User?   @relation("LeagueRosterEntryRemovedBy", fields: [removedById], references: [id], onDelete: SetNull)
+
+  changes LeagueRosterChange[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([leagueId, teamId, playerId])
+  @@index([leagueId, status])
+  @@index([playerId])
+}
+
+/// Append-only history of a team's roster in a league.
+model LeagueRosterChange {
+  id         Int                    @id @default(autoincrement())
+  leagueId   Int
+  teamId     Int
+  entryId    Int?
+  type       LeagueRosterChangeType
+  /// Player name at the time of the change, kept after the player is gone
+  playerName String?
+  actorId    Int?
+  createdAt  DateTime               @default(now())
+
+  league League             @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  team   Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  entry  LeagueRosterEntry? @relation(fields: [entryId], references: [id], onDelete: SetNull)
+  actor  User?              @relation("LeagueRosterChangeActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([leagueId, teamId, createdAt])
+  @@index([entryId])
 }
 
 model TeamPlayerInvite {

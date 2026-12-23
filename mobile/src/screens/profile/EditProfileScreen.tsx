@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, View } from "react-native";
+import { usePreventRemove } from "@react-navigation/native";
 import { errorMessage } from "../../api/errors";
 import { DateTimeField } from "../../components/fields";
 import { ScrollScreen } from "../../components/Screen";
@@ -28,10 +29,36 @@ export function EditProfileScreen({ navigation }: RootScreenProps<"EditProfile">
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const save = async () => {
-    if (!USERNAME_REGEX.test(username)) return setError("İstifadəçi adı 3–30 simvol: kiçik hərf, rəqəm, nöqtə, alt xətt");
-    if (!firstName.trim() || !lastName.trim() || !email.trim() || !dob) return setError("Vacib sahələri doldurun");
-    if (!isValidEmail(email.trim())) return setError(EMAIL_ERROR);
+  // Unsaved edits: compare with what is stored (same normalisation as the save).
+  const dirty =
+    username !== user.username ||
+    firstName.trim() !== user.firstName ||
+    lastName.trim() !== user.lastName ||
+    email.trim().toLowerCase() !== user.email.toLowerCase() ||
+    (dob ? toDateOnly(dob) : null) !== (user.dateOfBirth ? toDateOnly(new Date(user.dateOfBirth)) : null) ||
+    bio.trim() !== (user.bio ?? "") ||
+    workplace.trim() !== (user.workplace ?? "") ||
+    school.trim() !== (user.school ?? "");
+  // Set after a successful save; the effect below leaves once the guard is off.
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (leaving) navigation.goBack();
+  }, [leaving, navigation]);
+
+  /** Returns true when the profile was stored. */
+  const persist = async (): Promise<boolean> => {
+    if (!USERNAME_REGEX.test(username)) {
+      setError("İstifadəçi adı 3–30 simvol: kiçik hərf, rəqəm, nöqtə, alt xətt");
+      return false;
+    }
+    if (!firstName.trim() || !lastName.trim() || !email.trim() || !dob) {
+      setError("Vacib sahələri doldurun");
+      return false;
+    }
+    if (!isValidEmail(email.trim())) {
+      setError(EMAIL_ERROR);
+      return false;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -46,13 +73,35 @@ export function EditProfileScreen({ navigation }: RootScreenProps<"EditProfile">
         school: school.trim(),
       });
       toast.success("Profil yeniləndi");
-      navigation.goBack();
+      return true;
     } catch (err) {
       setError(errorMessage(err));
+      return false;
     } finally {
       setSaving(false);
     }
   };
+
+  const save = async () => {
+    if (await persist()) setLeaving(true);
+  };
+
+  // Back button, swipe or hardware back with unsaved edits: Save / Discard / Cancel.
+  // (Dispatching the original action from the dialog is allowed through the guard.)
+  usePreventRemove(dirty && !leaving && !saving, ({ data }) => {
+    Alert.alert("Dəyişikliklər saxlanmayıb", "Çıxmazdan əvvəl dəyişiklikləri yadda saxlamaq istəyirsiniz?", [
+      { text: "İmtina", style: "cancel" },
+      { text: "Saxlamadan çıx", style: "destructive", onPress: () => navigation.dispatch(data.action) },
+      {
+        text: "Yadda saxla",
+        onPress: () => {
+          void persist().then((ok) => {
+            if (ok) navigation.dispatch(data.action);
+          });
+        },
+      },
+    ]);
+  });
 
   return (
     <ScrollScreen keyboard>

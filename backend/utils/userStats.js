@@ -1,3 +1,5 @@
+import { officialMatchUserIds } from "../services/leagueRosterService.js";
+
 /**
  * Apply / revert goal & assist counters on linked User profiles.
  */
@@ -53,15 +55,8 @@ export const applyGoalAssistToUsers = async (tx, { playerId, assistPlayerId, dir
 export const applyGamesPlayedForMatch = async (tx, match) => {
   if (match.statsApplied) return;
 
-  const players = await tx.player.findMany({
-    where: {
-      teamId: { in: [match.homeTeamId, match.awayTeamId] },
-      userId: { not: null },
-    },
-    select: { userId: true },
-  });
-
-  const userIds = [...new Set(players.map((p) => p.userId).filter(Boolean))];
+  // In an official league match only players approved in that league count.
+  const userIds = await officialMatchUserIds(tx, match);
 
   if (userIds.length > 0) {
     await tx.user.updateMany({

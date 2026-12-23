@@ -24,6 +24,8 @@ export function FriendActions({ userId }: { userId: number }) {
       await reload();
     } catch (err) {
       toast.error(errorMessage(err));
+      // E.g. the request was answered meanwhile: show the real state.
+      void reload();
     } finally {
       setBusy(false);
     }
@@ -48,7 +50,19 @@ export function FriendActions({ userId }: { userId: number }) {
       {status.status === "NONE" ? (
         <Button title="Dostluq göndər" icon="person-add" size="sm" loading={busy} onPress={() => void run(() => friendsApi.send(userId), "Dostluq sorğusu göndərildi")} />
       ) : null}
-      {status.status === "OUTGOING_PENDING" ? <StatusPill tone="pending" label="Sorğu göndərilib" /> : null}
+      {status.status === "OUTGOING_PENDING" ? (
+        <>
+          <StatusPill tone="pending" label="Sorğu göndərilib" />
+          <Button
+            title="Ləğv et"
+            icon="close"
+            size="sm"
+            variant="danger"
+            loading={busy}
+            onPress={() => void run(() => friendsApi.cancel(status.request.id), "Sorğu ləğv edildi")}
+          />
+        </>
+      ) : null}
       {status.status === "INCOMING_PENDING" ? (
         <>
           <Button title="Qəbul et" icon="checkmark" size="sm" variant="success" disabled={busy} onPress={() => void run(() => friendsApi.accept(status.request.id), "Dostluq qəbul edildi")} />

@@ -282,8 +282,8 @@ export const sendMessage = async (
     }
   }
 
-  if (clientMessageId) {
-    const existing = await prisma.message.findUnique({
+  const findByClientId = () =>
+    prisma.message.findUnique({
       where: {
         conversationId_clientMessageId: {
           conversationId: convId,
@@ -295,31 +295,45 @@ export const sendMessage = async (
       },
     });
 
+  if (clientMessageId) {
+    const existing = await findByClientId();
+
     if (existing) {
       return formatMessage(existing, false);
     }
   }
 
-  const message = await prisma.$transaction(async (tx) => {
-    const created = await tx.message.create({
-      data: {
-        conversationId: convId,
-        senderId,
-        content: trimmed,
-        clientMessageId: clientMessageId ? String(clientMessageId) : null,
-      },
-      include: {
-        sender: { select: userBriefSelect },
-      },
-    });
+  let message;
+  try {
+    message = await prisma.$transaction(async (tx) => {
+      const created = await tx.message.create({
+        data: {
+          conversationId: convId,
+          senderId,
+          content: trimmed,
+          clientMessageId: clientMessageId ? String(clientMessageId) : null,
+        },
+        include: {
+          sender: { select: userBriefSelect },
+        },
+      });
 
-    await tx.conversation.update({
-      where: { id: convId },
-      data: { updatedAt: new Date() },
-    });
+      await tx.conversation.update({
+        where: { id: convId },
+        data: { updatedAt: new Date() },
+      });
 
-    return created;
-  });
+      return created;
+    });
+  } catch (error) {
+    // A retry raced the original send (same clientMessageId): the unique index
+    // kept one row, so answer with it instead of failing the retry.
+    if (error?.code === "P2002" && clientMessageId) {
+      const existing = await findByClientId();
+      if (existing) return formatMessage(existing, false);
+    }
+    throw error;
+  }
 
   const formatted = formatMessage(message, false);
 

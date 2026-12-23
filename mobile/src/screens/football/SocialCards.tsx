@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { Text, View } from "react-native";
 import { Avatar, Button, Card, Meta, Pill, Row, StatusPill, TeamCrest } from "../../components/ui";
+import { ActionMenuButton } from "../../components/ActionMenu";
 import { SelectField } from "../../components/fields";
 import { ff, font, radius, spacing } from "../../theme";
 import { makeStyles } from "../../theme/ThemeContext";
@@ -56,6 +57,7 @@ export const ChallengeCard = memo(function ChallengeCard({
   onRequest,
   onCancelRequest,
   onRespond,
+  onDelete,
 }: {
   challenge: Challenge;
   userId: number;
@@ -68,6 +70,8 @@ export const ChallengeCard = memo(function ChallengeCard({
   onRequest: (challengeId: number, teamId: number) => void;
   onCancelRequest: (requestId: number) => void;
   onRespond: Respond;
+  /** Asks for confirmation, then deletes; only offered to the host while the listing is open (like the web). */
+  onDelete: (challengeId: number) => void;
 }) {
   const styles = useStyles();
   const isHost = c.team.captainId === userId || c.createdById === userId;
@@ -86,6 +90,14 @@ export const ChallengeCard = memo(function ChallengeCard({
           <Text style={styles.sub}>rəqib axtarır</Text>
         </View>
         {c.status === "ACCEPTED" ? <StatusPill tone="accepted" label="Rəqib tapıldı" /> : null}
+        {isHost && c.status === "OPEN" ? (
+          <ActionMenuButton
+            title={c.team.name}
+            label="Elan əməliyyatları"
+            disabled={busy}
+            items={[{ label: "Elanı sil", destructive: true, onPress: () => onDelete(c.id) }]}
+          />
+        ) : null}
       </Row>
       <View style={styles.metaWrap}>
         <Meta icon="calendar-outline" text={formatDate(c.scheduledAt)} />
@@ -160,6 +172,7 @@ export const PlayerSearchCard = memo(function PlayerSearchCard({
   onJoin,
   onCancelRequest,
   onRespond,
+  onDelete,
 }: {
   search: PlayerSearch;
   userId: number;
@@ -169,6 +182,8 @@ export const PlayerSearchCard = memo(function PlayerSearchCard({
   onJoin: (searchId: number) => void;
   onCancelRequest: (requestId: number) => void;
   onRespond: Respond;
+  /** Asks for confirmation, then deletes; only offered to the host while the listing is open (like the web). */
+  onDelete: (searchId: number) => void;
 }) {
   const styles = useStyles();
   const isHost = s.hostTeam.captainId === userId || s.createdById === userId;
@@ -188,6 +203,14 @@ export const PlayerSearchCard = memo(function PlayerSearchCard({
         ) : (
           <Pill label={`${s.spotsLeft} yer qalıb`} tone="violet" icon="person-add-outline" />
         )}
+        {isHost && s.status === "OPEN" ? (
+          <ActionMenuButton
+            title={s.hostTeam.name}
+            label="Elan əməliyyatları"
+            disabled={busy}
+            items={[{ label: "Elanı sil", destructive: true, onPress: () => onDelete(s.id) }]}
+          />
+        ) : null}
       </Row>
       <View style={styles.metaWrap}>
         <Meta icon="calendar-outline" text={formatDate(s.scheduledAt)} />

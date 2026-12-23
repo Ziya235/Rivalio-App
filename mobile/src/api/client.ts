@@ -2,6 +2,7 @@ import axios, { type AxiosRequestConfig } from "axios";
 import { env } from "../config/env";
 import { tokenStorage } from "../storage/tokenStorage";
 import type { ApiEnvelope } from "../types/common";
+import { connectivity } from "./connectivity";
 import { toApiError } from "./errors";
 
 export const http = axios.create({
@@ -27,9 +28,15 @@ http.interceptors.request.use((config) => {
 });
 
 http.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    connectivity.reportReachable();
+    return response;
+  },
   (error: unknown) => {
     const apiError = toApiError(error);
+    // Feeds the offline banner: no response at all means we are showing old data.
+    if (apiError.kind === "network" || apiError.kind === "timeout") connectivity.reportUnreachable();
+    else if (apiError.kind !== "cancelled") connectivity.reportReachable();
     const sentToken =
       axios.isAxiosError(error) && Boolean(error.config?.headers?.Authorization);
     // Only a rejected *token* means the session is over. A 401 from /auth/login

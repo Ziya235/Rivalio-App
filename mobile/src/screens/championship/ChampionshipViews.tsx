@@ -309,7 +309,8 @@ export function PlayoffView({ championship, matches, renderMatch }: { championsh
   );
 }
 
-export function StatsView({ players }: { players: ChampionshipPlayerStat[] }) {
+/** `onPressPlayer` opens the player profile; left out on the admin screen (admins cannot open profiles). */
+export function StatsView({ players, onPressPlayer }: { players: ChampionshipPlayerStat[]; onPressPlayer?: (playerId: number) => void }) {
   const [metric, setMetric] = useState<"goals" | "assists" | "ga">("goals");
   const rows = useMemo(() => {
     const value = (p: ChampionshipPlayerStat) => (metric === "goals" ? p.goals : metric === "assists" ? p.assists : p.goals + p.assists);
@@ -340,7 +341,7 @@ export function StatsView({ players }: { players: ChampionshipPlayerStat[] }) {
           onChange={setMetric}
         />
       </View>
-      {rows.length === 0 ? <EmptyState icon="stats-chart-outline" title="Hələ statistika yoxdur" /> : <PlayerStatList rows={rows} metric={metric} />}
+      {rows.length === 0 ? <EmptyState icon="stats-chart-outline" title="Hələ statistika yoxdur" /> : <PlayerStatList rows={rows} metric={metric} onPressPlayer={onPressPlayer} />}
     </View>
   );
 }

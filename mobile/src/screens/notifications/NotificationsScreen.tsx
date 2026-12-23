@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FlatList, RefreshControl, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { championshipsApi } from "../../api/championships";
@@ -15,7 +15,8 @@ import { Avatar, Button, IconTile, Row, StatusPill, type IconName } from "../../
 import { useAuth } from "../../context/AuthContext";
 import { useRealtime, useSocketEvent } from "../../context/RealtimeContext";
 import { useToast } from "../../context/ToastContext";
-import { useQuery } from "../../hooks/useQuery";
+import { MY_TEAMS_KEY } from "../../hooks/useMyTeams";
+import { invalidateQueries, useQuery } from "../../hooks/useQuery";
 import { ff, font, radius, spacing, type Tone } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
 import type { RequestStatus } from "../../types/common";
@@ -94,6 +95,8 @@ export function NotificationsScreen() {
       await after();
     } catch (err) {
       toast.error(errorMessage(err, "Əməliyyat alınmadı"));
+      // Usually the item was already answered elsewhere: reload so stale buttons go away.
+      void Promise.all([after(), rt.refreshNotifications()]).catch(() => undefined);
     } finally {
       setBusyKey(null);
     }
@@ -130,6 +133,10 @@ export function NotificationsScreen() {
       rt.refreshNotifications,
     );
   };
+
+  // Same targets as the web rows (frontend/src/lib/notificationRow.ts). A deleted
+  // team or profile opens its screen's "not found" state.
+  const openTeam = (teamId: number) => navigation.navigate("TeamDetail", { teamId });
 
   const openSocial = (n: AppNotification) => {
     if (!n.isRead) void rt.markNotificationRead(n.id);
@@ -178,6 +185,9 @@ export function NotificationsScreen() {
           avatar={item.incoming && r.user ? { uri: r.user.image, name: fullName(r.user) } : { uri: r.playerSearch.hostTeam.logo, name: r.playerSearch.hostTeam.name }}
           parts={playerSearchParts(r, item.incoming)}
           extra={`${r.playerSearch.venue} · ${formatDateTime(r.playerSearch.scheduledAt)}`}
+          onPress={() =>
+            item.incoming && r.user ? navigation.navigate("PlayerProfile", { userId: r.user.id }) : openTeam(r.playerSearch.hostTeam.id)
+          }
           at={r.createdAt}
           pending={pending}
           busy={busyKey === `p-${r.id}`}
@@ -197,6 +207,7 @@ export function NotificationsScreen() {
           avatar={{ uri: item.incoming ? r.team.logo : r.challenge.team.logo, name: item.incoming ? r.team.name : r.challenge.team.name }}
           parts={challengeParts(r, item.incoming)}
           extra={`${r.challenge.venue} · ${formatDateTime(r.challenge.scheduledAt)}`}
+          onPress={() => openTeam(item.incoming ? r.team.id : r.challenge.team.id)}
           at={r.createdAt}
           pending={pending}
           busy={busyKey === `c-${r.id}`}
@@ -221,7 +232,14 @@ export function NotificationsScreen() {
         pending={pending}
         busy={busyKey === `t-${r.id}`}
         outcome={pending ? null : outcomeOf(r.status)}
-        onAccept={() => void act(`t-${r.id}`, () => teamsApi.respondPlayerInvite(r.id, "accept"), "Komandaya qoşuldunuz", extras.reload)}
+        onPress={() => openTeam(r.team.id)}
+        onAccept={() =>
+          void act(`t-${r.id}`, () => teamsApi.respondPlayerInvite(r.id, "accept"), "Komandaya qoşuldunuz", async () => {
+            // The Home team count and the Football hub read "teams:mine": refresh them now.
+            invalidateQueries(MY_TEAMS_KEY);
+            await extras.reload();
+          })
+        }
         onReject={() => void act(`t-${r.id}`, () => teamsApi.respondPlayerInvite(r.id, "reject"), "Dəvət rədd edildi", extras.reload)}
       />
     );
@@ -300,30 +318,37 @@ function Item({
   const resolved = !pending && outcome != null;
   return (
     <View style={[styles.item, unread && styles.unread]}>
-      <Row gap={spacing.md} style={{ alignItems: "flex-start" }}>
-        <View>
-          {avatar?.uri ? <Avatar uri={avatar.uri} name={avatar.name} size={40} /> : <IconTile icon={icon} tone={resolved ? "gray" : tone} size={40} />}
-        </View>
-        <View style={{ flex: 1, paddingRight: unread ? 12 : 0 }}>
-          <Text style={[styles.text, resolved && { color: c.textMuted }]} onPress={onPress} accessibilityRole={onPress ? "button" : undefined}>
-            {parts.map((part, index) => (
-              <Text key={index} style={part.strong ? styles.actor : undefined}>
-                {part.text}
-              </Text>
-            ))}
-          </Text>
-          {extra ? (
-            <View style={styles.extra}>
-              <Ionicons name="location-outline" size={12} color={c.textMuted} />
-              <Text style={styles.extraText} numberOfLines={1}>
-                {extra}
-              </Text>
-            </View>
-          ) : null}
-          <Text style={styles.time}>{formatRelative(at)}</Text>
-        </View>
-        {unread ? <View style={styles.dot} accessibilityLabel="Oxunmayıb" /> : null}
-      </Row>
+      <Pressable
+        onPress={onPress}
+        disabled={!onPress}
+        accessibilityRole={onPress ? "button" : undefined}
+        style={({ pressed }) => [styles.press, pressed && { opacity: 0.7 }]}
+      >
+        <Row gap={spacing.md} style={{ alignItems: "flex-start" }}>
+          <View>
+            {avatar?.uri ? <Avatar uri={avatar.uri} name={avatar.name} size={40} /> : <IconTile icon={icon} tone={resolved ? "gray" : tone} size={40} />}
+          </View>
+          <View style={{ flex: 1, paddingRight: unread ? 12 : 0 }}>
+            <Text style={[styles.text, resolved && { color: c.textMuted }]}>
+              {parts.map((part, index) => (
+                <Text key={index} style={part.strong ? styles.actor : undefined}>
+                  {part.text}
+                </Text>
+              ))}
+            </Text>
+            {extra ? (
+              <View style={styles.extra}>
+                <Ionicons name="location-outline" size={12} color={c.textMuted} />
+                <Text style={styles.extraText} numberOfLines={1}>
+                  {extra}
+                </Text>
+              </View>
+            ) : null}
+            <Text style={styles.time}>{formatRelative(at)}</Text>
+          </View>
+          {unread ? <View style={styles.dot} accessibilityLabel="Oxunmayıb" /> : null}
+        </Row>
+      </Pressable>
       {pending ? (
         <Row style={styles.actions}>
           <Button title="Qəbul et" size="sm" disabled={busy} onPress={onAccept} style={{ flex: 1 }} />
@@ -350,6 +375,7 @@ const useStyles = makeStyles((c) => ({
     padding: 14,
   },
   unread: { borderColor: c.brandBorder },
+  press: { minHeight: 44 },
   text: { fontSize: font.sm + 0.5, fontFamily: ff.regular, color: c.text, lineHeight: 20 },
   actor: { fontFamily: ff.bold, color: c.ink },
   extra: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },

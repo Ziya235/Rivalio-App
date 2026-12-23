@@ -32,6 +32,7 @@ export function EventFormModal({
   note,
   editing,
   players,
+  blockedPlayerIds,
   onClose,
   onSubmit,
   onMinute,
@@ -62,6 +63,8 @@ export function EventFormModal({
   note: string;
   editing: boolean;
   players: TeamPlayer[];
+  /** Official league match: players not approved in the league, shown but not selectable. */
+  blockedPlayerIds?: ReadonlySet<number>;
   onClose: () => void;
   onSubmit: (event: FormEvent) => void;
   onMinute: (value: string) => void;
@@ -148,8 +151,13 @@ export function EventFormModal({
               >
                 <option value="">Seç...</option>
                 {players.map((player) => (
-                  <option key={player.id} value={player.id}>
+                  <option
+                    key={player.id}
+                    value={player.id}
+                    disabled={blockedPlayerIds?.has(player.id)}
+                  >
                     {playerName(player)}
+                    {blockedPlayerIds?.has(player.id) ? " · təsdiqlənməyib" : ""}
                   </option>
                 ))}
               </Select>
@@ -167,8 +175,13 @@ export function EventFormModal({
                   {players
                     .filter((player) => player.id !== playerId)
                     .map((player) => (
-                      <option key={player.id} value={player.id}>
+                      <option
+                        key={player.id}
+                        value={player.id}
+                        disabled={blockedPlayerIds?.has(player.id)}
+                      >
                         {playerName(player)}
+                        {blockedPlayerIds?.has(player.id) ? " · təsdiqlənməyib" : ""}
                       </option>
                     ))}
                 </Select>
@@ -199,8 +212,13 @@ export function EventFormModal({
               >
                 <option value="">Seç...</option>
                 {players.map((player) => (
-                  <option key={player.id} value={player.id}>
+                  <option
+                    key={player.id}
+                    value={player.id}
+                    disabled={blockedPlayerIds?.has(player.id)}
+                  >
                     {playerName(player)}
+                    {blockedPlayerIds?.has(player.id) ? " · təsdiqlənməyib" : ""}
                   </option>
                 ))}
               </Select>
@@ -221,8 +239,13 @@ export function EventFormModal({
               >
                 <option value="">Seç...</option>
                 {players.map((player) => (
-                  <option key={player.id} value={player.id}>
+                  <option
+                    key={player.id}
+                    value={player.id}
+                    disabled={blockedPlayerIds?.has(player.id)}
+                  >
                     {playerName(player)}
+                    {blockedPlayerIds?.has(player.id) ? " · təsdiqlənməyib" : ""}
                   </option>
                 ))}
               </Select>
@@ -240,8 +263,13 @@ export function EventFormModal({
                 {players
                   .filter((player) => player.id !== playerOutId)
                   .map((player) => (
-                    <option key={player.id} value={player.id}>
+                    <option
+                      key={player.id}
+                      value={player.id}
+                      disabled={blockedPlayerIds?.has(player.id)}
+                    >
                       {playerName(player)}
+                      {blockedPlayerIds?.has(player.id) ? " · təsdiqlənməyib" : ""}
                     </option>
                   ))}
               </Select>

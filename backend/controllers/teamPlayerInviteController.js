@@ -6,6 +6,10 @@ import {
 } from "../utils/helpers.js";
 import { emitSocialRequestsChanged } from "../socket/socket.emit.js";
 import { isAdminUser } from "../utils/roleAccess.js";
+import {
+  ROSTER_TX_OPTIONS,
+  trackPlayerAdded,
+} from "../services/leagueRosterService.js";
 
 const inviteInclude = {
   team: { select: teamSelect },
@@ -237,7 +241,7 @@ export const respondTeamPlayerInvite = async (req, res) => {
         throw error;
       }
 
-      await tx.player.create({
+      const createdPlayer = await tx.player.create({
         data: {
           firstName: invite.invitedUser.firstName,
           lastName: invite.invitedUser.lastName,
@@ -271,6 +275,13 @@ export const respondTeamPlayerInvite = async (req, res) => {
         });
       }
 
+      // Joined leagues: the new player waits for the league admin. The
+      // captain sent the invitation, so the change is recorded as theirs.
+      await trackPlayerAdded(tx, {
+        player: createdPlayer,
+        actorId: invite.invitedById,
+      });
+
       return tx.teamPlayerInvite.update({
         where: { id: inviteId },
         data: {
@@ -279,7 +290,7 @@ export const respondTeamPlayerInvite = async (req, res) => {
         },
         include: inviteInclude,
       });
-    });
+    }, ROSTER_TX_OPTIONS);
 
     emitSocialRequestsChanged([invite.invitedById, invite.invitedUserId]);
 

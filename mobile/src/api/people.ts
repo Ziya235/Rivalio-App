@@ -48,6 +48,10 @@ export const friendsApi = {
   reject(requestId: number) {
     return api.patch<FriendRequest>(`/api/friends/requests/${requestId}/reject`);
   },
+  /** Sender withdraws a pending request. */
+  cancel(requestId: number) {
+    return api.delete<unknown>(`/api/friends/requests/${requestId}`);
+  },
   remove(userId: number) {
     return api.delete<unknown>(`/api/friends/${userId}`);
   },

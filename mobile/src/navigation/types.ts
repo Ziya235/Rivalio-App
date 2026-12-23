@@ -4,9 +4,15 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 /** Tabs of the football hub (web /sports/football). */
 export type FootballSection = "teams" | "players" | "challenges" | "leagues" | "championships";
 
+/** The "İdmanlar" tab keeps its own stack so the football hub opens with the tab bar visible. */
+export type SportsStackParamList = {
+  SportsHome: undefined;
+  Football: { section?: FootballSection } | undefined;
+};
+
 export type UserTabParamList = {
   Home: undefined;
-  Sports: undefined;
+  Sports: NavigatorScreenParams<SportsStackParamList> | undefined;
   Chats: undefined;
   Notifications: undefined;
   Profile: undefined;
@@ -34,7 +40,6 @@ export type RootStackParamList = {
   // Signed in
   UserTabs: NavigatorScreenParams<UserTabParamList> | undefined;
   AdminTabs: NavigatorScreenParams<AdminTabParamList> | undefined;
-  Football: { section?: FootballSection } | undefined;
   TeamDetail: { teamId: number };
   LeagueDetail: { leagueId: number };
   LeagueTeam: { leagueId: number; teamId: number };
@@ -52,6 +57,7 @@ export type RootStackParamList = {
 };
 
 export type RootScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, T>;
+export type SportsScreenProps<T extends keyof SportsStackParamList> = NativeStackScreenProps<SportsStackParamList, T>;
 
 declare global {
   namespace ReactNavigation {

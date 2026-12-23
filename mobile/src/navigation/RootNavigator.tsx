@@ -1,5 +1,13 @@
 import { useMemo } from "react";
-import { DarkTheme, DefaultTheme, NavigationContainer, useNavigation, type Theme } from "@react-navigation/native";
+import {
+  DarkTheme,
+  DefaultTheme,
+  getFocusedRouteNameFromRoute,
+  NavigationContainer,
+  useNavigation,
+  type RouteProp,
+  type Theme,
+} from "@react-navigation/native";
 import { createNativeStackNavigator, type NativeStackNavigationOptions } from "@react-navigation/native-stack";
 import { createBottomTabNavigator, type BottomTabNavigationOptions } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,7 +24,7 @@ import { useRealtime } from "../context/RealtimeContext";
 import { ff, font } from "../theme";
 import { makeStyles, useTheme } from "../theme/ThemeContext";
 import { buildLinking } from "./linking";
-import type { AdminTabParamList, RootStackParamList, UserTabParamList } from "./types";
+import type { AdminTabParamList, RootStackParamList, SportsStackParamList, UserTabParamList } from "./types";
 import { LandingScreen } from "../screens/guest/LandingScreen";
 import { SportsScreen } from "../screens/guest/SportsScreen";
 import { AboutScreen } from "../screens/guest/AboutScreen";
@@ -46,6 +54,7 @@ import { AdminMenuScreen } from "../screens/admin/AdminMenuScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const UserTab = createBottomTabNavigator<UserTabParamList>();
+const SportsStack = createNativeStackNavigator<SportsStackParamList>();
 const AdminTab = createBottomTabNavigator<AdminTabParamList>();
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -83,6 +92,50 @@ function LogoutButton() {
   );
 }
 
+const USER_TAB_TITLES: Record<string, string> = {
+  Home: "Ana səhifə",
+  Sports: "İdmanlar",
+  Chats: "Chat",
+  Notifications: "Bildirişlər",
+  Profile: "Profil",
+};
+
+/** Title of the tab screen in view; a detail screen's back button is labelled with it. */
+function userTabsTitle(route: RouteProp<RootStackParamList, "UserTabs">): string {
+  return USER_TAB_TITLES[getFocusedRouteNameFromRoute(route) ?? "Home"] ?? USER_TAB_TITLES.Home;
+}
+
+/** Header style shared by the root stack and the stacks nested in tabs. */
+function useStackOptions() {
+  const { c } = useTheme();
+  return useMemo<NativeStackNavigationOptions>(
+    () => ({
+      headerShadowVisible: false,
+      headerStyle: { backgroundColor: c.bg },
+      headerTintColor: c.ink,
+      headerTitleStyle: { fontFamily: ff.displayBold, fontSize: 21, color: c.ink },
+      headerBackButtonDisplayMode: "minimal",
+      contentStyle: { backgroundColor: c.bg },
+    }),
+    [c],
+  );
+}
+
+/** "İdmanlar" tab: sports list → football hub, both with the tab bar visible. */
+function SportsTab() {
+  const stackOptions = useStackOptions();
+  return (
+    <SportsStack.Navigator screenOptions={stackOptions}>
+      <SportsStack.Screen
+        name="SportsHome"
+        component={SportsScreen}
+        options={{ title: "İdmanlar", header: () => <TopBar logo right={<ThemeToggleButton />} /> }}
+      />
+      <SportsStack.Screen name="Football" component={FootballScreen} options={{ title: "Futbol" }} />
+    </SportsStack.Navigator>
+  );
+}
+
 function UserTabs() {
   const { unreadChatPeople, unreadCount } = useRealtime();
   return (
@@ -107,8 +160,8 @@ function UserTabs() {
       />
       <UserTab.Screen
         name="Sports"
-        component={SportsScreen}
-        options={{ ...tabOptions("football-outline", "football", "İdmanlar"), header: () => <TopBar logo right={<ThemeToggleButton />} /> }}
+        component={SportsTab}
+        options={{ ...tabOptions("football-outline", "football", "İdmanlar"), headerShown: false }}
       />
       <UserTab.Screen
         name="Chats"
@@ -180,17 +233,7 @@ export function RootNavigator() {
     };
   }, [c]);
 
-  const stackOptions = useMemo<NativeStackNavigationOptions>(
-    () => ({
-      headerShadowVisible: false,
-      headerStyle: { backgroundColor: c.bg },
-      headerTintColor: c.ink,
-      headerTitleStyle: { fontFamily: ff.displayBold, fontSize: 21, color: c.ink },
-      headerBackButtonDisplayMode: "minimal",
-      contentStyle: { backgroundColor: c.bg },
-    }),
-    [c],
-  );
+  const stackOptions = useStackOptions();
 
   if (status === "restoring") {
     return (
@@ -238,9 +281,9 @@ export function RootNavigator() {
         ) : (
           <>
             {mode === "admin" ? (
-              <Stack.Screen name="AdminTabs" component={AdminTabs} options={{ headerShown: false }} />
+              <Stack.Screen name="AdminTabs" component={AdminTabs} options={{ headerShown: false, title: "Admin panel" }} />
             ) : (
-              <Stack.Screen name="UserTabs" component={UserTabs} options={{ headerShown: false }} />
+              <Stack.Screen name="UserTabs" component={UserTabs} options={({ route }) => ({ headerShown: false, title: userTabsTitle(route) })} />
             )}
             <Stack.Screen name="TeamDetail" component={TeamDetailScreen} options={{ title: "Komanda" }} />
             <Stack.Screen name="LeagueTeam" component={LeagueTeamScreen} options={{ title: "Komanda" }} />
@@ -251,7 +294,6 @@ export function RootNavigator() {
             <Stack.Screen name="Faq" component={FaqScreen} options={{ title: "FAQ" }} />
             {mode === "user" ? (
               <>
-                <Stack.Screen name="Football" component={FootballScreen} options={{ title: "Futbol" }} />
                 <Stack.Screen name="LeagueDetail" component={LeagueDetailScreen} options={{ title: "Liqa" }} />
                 <Stack.Screen name="ChampionshipDetail" component={ChampionshipDetailScreen} options={{ title: "Çempionat" }} />
                 <Stack.Screen name="UserSearch" component={UserSearchScreen} options={{ title: "Oyunçu axtar" }} />

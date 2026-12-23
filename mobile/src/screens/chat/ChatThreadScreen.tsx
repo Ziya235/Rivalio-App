@@ -24,27 +24,19 @@ import { realtime } from "../../sockets/socket";
 import { ff, font, radius, spacing } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
 import type { ChatMessage, ConversationSummary, UserPresence } from "../../types/chat";
+import {
+  addPending,
+  applySendResult,
+  markFailed,
+  mergeMessages,
+  newClientId,
+  SEND_ACK_TIMEOUT_MS,
+  type SendMessageAck,
+} from "../../utils/chatMessages";
 import { formatChatDay, formatLastSeen, formatTime, fullName, isSameDay } from "../../utils/format";
 
 const PAGE_SIZE = 30;
 const MAX_LENGTH = 5000; // backend MAX_MESSAGE_LENGTH
-
-function newClientId() {
-  return `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-/** Newest-first merge with de-duplication by id and clientMessageId. */
-function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
-  const byClient = new Map<string, ChatMessage>();
-  incoming.forEach((m) => m.clientMessageId && byClient.set(m.clientMessageId, m));
-  const kept = current.filter((m) => !(m.pending && m.clientMessageId && byClient.has(m.clientMessageId)));
-  const seen = new Set(kept.map((m) => m.id));
-  const merged = [...kept, ...incoming.filter((m) => !seen.has(m.id))];
-  return merged.sort((a, b) => {
-    if (a.pending !== b.pending) return a.pending ? -1 : 1;
-    return b.id - a.id || Date.parse(b.createdAt) - Date.parse(a.createdAt);
-  });
-}
 
 export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThread">) {
   const user = useCurrentUser();
@@ -69,36 +61,6 @@ export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThr
 
   const other = conversation?.otherParticipant ?? null;
 
-  // Resolve the conversation (opening a direct one if we came from a friend).
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        let convId = route.params.conversationId ?? null;
-        let summary: ConversationSummary | null = null;
-        if (!convId && route.params.userId) {
-          summary = await chatApi.openDirect(route.params.userId);
-          convId = summary.id;
-        } else if (convId) {
-          const list = await chatApi.conversations();
-          summary = list.find((c) => c.id === convId) ?? null;
-        }
-        if (cancelled) return;
-        if (!convId) throw new Error("no conversation");
-        setConversation(summary);
-        setConversationId(convId);
-      } catch (err) {
-        if (!cancelled) {
-          setError(toApiError(err));
-          setLoading(false);
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [route.params.conversationId, route.params.userId]);
-
   const loadLatest = useCallback(async (convId: number) => {
     try {
       const page = await chatApi.messages(convId, { limit: PAGE_SIZE });
@@ -113,9 +75,43 @@ export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThr
     }
   }, []);
 
+  // Opening = resolve the conversation (a direct one is created from a friend),
+  // then load its latest page. Retry runs the whole thing again; an attempt
+  // superseded by a newer one is ignored, and the socket room is joined by the
+  // effect below only, so retries never add listeners or joins.
+  const openAttempt = useRef(0);
+  const openConversation = useCallback(async () => {
+    const attempt = ++openAttempt.current;
+    setLoading(true);
+    setError(null);
+    try {
+      let convId = route.params.conversationId ?? null;
+      let summary: ConversationSummary | null = null;
+      if (!convId && route.params.userId) {
+        summary = await chatApi.openDirect(route.params.userId);
+        convId = summary.id;
+      } else if (convId) {
+        const list = await chatApi.conversations();
+        summary = list.find((c) => c.id === convId) ?? null;
+      }
+      if (attempt !== openAttempt.current) return;
+      if (!convId) throw new Error("no conversation");
+      setConversation(summary);
+      setConversationId(convId);
+      await loadLatest(convId);
+    } catch (err) {
+      if (attempt !== openAttempt.current) return;
+      setError(toApiError(err));
+      setLoading(false);
+    }
+  }, [route.params.conversationId, route.params.userId, loadLatest]);
+
   useEffect(() => {
-    if (conversationId) void loadLatest(conversationId);
-  }, [conversationId, loadLatest]);
+    void openConversation();
+    return () => {
+      openAttempt.current += 1;
+    };
+  }, [openConversation]);
 
   // Join the socket room on open and after every reconnect (rooms are per socket);
   // refetch the latest page on reconnect so nothing sent while offline is missed.
@@ -164,10 +160,7 @@ export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThr
   });
 
   useSocketEvent("error_message", (payload) => {
-    if (!payload.clientMessageId) return;
-    setMessages((current) =>
-      current.map((m) => (m.clientMessageId === payload.clientMessageId ? { ...m, pending: false, failed: true } : m)),
-    );
+    if (payload.clientMessageId) setMessages((current) => markFailed(current, payload.clientMessageId!));
   });
 
   // Mark as read whenever the newest message is from the other person.
@@ -230,6 +223,7 @@ export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThr
   const send = (text = input, retryOf?: ChatMessage) => {
     const content = text.trim();
     if (!conversationId || !content) return;
+    if (retryOf?.pending) return; // already on its way
     const clientMessageId = retryOf?.clientMessageId ?? newClientId();
     const optimistic: ChatMessage = {
       id: -Date.now(),
@@ -243,11 +237,15 @@ export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThr
       readByOthers: false,
       pending: true,
     };
-    setMessages((current) => mergeMessages(current.filter((m) => m.clientMessageId !== clientMessageId), [optimistic]));
+    setMessages((current) => addPending(current, optimistic));
     if (!retryOf) setInput("");
     realtime.emit("typing_stop", { conversationId });
-    // socket.io buffers the emit while reconnecting; the server de-duplicates by clientMessageId.
-    realtime.emit("send_message", { conversationId, content, clientMessageId });
+    // Pending until the server confirms; no answer in time → "Göndərilmədi" with
+    // a retry. A retry reuses clientMessageId, so the server never stores it twice,
+    // and a late delivery replaces the failed bubble (by clientMessageId) on refetch.
+    void realtime
+      .emitWithAck<"send_message", SendMessageAck>("send_message", { conversationId, content, clientMessageId }, SEND_ACK_TIMEOUT_MS)
+      .then((ack) => setMessages((current) => applySendResult(current, clientMessageId, ack)));
   };
 
   const onChangeText = (value: string) => {
@@ -260,11 +258,12 @@ export function ChatThreadScreen({ route, navigation }: RootScreenProps<"ChatThr
 
   if (loading) return <LoadingView />;
   if (error && messages.length === 0) {
-    return <ErrorState error={error} message={error.kind === "forbidden" ? "Bu əməliyyat üçün dost olmalısınız" : undefined} onRetry={() => conversationId && void loadLatest(conversationId)} />;
+    return <ErrorState error={error} message={error.kind === "forbidden" ? "Bu əməliyyat üçün dost olmalısınız" : undefined} onRetry={() => void openConversation()} />;
   }
 
   return (
-    <Screen>
+    // This screen has its own "reconnecting" strip, shown without delay.
+    <Screen offlineBanner={false}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={headerHeight}>
         {!isConnected ? (
           <View style={styles.offline}>
@@ -340,9 +339,9 @@ function Bubble({ message, mine, onRetry }: { message: ChatMessage; mine: boolea
         style={[styles.bubble, mine ? styles.mine : styles.theirs, message.failed && styles.failed]}
         accessibilityLabel={`${mine ? "Siz" : fullName(message.sender)}: ${message.content}`}
       >
-        <Text style={[styles.bubbleText, mine && { color: c.onBrand }]}>{message.content}</Text>
+        <Text style={[styles.bubbleText, mine && !message.failed && { color: c.onBrand }]}>{message.content}</Text>
         <View style={styles.bubbleMeta}>
-          <Text style={[styles.bubbleTime, mine && styles.bubbleTimeMine]}>
+          <Text style={[styles.bubbleTime, mine && styles.bubbleTimeMine, message.failed && styles.failedText]}>
             {message.failed ? "Göndərilmədi · yenidən cəhd üçün toxunun" : formatTime(message.createdAt)}
           </Text>
           {mine && !message.failed ? (
@@ -369,6 +368,7 @@ const useStyles = makeStyles((c) => ({
   mine: { backgroundColor: c.brand, borderBottomRightRadius: 6 },
   theirs: { backgroundColor: c.cardMuted, borderBottomLeftRadius: 6 },
   failed: { backgroundColor: c.redSoft, borderColor: c.redBorder, borderWidth: 1 },
+  failedText: { color: c.red, fontFamily: ff.semibold },
   bubbleText: { fontSize: 14.5, fontFamily: ff.regular, color: c.ink, lineHeight: 20 },
   bubbleMeta: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-end", marginTop: 3 },
   bubbleTime: { fontSize: 10.5, fontFamily: ff.regular, color: c.textMuted },

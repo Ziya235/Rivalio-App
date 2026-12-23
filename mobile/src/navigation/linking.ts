@@ -1,5 +1,6 @@
 import * as Linking from "expo-linking";
 import type { LinkingOptions } from "@react-navigation/native";
+import { linkingConfig, type LinkMode } from "./linkingConfig";
 import type { RootStackParamList } from "./types";
 
 /**
@@ -16,8 +17,6 @@ import type { RootStackParamList } from "./types";
  *
  * Admins get the same URLs mapped onto their management screens.
  */
-
-const num = (value: string) => Number(value);
 
 // A link opened while signed out is kept and replayed after login.
 let pendingUrl: string | null = null;
@@ -40,13 +39,11 @@ async function initialUrl(): Promise<string | null> {
 
 const prefixes = [Linking.createURL("/"), "rivalio://"];
 
-export function buildLinking(mode: "guest" | "user" | "admin"): LinkingOptions<RootStackParamList> {
+export function buildLinking(mode: LinkMode): LinkingOptions<RootStackParamList> {
   if (mode === "guest") {
     return {
       prefixes,
-      config: {
-        screens: { Landing: "", GuestSports: "sports", About: "about-us", Faq: "faq", Login: "login", Register: "register" },
-      },
+      config: linkingConfig("guest"),
       async getInitialURL() {
         const url = await Linking.getInitialURL();
         if (url && !/\/\/(login|register|sports|about-us|faq)?\/?$/.test(url)) rememberPendingLink(url);
@@ -63,29 +60,9 @@ export function buildLinking(mode: "guest" | "user" | "admin"): LinkingOptions<R
     };
   }
 
-  const admin = mode === "admin";
   return {
     prefixes,
     getInitialURL: initialUrl,
-    config: {
-      screens: admin
-        ? {
-            AdminTabs: { screens: { Notifications: "notifications" } },
-            AdminLeagueDetail: { path: "league/:leagueId", parse: { leagueId: num } },
-            AdminChampionship: { path: "championship/:championshipId", parse: { championshipId: num } },
-            AdminMatch: { path: "match/:kind/:matchId", parse: { matchId: num } },
-            TeamDetail: { path: "team/:teamId", parse: { teamId: num } },
-          }
-        : {
-            UserTabs: { screens: { Home: "home", Sports: "sports", Chats: "chat", Notifications: "notifications" } },
-            Football: "sports/football",
-            LeagueDetail: { path: "league/:leagueId", parse: { leagueId: num } },
-            ChampionshipDetail: { path: "championship/:championshipId", parse: { championshipId: num } },
-            MatchDetail: { path: "match/:kind/:matchId", parse: { matchId: num } },
-            TeamDetail: { path: "team/:teamId", parse: { teamId: num } },
-            PlayerProfile: { path: "player/:playerId", parse: { playerId: num } },
-            ChatThread: { path: "chat/:conversationId", parse: { conversationId: num } },
-          },
-    },
+    config: linkingConfig(mode),
   };
 }

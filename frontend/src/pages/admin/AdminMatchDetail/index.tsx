@@ -8,6 +8,7 @@ import {
   addMatchEvent,
   deleteMatchEvent,
   fetchMatch,
+  fetchMatchRosters,
   updateMatch,
   updateMatchEvent,
 } from "../../../api/admin";
@@ -17,9 +18,11 @@ import { MATCH_CLOCK_MAX_MINUTES, computeMatchClock } from "../../../lib/matchCl
 import { isDrawnPlayoff } from "../../../lib/playoff";
 import type { TeamPlayer } from "../../../types/league";
 import type { Match, MatchEvent, MatchEventType, MatchStatus } from "../../../types/match";
+import type { MatchRosters as MatchRostersData } from "../../../types/roster";
+import { isEligibleEntry } from "../../../lib/rosterStatus";
 import { EVENT_MINUTE_MAX, EVENT_MINUTE_MIN, type EventModalKind, eventKindFromType } from "./constants";
 import { deleteEventPrompt, roundedEventMinute } from "./helpers";
-import { EventFormModal, MatchEventList, MatchScoreboard } from "./components";
+import { EventFormModal, MatchEventList, MatchRosters, MatchScoreboard } from "./components";
 import { buttonClass } from "../../../components/controls";
 import { SkeletonPage } from "../../../components/Skeleton";
 
@@ -31,6 +34,7 @@ export function AdminMatchDetailPage() {
   useMatchSection(match ? (match.leagueId ? "leagues" : "championships") : null);
   const [homePlayers, setHomePlayers] = useState<TeamPlayer[]>([]);
   const [awayPlayers, setAwayPlayers] = useState<TeamPlayer[]>([]);
+  const [rosters, setRosters] = useState<MatchRostersData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -75,12 +79,15 @@ export function AdminMatchDetailPage() {
         setMatch(data);
         setFetchedAt(Date.now());
         if (data.leagueId) {
-          const [home, away] = await Promise.all([
+          const [home, away, rosterData] = await Promise.all([
             fetchTeam(data.leagueId, data.homeTeamId),
             fetchTeam(data.leagueId, data.awayTeamId),
+            // Roster info is extra: the match page still works without it.
+            fetchMatchRosters(data.id).catch(() => null),
           ]);
           setHomePlayers(home.players);
           setAwayPlayers(away.players);
+          setRosters(rosterData);
         } else {
           const [home, away] = await Promise.all([
             fetchTeamDetail(data.homeTeamId),
@@ -155,6 +162,32 @@ export function AdminMatchDetailPage() {
     if (teamId === match.awayTeamId) return awayPlayers;
     return [];
   }, [match, teamId, homePlayers, awayPlayers]);
+
+  // Official league match: players without league approval cannot be picked.
+  // The backend refuses them too; players already on an edited event stay.
+  const blockedPlayerIds = useMemo(() => {
+    if (!rosters?.official) return undefined;
+    const eligible = new Set(
+      [...rosters.home.players, ...rosters.away.players]
+        .filter(isEligibleEntry)
+        .map((entry) => entry.playerId),
+    );
+    const kept = new Set(
+      editingEvent
+        ? [
+            editingEvent.playerId,
+            editingEvent.assistPlayerId,
+            editingEvent.playerInId,
+            editingEvent.playerOutId,
+          ]
+        : [],
+    );
+    return new Set(
+      [...homePlayers, ...awayPlayers]
+        .map((player) => player.id)
+        .filter((id) => !eligible.has(id) && !kept.has(id)),
+    );
+  }, [rosters, homePlayers, awayPlayers, editingEvent]);
 
   const resetEventForm = () => {
     const currentMinute = clock
@@ -540,6 +573,17 @@ export function AdminMatchDetailPage() {
         }}
       />
 
+      {rosters ? (
+        <MatchRosters
+          rosters={rosters}
+          onReviewed={() => {
+            fetchMatchRosters(match.id)
+              .then(setRosters)
+              .catch(() => undefined);
+          }}
+        />
+      ) : null}
+
       {eventKind ? (
         <EventFormModal
           open
@@ -560,6 +604,7 @@ export function AdminMatchDetailPage() {
           note={note}
           editing={Boolean(editingEvent)}
           players={playersForTeam}
+          blockedPlayerIds={blockedPlayerIds}
           onClose={() => setEventKind(null)}
           onSubmit={(formEvent) => void handleAddEvent(formEvent)}
           onMinute={setMinute}

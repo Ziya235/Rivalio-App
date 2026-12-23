@@ -40,6 +40,8 @@ export type ChatMessage = {
   deletedAt: string | null;
   sender: UserBrief | null;
   readByOthers: boolean;
+  /** Client-only: waiting for the server, or not confirmed (shown with a retry). */
+  status?: "pending" | "failed";
 };
 
 export type ConversationSummary = {

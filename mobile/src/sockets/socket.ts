@@ -8,6 +8,8 @@ import type { UserBrief } from "../types/common";
 export type ServerEvents = {
   notification_received: { notification: AppNotification; unreadCount: number };
   notifications_removed: { notificationIds: number[]; unreadCount: number };
+  /** An invite/request was answered somewhere (maybe another device): reload the list. */
+  notifications_changed: Record<string, never>;
   friend_request_received: unknown;
   friend_request_accepted: unknown;
   friend_request_resolved: { friendRequestId: number; status: "ACCEPTED" | "REJECTED" };
@@ -118,5 +120,20 @@ export const realtime = {
 
   emit<E extends keyof ClientEvents>(event: E, payload: ClientEvents[E]) {
     socket?.emit(event, payload);
+  },
+
+  /**
+   * Emits and waits for the server's acknowledgement. While offline socket.io
+   * buffers the packet and sends it after reconnecting; resolves `null` when no
+   * answer arrives within `timeoutMs` (the caller shows the message as failed).
+   */
+  emitWithAck<E extends keyof ClientEvents, R>(event: E, payload: ClientEvents[E], timeoutMs: number): Promise<R | null> {
+    const target = socket;
+    if (!target) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      target.timeout(timeoutMs).emit(event, payload, (error: Error | null, response: R) => {
+        resolve(error ? null : response);
+      });
+    });
   },
 };

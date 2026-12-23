@@ -1,5 +1,6 @@
 import { prisma } from "../config/db.js";
 import { addTeamToLeague } from "../utils/leagueMembership.js";
+import { ROSTER_TX_OPTIONS } from "../services/leagueRosterService.js";
 import { parsePositiveInt, teamSelect, userBriefSelect } from "../utils/helpers.js";
 import {
   MATCH_ERRORS,
@@ -438,7 +439,7 @@ export const respondTeamInvite = async (req, res) => {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      await addTeamToLeague(tx, invite.leagueId, invite.teamId);
+      await addTeamToLeague(tx, invite.leagueId, invite.teamId, req.user.id);
 
       return tx.leagueTeamInvite.update({
         where: { id: inviteId },
@@ -448,7 +449,7 @@ export const respondTeamInvite = async (req, res) => {
         },
         include: inviteInclude,
       });
-    });
+    }, ROSTER_TX_OPTIONS);
 
     await markNotificationsRead(req.user.id, "LEAGUE_INVITE", inviteId);
     await notifyLeagueInvite(invite.invitedById, req.user.id, invite.id);
@@ -764,7 +765,7 @@ export const respondJoinRequest = async (req, res) => {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      await addTeamToLeague(tx, request.leagueId, request.teamId);
+      await addTeamToLeague(tx, request.leagueId, request.teamId, req.user.id);
 
       return tx.leagueJoinRequest.update({
         where: { id: requestId },
@@ -774,7 +775,7 @@ export const respondJoinRequest = async (req, res) => {
         },
         include: joinInclude,
       });
-    });
+    }, ROSTER_TX_OPTIONS);
 
     await markNotificationsRead(req.user.id, "JOIN_REQUEST", requestId);
     await notifyJoinRequest(request.requestedById, req.user.id, request.id);

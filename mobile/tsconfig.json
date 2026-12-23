@@ -3,5 +3,6 @@
   "compilerOptions": {
     "strict": true,
     "customConditions": ["react-native", "react-native-legacy-deep-imports"]
-  }
+  },
+  "exclude": ["node_modules", "tests"]
 }

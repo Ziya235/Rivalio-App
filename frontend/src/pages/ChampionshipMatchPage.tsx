@@ -15,6 +15,8 @@ import {
 import type { Match, MatchEvent } from "../types/match";
 import { penaltyWinnerName } from "../lib/playoff";
 import { computeMatchClock } from "../lib/matchClock";
+import { LIVE_POLL_INTERVAL_MS, START_WATCH_INTERVAL_MS } from "../lib/matchStartWatch";
+import { useMatchStartWatch } from "../lib/useMatchStartWatch";
 import { SkeletonPage } from "../components/Skeleton";
 import { MATCH_STATUS_VARIANT } from "../lib/competitionStatus";
 import { SportIcon } from "../components/SportIcon";
@@ -133,13 +135,18 @@ export default function ChampionshipMatchPage() {
     void load();
   }, [load]);
 
+  // LIVE: refresh every 12s. SCHEDULED: only around kick-off, every 30s, so an
+  // open page notices when the admin starts the match (no socket event for it).
+  const awaitingKickoff = useMatchStartWatch(match);
+  const pollMs =
+    match?.status === "LIVE" ? LIVE_POLL_INTERVAL_MS : awaitingKickoff ? START_WATCH_INTERVAL_MS : null;
   useEffect(() => {
-    if (match?.status !== "LIVE") return;
+    if (pollMs == null) return;
     const timer = window.setInterval(() => {
       void load(true);
-    }, 12_000);
+    }, pollMs);
     return () => window.clearInterval(timer);
-  }, [load, match?.status]);
+  }, [load, pollMs]);
 
   useEffect(() => {
     if (match?.status !== "LIVE") {

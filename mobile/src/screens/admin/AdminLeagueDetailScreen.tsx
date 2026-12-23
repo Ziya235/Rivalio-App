@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { errorMessage } from "../../api/errors";
 import { adminLeaguesApi, leaguesApi } from "../../api/leagues";
 import { adminMatchesApi } from "../../api/matches";
+import { ActionMenuButton } from "../../components/ActionMenu";
 import { BottomSheet } from "../../components/BottomSheet";
 import { ChipBar } from "../../components/ChipBar";
 import { confirm, OptionCards } from "../../components/fields";
@@ -15,7 +16,7 @@ import { Button, InfoBox, Row, TeamCrest } from "../../components/ui";
 import { useSocketEvent } from "../../context/RealtimeContext";
 import { useToast } from "../../context/ToastContext";
 import { useNow, usePolling } from "../../hooks/timers";
-import { useQuery } from "../../hooks/useQuery";
+import { invalidateQueries, useQuery } from "../../hooks/useQuery";
 import { useReloadOnFocus } from "../../hooks/useReloadOnFocus";
 import type { RootScreenProps } from "../../navigation/types";
 import { cardShadow, display, ff, font, radius, spacing } from "../../theme";
@@ -66,9 +67,47 @@ export function AdminLeagueDetailScreen({ route, navigation }: RootScreenProps<"
     if (notification.type === "JOIN_REQUEST" || notification.type === "LEAGUE_INVITE") void reloadAll();
   });
 
+  const deleteLeague = useCallback(async () => {
+    const name = league.data?.name ?? "Liqa";
+    const ok = await confirm({
+      title: "Liqanı sil",
+      message: `${name} liqası bütün oyunları, nəticələri və dəvətləri ilə birlikdə həmişəlik silinəcək. Bu əməliyyatı geri qaytarmaq mümkün deyil.`,
+      confirmLabel: "Sil",
+      destructive: true,
+    });
+    if (!ok) return;
+    setBusy("delete");
+    try {
+      await adminLeaguesApi.remove(leagueId);
+      toast.success("Liqa silindi");
+      // Both the admin list and the players' league lists show it.
+      invalidateQueries("admin:leagues");
+      invalidateQueries("leagues:");
+      // This league is gone: drop its cached pages without refetching them.
+      invalidateQueries(`league:${leagueId}`, { reloadMounted: false });
+      invalidateQueries(`admin:league:${leagueId}:`, { reloadMounted: false });
+      if (navigation.canGoBack()) navigation.goBack();
+      else navigation.navigate("AdminTabs", { screen: "AdminLeagues" });
+    } catch (err) {
+      toast.error(errorMessage(err, "Liqa silinmədi"));
+      setBusy(null);
+    }
+  }, [league.data?.name, leagueId, navigation, toast]);
+
   useEffect(() => {
-    if (league.data) navigation.setOptions({ title: league.data.name });
-  }, [navigation, league.data]);
+    if (!league.data) return;
+    navigation.setOptions({
+      title: league.data.name,
+      headerRight: () => (
+        <ActionMenuButton
+          title={league.data!.name}
+          label="Liqa əməliyyatları"
+          disabled={busy === "delete"}
+          items={[{ label: "Liqanı sil", destructive: true, onPress: () => void deleteLeague() }]}
+        />
+      ),
+    });
+  }, [navigation, league.data, busy, deleteLeague]);
 
   const matchList = matches.data ?? [];
   const hasLive = matchList.some((m) => m.status === "LIVE");

@@ -1,30 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ChevronRight, Users } from "lucide-react";
+import { ChevronRight, History, UserMinus, Users } from "lucide-react";
 import { AdminPageShell } from "../../components/admin/AdminLayout";
 import { fetchTeam } from "../../api/leagues";
+import { fetchTeamRoster } from "../../api/admin";
 import { mediaUrl } from "../../api/base";
-import type { TeamDetail, TeamPlayer } from "../../types/league";
-import { EmptyState } from "../../components/ui";
+import type { TeamDetail } from "../../types/league";
+import type { RosterEntry, TeamRosterWithHistory } from "../../types/roster";
+import { Badge, EmptyState } from "../../components/ui";
 import { SkeletonPage } from "../../components/Skeleton";
-
-function PlayerAvatar({ player }: { player: TeamPlayer }) {
-  const name = `${player.firstName} ${player.lastName}`.trim();
-  if (player.photo) {
-    return (
-      <img
-        src={mediaUrl(player.photo)}
-        alt=""
-        className="h-9 w-9 rounded-full object-cover"
-      />
-    );
-  }
-  return (
-    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-xs font-bold text-secondary">
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
+import {
+  RosterEntryModal,
+  RosterHistory,
+  RosterList,
+} from "../../components/admin/roster";
+import { formatRosterDate } from "../../lib/rosterStatus";
 
 export function AdminTeamPage() {
   const { leagueId: leagueIdParam, teamId: teamIdParam } = useParams();
@@ -32,6 +22,8 @@ export function AdminTeamPage() {
   const teamId = Number(teamIdParam);
 
   const [team, setTeam] = useState<TeamDetail | null>(null);
+  const [roster, setRoster] = useState<TeamRosterWithHistory | null>(null);
+  const [selected, setSelected] = useState<RosterEntry | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,8 +41,12 @@ export function AdminTeamPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchTeam(leagueId, teamId);
+      const [data, rosterData] = await Promise.all([
+        fetchTeam(leagueId, teamId),
+        fetchTeamRoster(leagueId, teamId),
+      ]);
       setTeam(data);
+      setRoster(rosterData);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Komanda yüklənmədi");
       setTeam(null);
@@ -63,6 +59,14 @@ export function AdminTeamPage() {
     void load();
   }, [load]);
 
+  const stats = useMemo(
+    () =>
+      new Map(
+        (team?.players ?? []).map((p) => [p.id, { goals: p.goals ?? 0, assists: p.assists ?? 0 }]),
+      ),
+    [team],
+  );
+
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl">
@@ -71,7 +75,7 @@ export function AdminTeamPage() {
     );
   }
 
-  if (error || !team) {
+  if (error || !team || !roster) {
     return (
       <div className="py-16 text-center">
         <p className="mb-4 text-sm text-danger">
@@ -124,53 +128,72 @@ export function AdminTeamPage() {
         <div>
           <p className="text-lg font-bold text-primary">{team.name}</p>
           <p className="text-sm text-secondary">
-            {team.players.length} oyunçu
+            {roster.counts.total} oyunçu
             {team.shortName ? ` · ${team.shortName}` : ""}
+            {` · Liqaya qoşulub ${formatRosterDate(roster.joinedAt)}`}
           </p>
         </div>
       </div>
 
-      <div className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
-        <div className="flex items-center gap-2 border-b border-default px-4 py-3">
+      {roster.counts.pending > 0 ? (
+        <p className="mb-4 rounded-md border border-warning/40 bg-warning-muted px-4 py-3 text-sm text-warning">
+          {roster.counts.pending} oyunçu təsdiq gözləyir. Təsdiqlənənə qədər rəsmi liqa oyunlarında
+          iştirak edə bilməz. Oyunçunun üzərinə klikləyib qərar ver.
+        </p>
+      ) : null}
+
+      <section className="mb-6 overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
+        <div className="flex flex-wrap items-center gap-2 border-b border-default px-4 py-3">
           <Users className="h-4 w-4 text-brand" />
-          <h2 className="font-display text-xl font-bold text-primary">Oyunçular</h2>
+          <h2 className="font-display text-xl font-bold text-primary">Liqa heyəti</h2>
+          <span className="ml-auto flex flex-wrap gap-1">
+            <Badge variant="success">{roster.counts.approved} təsdiqli</Badge>
+            {roster.counts.pending > 0 ? (
+              <Badge variant="warning">{roster.counts.pending} gözləmədə</Badge>
+            ) : null}
+            {roster.counts.rejected > 0 ? (
+              <Badge variant="danger">{roster.counts.rejected} rədd edilib</Badge>
+            ) : null}
+          </span>
         </div>
-        {team.players.length === 0 ? (
+        {roster.players.length === 0 ? (
           <EmptyState icon={<Users />} title="Hələ oyunçu yoxdur" text="Kapitan oyunçuları dəvət edəndən sonra heyət burada görünəcək." />
         ) : (
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th className="lead">Oyunçu</th>
-                  <th className="num">Qol</th>
-                  <th className="num">Asist</th>
-                </tr>
-              </thead>
-              <tbody>
-                {team.players.map((player) => (
-                  <tr key={player.id}>
-                    <td className="lead">
-                      <div className="flex items-center gap-3">
-                        <PlayerAvatar player={player} />
-                        <span className="font-semibold text-primary">
-                          {player.firstName} {player.lastName}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="num font-semibold text-primary">
-                      {player.goals ?? 0}
-                    </td>
-                    <td className="num font-semibold text-primary">
-                      {player.assists ?? 0}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RosterList entries={roster.players} stats={stats} onSelect={setSelected} />
         )}
-      </div>
+      </section>
+
+      <section className="mb-6 overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
+        <div className="flex items-center gap-2 border-b border-default px-4 py-3">
+          <UserMinus className="h-4 w-4 text-brand" />
+          <h2 className="font-display text-xl font-bold text-primary">Çıxarılan oyunçular</h2>
+        </div>
+        <RosterList
+          entries={roster.removed}
+          removed
+          onSelect={setSelected}
+          empty="Liqaya qoşulandan sonra heç kim çıxarılmayıb"
+        />
+      </section>
+
+      <section className="overflow-clip rounded-lg border border-default bg-surface-1 shadow-card">
+        <div className="flex items-center gap-2 border-b border-default px-4 py-3">
+          <History className="h-4 w-4 text-brand" />
+          <h2 className="font-display text-xl font-bold text-primary">Heyət tarixçəsi</h2>
+        </div>
+        <RosterHistory history={roster.history} />
+      </section>
+
+      <RosterEntryModal
+        leagueId={leagueId}
+        entry={selected}
+        onClose={() => setSelected(null)}
+        onReviewed={() => {
+          fetchTeamRoster(leagueId, teamId)
+            .then(setRoster)
+            .catch(() => void load());
+        }}
+      />
     </AdminPageShell>
   );
 }

@@ -3,10 +3,11 @@ import type { MatchStatus } from "../../../types/match";
 export type { RoundStatus } from "../../../lib/leagueRounds";
 export { ROUND_STATUS_LABEL } from "../../../lib/leagueRounds";
 
-export type TabId = "standings" | "matches" | "goals" | "assists" | "ga";
+export type TabId = "standings" | "rosters" | "matches" | "goals" | "assists" | "ga";
 
 export const TABS: { id: TabId; label: string }[] = [
   { id: "standings", label: "Cədvəl" },
+  { id: "rosters", label: "Heyətlər" },
   { id: "matches", label: "Oyunlar" },
   { id: "goals", label: "Bombardirlər" },
   { id: "assists", label: "Asistlər" },

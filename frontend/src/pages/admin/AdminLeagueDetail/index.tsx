@@ -62,6 +62,7 @@ import {
 import {
   FinishLeagueModal,
   LeagueMatches,
+  LeagueRosters,
   LeagueStandings,
   PlayerStatTable,
 } from "./components";
@@ -677,6 +678,8 @@ export function AdminLeagueDetailPage() {
           }}
         />
       ) : null}
+
+      {activeTab === "rosters" ? <LeagueRosters leagueId={leagueId} /> : null}
 
       {activeTab === "matches" ? (
         <LeagueMatches

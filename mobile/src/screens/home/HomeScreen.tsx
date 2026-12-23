@@ -25,6 +25,13 @@ const QUICK_LINKS: QuickLink[] = [
 /** Signed-in home: greeting with personal stats, shortcuts into the football hub, sports. */
 export function HomeScreen() {
   const navigation = useNavigation();
+  // The football hub lives in the "İdmanlar" tab (tab bar stays visible); the
+  // sports list stays under it so back returns there.
+  const openFootball = (section?: FootballSection) =>
+    navigation.navigate("UserTabs", {
+      screen: "Sports",
+      params: { screen: "Football", params: section ? { section } : undefined, initial: false },
+    });
   const user = useCurrentUser();
   const { teams, captainTeams } = useMyTeams();
   const { c } = useTheme();
@@ -52,7 +59,7 @@ export function HomeScreen() {
         {QUICK_LINKS.map((link) => (
           <Pressable
             key={link.label}
-            onPress={() => navigation.navigate("Football", { section: link.section })}
+            onPress={() => openFootball(link.section)}
             accessibilityRole="button"
             accessibilityLabel={link.label}
             style={({ pressed }) => [styles.quick, pressed && { opacity: 0.85 }]}
@@ -68,7 +75,7 @@ export function HomeScreen() {
       <SectionHead eyebrow="İdmanlar" title="İdman növünü seç" />
       <View style={{ gap: spacing.md }}>
         {SPORTS.slice(0, 2).map((sport) => (
-          <SportCard key={sport.id} sport={sport} onPress={() => navigation.navigate("Football")} />
+          <SportCard key={sport.id} sport={sport} onPress={() => openFootball()} />
         ))}
         <Pressable onPress={() => navigation.navigate("UserTabs", { screen: "Sports" })} accessibilityRole="link" style={styles.more}>
           <Text style={styles.moreText}>Bütün idman növləri</Text>
