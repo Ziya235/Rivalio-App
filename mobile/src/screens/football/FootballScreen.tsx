@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { errorMessage } from "../../api/errors";
 import { challengesApi, playerSearchApi } from "../../api/social";
 import { ChipBar } from "../../components/ChipBar";
+import { confirm } from "../../components/fields";
 import { Screen, useRefreshTint } from "../../components/Screen";
 import { EmptyState, ErrorState, SkeletonList } from "../../components/states";
 import { Button, Card, Muted, Pill, Row, SectionTitle, TeamCrest } from "../../components/ui";
@@ -13,7 +14,7 @@ import { useSocketEvent } from "../../context/RealtimeContext";
 import { useToast } from "../../context/ToastContext";
 import { MY_TEAMS_KEY, useMyTeams } from "../../hooks/useMyTeams";
 import { invalidateQueries, useQuery } from "../../hooks/useQuery";
-import type { FootballSection, RootScreenProps } from "../../navigation/types";
+import type { FootballSection, SportsScreenProps } from "../../navigation/types";
 import { ff, spacing } from "../../theme";
 import { makeStyles, useTheme } from "../../theme/ThemeContext";
 import type { Challenge, PlayerSearch } from "../../types/social";
@@ -24,16 +25,16 @@ import { ChallengeCard, PlayerSearchCard } from "./SocialCards";
 
 const TABS: { key: FootballSection; label: string }[] = [
   { key: "teams", label: "Komanda profilim" },
-  { key: "players", label: "Oyunçu axtarışı" },
-  { key: "challenges", label: "Oyun təklifləri" },
   { key: "leagues", label: "Liqalar" },
   { key: "championships", label: "Çempionatlar" },
+  { key: "players", label: "Oyunçu axtarışı" },
+  { key: "challenges", label: "Oyun təklifləri" },
 ];
 
 type Section<T> = { title: string; empty: string; items: T[] };
 
 /** Web /sports/football: team, player search, match offers, leagues and championships. */
-export function FootballScreen({ route }: RootScreenProps<"Football">) {
+export function FootballScreen({ route }: SportsScreenProps<"Football">) {
   const navigation = useNavigation();
   const user = useCurrentUser();
   const toast = useToast();
@@ -75,6 +76,20 @@ export function FootballScreen({ route }: RootScreenProps<"Football">) {
       }
     },
     [toast],
+  );
+
+  // Same wording and effect as the web ("Elanı sil" → DELETE, then reload the list).
+  const deleteListing = useCallback(
+    async (remove: () => Promise<unknown>, reload: () => Promise<void>) => {
+      const ok = await confirm({
+        title: "Elan silinsin?",
+        message: "Gözləyən sorğular ləğv olunacaq.",
+        confirmLabel: "Sil",
+        destructive: true,
+      });
+      if (ok) await run(remove, "Elan silindi", reload);
+    },
+    [run],
   );
 
   const respond = useCallback(
@@ -204,6 +219,7 @@ export function FootballScreen({ route }: RootScreenProps<"Football">) {
                 }
                 onCancelRequest={(id) => void run(() => challengesApi.cancelRequest(id), "Sorğu ləğv edildi", challenges.reload)}
                 onRespond={(id, action) => void respond("challenge", id, action)}
+                onDelete={(id) => void deleteListing(() => challengesApi.remove(id), challenges.reload)}
               />
             );
           }
@@ -217,6 +233,7 @@ export function FootballScreen({ route }: RootScreenProps<"Football">) {
               onJoin={(id) => void run(() => playerSearchApi.join(id), "Sorğu göndərildi", searches.reload)}
               onCancelRequest={(id) => void run(() => playerSearchApi.cancelRequest(id), "Sorğu ləğv edildi", searches.reload)}
               onRespond={(id, action) => void respond("search", id, action)}
+              onDelete={(id) => void deleteListing(() => playerSearchApi.remove(id), searches.reload)}
             />
           );
         }}

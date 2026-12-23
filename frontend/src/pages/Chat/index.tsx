@@ -62,6 +62,7 @@ export default function ChatPage() {
             onScrollToBottom={() => chat.scrollToBottom()}
             onInputChange={chat.handleInputChange}
             onSend={chat.handleSend}
+            onRetry={chat.retryMessage}
           />
         ) : (
           <div

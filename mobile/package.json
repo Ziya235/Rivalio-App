@@ -40,7 +40,8 @@
     "typecheck": "tsc --noEmit",
     "doctor": "npx expo-doctor",
     "run:android": "expo run:android",
-    "run:ios": "expo run:ios"
+    "run:ios": "expo run:ios",
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/**/*.test.ts\""
   },
   "private": true
 }

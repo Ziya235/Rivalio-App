@@ -8,27 +8,52 @@ type Entry = { data: unknown; at: number };
 // shared so two components asking for the same key make one HTTP call.
 const cache = new Map<string, Entry>();
 const inflight = new Map<string, Promise<unknown>>();
+// Mounted queries by key, so a change made on one screen refreshes the others
+// (e.g. the Home tab, which stays mounted under the stack).
+const mounted = new Map<string, Set<() => void>>();
 
 export function clearQueryCache() {
   cache.clear();
   inflight.clear();
 }
 
-export function invalidateQueries(prefix: string) {
+/**
+ * Drops cached data for every key starting with `prefix` and reloads the
+ * mounted queries among them in the background. Identical keys share one
+ * request, so several screens showing the same data cost a single call.
+ * Pass `reloadMounted: false` for data that no longer exists (a deleted entity).
+ */
+export function invalidateQueries(prefix: string, { reloadMounted = true }: { reloadMounted?: boolean } = {}) {
   for (const key of cache.keys()) {
     if (key.startsWith(prefix)) cache.delete(key);
   }
+  // A request started before the change may carry the old data: don't join it.
+  for (const key of inflight.keys()) {
+    if (key.startsWith(prefix)) inflight.delete(key);
+  }
+  if (!reloadMounted) return;
+  for (const [key, reloaders] of mounted) {
+    if (key.startsWith(prefix)) reloaders.forEach((reload) => reload());
+  }
+}
+
+/** Background-reloads every query currently on screen (the offline banner's retry). */
+export function reloadMountedQueries() {
+  invalidateQueries("");
 }
 
 function run<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
   const existing = inflight.get(key);
   if (existing) return existing as Promise<T>;
-  const promise = fetcher()
+  const promise: Promise<T> = fetcher()
     .then((data) => {
-      cache.set(key, { data, at: Date.now() });
+      // Skip caching a response that an invalidation has superseded.
+      if (inflight.get(key) === promise) cache.set(key, { data, at: Date.now() });
       return data;
     })
-    .finally(() => inflight.delete(key));
+    .finally(() => {
+      if (inflight.get(key) === promise) inflight.delete(key);
+    });
   inflight.set(key, promise);
   return promise;
 }
@@ -93,6 +118,18 @@ export function useQuery<T>(key: string | null, fetcher: () => Promise<T>): Quer
     setLoading(hit === undefined);
     setError(null);
     void execute(hit ? "silent" : "initial");
+  }, [key, execute]);
+
+  useEffect(() => {
+    if (!key) return;
+    const reloadSilently = () => void execute("silent");
+    const set = mounted.get(key) ?? new Set();
+    set.add(reloadSilently);
+    mounted.set(key, set);
+    return () => {
+      set.delete(reloadSilently);
+      if (set.size === 0) mounted.delete(key);
+    };
   }, [key, execute]);
 
   const refresh = useCallback(() => execute("refresh"), [execute]);

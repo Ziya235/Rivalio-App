@@ -19,6 +19,10 @@ export const challengesApi = {
   create(payload: CreateChallengePayload) {
     return api.post<Challenge>("/api/challenges", payload);
   },
+  /** Host captain closes the listing (DELETE marks it CANCELLED; pending requests are cancelled). */
+  remove(challengeId: number) {
+    return api.delete<Challenge>(`/api/challenges/${challengeId}`);
+  },
   request(challengeId: number, teamId: number) {
     return api.post<unknown>(`/api/challenges/${challengeId}/requests`, { teamId });
   },
@@ -40,6 +44,10 @@ export const playerSearchApi = {
   },
   create(payload: CreatePlayerSearchPayload) {
     return api.post<PlayerSearch>("/api/player-searches", payload);
+  },
+  /** Host captain closes the listing (DELETE marks it CANCELLED; pending requests are cancelled). */
+  remove(searchId: number) {
+    return api.delete<PlayerSearch>(`/api/player-searches/${searchId}`);
   },
   join(searchId: number) {
     return api.post<unknown>(`/api/player-searches/${searchId}/requests`, {});

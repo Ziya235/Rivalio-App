@@ -147,6 +147,17 @@ export function SocketProvider({ children }: { children: ReactNode }) {
         if (cancelled || !mountedRef.current) return;
         setIsConnected(true);
         unsubscribers = [
+          // socket.io reconnects on its own; keep isConnected accurate so pages
+          // can rejoin their rooms, and resync what may have been missed.
+          subscribeSocketEvent("disconnect", () => {
+            if (mountedRef.current) setIsConnected(false);
+          }),
+          subscribeSocketEvent("connect", () => {
+            if (!mountedRef.current) return;
+            setIsConnected(true);
+            void refreshNotifications().catch(() => undefined);
+            void refreshChatUnread().catch(() => undefined);
+          }),
           subscribeSocketEvent("notification_received", (payload: {
             notification: AppNotification;
             unreadCount: number;

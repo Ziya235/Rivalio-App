@@ -43,6 +43,10 @@ export const adminLeaguesApi = {
   start(leagueId: number, matchFormat: MatchFormat) {
     return api.post<League>(`/api/leagues/${leagueId}/start`, { matchFormat });
   },
+  /** Deletes the league with its matches, results and invites (cannot be undone). */
+  remove(leagueId: number) {
+    return api.delete<void>(`/api/leagues/${leagueId}`);
+  },
   finish(leagueId: number) {
     return api.post<League>(`/api/leagues/${leagueId}/finish`, {});
   },

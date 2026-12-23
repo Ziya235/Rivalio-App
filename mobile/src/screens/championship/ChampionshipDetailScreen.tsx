@@ -85,7 +85,7 @@ export function ChampionshipDetailScreen({ route, navigation }: RootScreenProps<
         ) : activeTab === "playoff" ? (
           <PlayoffView championship={championship} matches={matchList} renderMatch={renderMatch} />
         ) : stats.data ? (
-          <StatsView players={stats.data.players} />
+          <StatsView players={stats.data.players} onPressPlayer={(playerId) => navigation.navigate("PlayerProfile", { playerId })} />
         ) : (
           <LoadingView />
         )}

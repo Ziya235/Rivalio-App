@@ -20,14 +20,22 @@ import {
   joinConversation,
   leaveConversation,
   markMessagesReadSocket,
-  sendChatMessage,
+  sendChatMessageWithAck,
   subscribeSocketEvent,
 } from "../../services/socket";
+import {
+  applySendResult,
+  markFailed,
+  mergeLatestPage,
+  SEND_ACK_TIMEOUT_MS,
+  upsertMessage,
+  type SendMessageAck,
+} from "../../lib/chatMessages";
 import { buildFriendChatItems, displayName } from "./helpers";
 
 export function useChat() {
   const { user, isLoading: authLoading } = useAuth();
-  const { onlineUsers, lastSeenMap } = useSocket();
+  const { onlineUsers, lastSeenMap, isConnected } = useSocket();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [friends, setFriends] = useState<FriendListItem[]>([]);
@@ -104,7 +112,13 @@ export function useChat() {
         });
 
         setMessages((current) => {
-          if (isInitial) return page.messages;
+          // Keeps unsent (pending/failed) messages of this conversation visible.
+          if (isInitial) {
+            return mergeLatestPage(
+              current.filter((message) => message.conversationId === conversationId),
+              page.messages,
+            );
+          }
           const merged = [...page.messages, ...current];
           const seen = new Set<number>();
           return merged.filter((message) => {
@@ -275,24 +289,7 @@ export function useChat() {
           return;
         }
 
-        setMessages((current) => {
-          if (current.some((message) => message.id === incoming.id)) {
-            return current;
-          }
-          if (
-            incoming.clientMessageId &&
-            current.some(
-              (message) => message.clientMessageId === incoming.clientMessageId,
-            )
-          ) {
-            return current.map((message) =>
-              message.clientMessageId === incoming.clientMessageId
-                ? incoming
-                : message,
-            );
-          }
-          return [...current, incoming];
-        });
+        setMessages((current) => upsertMessage(current, incoming));
 
         setConversations((current) =>
           current.map((conversation) =>
@@ -361,9 +358,38 @@ export function useChat() {
 
     return () => {
       unsubscribers.forEach((unsub) => unsub());
-      leaveConversation(activeConversationId);
     };
-  }, [activeConversationId, user, scrollToBottom]);
+    // isConnected: the socket may not exist yet on the first run; subscribe once it does.
+  }, [activeConversationId, user, scrollToBottom, isConnected]);
+
+  useEffect(() => {
+    if (!activeConversationId) return;
+    return () => leaveConversation(activeConversationId);
+  }, [activeConversationId]);
+
+  // Rooms belong to a socket connection: after a reconnect, rejoin the open
+  // conversation and fetch what arrived (or what we sent) while offline.
+  const wasConnectedRef = useRef(isConnected);
+  useEffect(() => {
+    const reconnected = isConnected && !wasConnectedRef.current;
+    wasConnectedRef.current = isConnected;
+    if (!reconnected || !activeConversationId) return;
+    const conversationId = activeConversationId;
+    joinConversation(conversationId);
+    fetchMessages(conversationId, { limit: 30 })
+      .then((page) => {
+        if (activeConversationIdRef.current !== conversationId) return;
+        setMessages((current) => mergeLatestPage(current, page.messages));
+      })
+      .catch(() => undefined);
+  }, [isConnected, activeConversationId]);
+
+  useEffect(() => {
+    return subscribeSocketEvent("error_message", (payload: { clientMessageId?: string }) => {
+      const clientMessageId = payload?.clientMessageId;
+      if (clientMessageId) setMessages((current) => markFailed(current, clientMessageId));
+    });
+  }, [isConnected]);
 
   useEffect(() => {
     if (!otherUserId) return;
@@ -397,6 +423,38 @@ export function useChat() {
     }
   }, [activeConversationId, messages, user]);
 
+  // Pending until the server acknowledges; no answer in time → "failed" with a
+  // retry. A retry reuses clientMessageId, so the server never stores it twice.
+  const deliver = (message: ChatMessage) => {
+    const clientMessageId = message.clientMessageId;
+    if (!clientMessageId) return;
+    void sendChatMessageWithAck<SendMessageAck>(
+      {
+        conversationId: message.conversationId,
+        content: message.content,
+        clientMessageId,
+      },
+      SEND_ACK_TIMEOUT_MS,
+    ).then((ack) => {
+      pendingClientIds.current.delete(clientMessageId);
+      setMessages((current) => applySendResult(current, clientMessageId, ack));
+    });
+  };
+
+  const retryMessage = (clientMessageId: string) => {
+    const failed = messages.find(
+      (message) => message.clientMessageId === clientMessageId && message.status === "failed",
+    );
+    if (!failed || pendingClientIds.current.has(clientMessageId)) return;
+    pendingClientIds.current.add(clientMessageId);
+    setMessages((current) =>
+      current.map((message) =>
+        message.clientMessageId === clientMessageId ? { ...message, status: "pending" } : message,
+      ),
+    );
+    deliver(failed);
+  };
+
   const handleSend = () => {
     if (!activeConversationId || !user) return;
     const trimmed = messageInput.trim();
@@ -422,16 +480,13 @@ export function useChat() {
         image: user.image,
       },
       readByOthers: false,
+      status: "pending",
     };
 
     setMessages((current) => [...current, optimistic]);
     setMessageInput("");
     emitTypingStop(activeConversationId);
-    sendChatMessage({
-      conversationId: activeConversationId,
-      content: trimmed,
-      clientMessageId,
-    });
+    deliver(optimistic);
     requestAnimationFrame(() => scrollToBottom());
   };
 
@@ -489,6 +544,7 @@ export function useChat() {
     messagesEndRef,
     openChatWithFriend,
     handleSend,
+    retryMessage,
     handleInputChange,
     handleLoadOlder,
     handleMessagesScroll,

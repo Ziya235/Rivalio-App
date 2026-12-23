@@ -5,16 +5,19 @@ import { ScrollScreen } from "../../components/Screen";
 import { ErrorState, LoadingView } from "../../components/states";
 import { InfoBox, SectionTitle } from "../../components/ui";
 import { useNow, usePolling } from "../../hooks/timers";
+import { useMatchStartWatch } from "../../hooks/useMatchStartWatch";
 import { useQuery } from "../../hooks/useQuery";
 import type { RootScreenProps } from "../../navigation/types";
 import { spacing } from "../../theme";
 import { computeMatchClock, serverOffset } from "../../utils/matchClock";
+import { LIVE_POLL_INTERVAL_MS, START_WATCH_INTERVAL_MS } from "../../utils/matchStartWatch";
 import { pickedWinnerName } from "../../utils/winner";
 import { EventsTimeline, MatchScoreboard } from "./MatchParts";
 
 /**
  * Read-only match view. Updates while LIVE come from polling (12s, like the web):
- * the backend emits no socket events for matches. The clock ticks locally and is
+ * the backend emits no socket events for matches. Around kick-off a SCHEDULED
+ * match is re-checked every 30s so the page notices when the admin starts it. The clock ticks locally and is
  * aligned to the server clock using `serverNow`.
  */
 export function MatchDetailScreen({ route, navigation }: RootScreenProps<"MatchDetail">) {
@@ -28,7 +31,8 @@ export function MatchDetailScreen({ route, navigation }: RootScreenProps<"MatchD
   const match = query.data;
   const live = match?.status === "LIVE";
   const nowMs = useNow(live);
-  usePolling(() => void query.reload(), live);
+  const awaitingKickoff = useMatchStartWatch(match);
+  usePolling(() => void query.reload(), live || awaitingKickoff, live ? LIVE_POLL_INTERVAL_MS : START_WATCH_INTERVAL_MS);
 
   useEffect(() => {
     if (match) navigation.setOptions({ title: `${match.homeTeam.name} – ${match.awayTeam.name}` });

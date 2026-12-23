@@ -25,7 +25,18 @@ const canEmitTyping = (key, intervalMs = 1500) => {
   return true;
 };
 
-export const registerSocketHandlers = (io, socket) => {
+/** Calls a socket.io acknowledgement if the client asked for one. */
+const reply = (ack, payload) => {
+  if (typeof ack === "function") ack(payload);
+};
+
+const defaultServices = { sendMessage };
+
+/**
+ * `services` exists for tests; production always uses the real conversation service.
+ * Every handler tolerates a missing payload: a malformed event must not reject.
+ */
+export const registerSocketHandlers = (io, socket, services = defaultServices) => {
   const userId = socket.userId;
 
   // Admins keep the socket for notifications, but never chat.
@@ -37,17 +48,18 @@ export const registerSocketHandlers = (io, socket) => {
       "typing_start",
       "typing_stop",
     ]) {
-      socket.on(event, (payload) => {
+      socket.on(event, (payload, ack) => {
         socket.emit("error_message", {
           message: ADMIN_FORBIDDEN_MESSAGE,
           clientMessageId: payload?.clientMessageId,
         });
+        reply(ack, { ok: false, error: ADMIN_FORBIDDEN_MESSAGE, status: 403 });
       });
     }
     return;
   }
 
-  socket.on("join_conversation", async ({ conversationId }) => {
+  socket.on("join_conversation", async ({ conversationId } = {}, ack) => {
     try {
       const convId = Number(conversationId);
       await assertParticipant(convId, userId);
@@ -55,37 +67,46 @@ export const registerSocketHandlers = (io, socket) => {
 
       socket.join(`conversation:${convId}`);
       trackConversationViewer(userId, convId, true);
+      reply(ack, { ok: true });
     } catch (error) {
-      socket.emit("error_message", {
-        message: error.message || "Failed to join conversation",
-      });
+      const message = error.message || "Failed to join conversation";
+      socket.emit("error_message", { message });
+      reply(ack, { ok: false, error: message, status: error.status ?? 500 });
     }
   });
 
-  socket.on("leave_conversation", ({ conversationId }) => {
+  socket.on("leave_conversation", ({ conversationId } = {}) => {
     const convId = Number(conversationId);
     socket.leave(`conversation:${convId}`);
     trackConversationViewer(userId, convId, false);
   });
 
-  socket.on("send_message", async ({ conversationId, content, clientMessageId }) => {
+  // The ack carries the stored message, so the sender learns the outcome even
+  // when it is not in the conversation room. A retry reuses clientMessageId and
+  // gets the already stored row back instead of a duplicate.
+  socket.on("send_message", async ({ conversationId, content, clientMessageId } = {}, ack) => {
     try {
-      const message = await sendMessage(userId, {
+      const message = await services.sendMessage(userId, {
         conversationId,
         content,
         clientMessageId,
       });
 
       emitToConversation(Number(conversationId), "new_message", { message });
+      reply(ack, { ok: true, message });
     } catch (error) {
-      socket.emit("error_message", {
-        message: error.message || "Failed to send message",
+      const message = error.message || "Failed to send message";
+      socket.emit("error_message", { message, clientMessageId });
+      reply(ack, {
+        ok: false,
+        error: message,
+        status: error.status ?? 500,
         clientMessageId,
       });
     }
   });
 
-  socket.on("mark_messages_read", async ({ conversationId, upToMessageId }) => {
+  socket.on("mark_messages_read", async ({ conversationId, upToMessageId } = {}) => {
     try {
       const result = await markMessagesRead(
         userId,
@@ -106,7 +127,7 @@ export const registerSocketHandlers = (io, socket) => {
     }
   });
 
-  socket.on("typing_start", async ({ conversationId }) => {
+  socket.on("typing_start", async ({ conversationId } = {}) => {
     const convId = Number(conversationId);
     const key = `${userId}:${convId}:start`;
     if (!canEmitTyping(key)) return;
@@ -129,7 +150,7 @@ export const registerSocketHandlers = (io, socket) => {
     }
   });
 
-  socket.on("typing_stop", async ({ conversationId }) => {
+  socket.on("typing_stop", async ({ conversationId } = {}) => {
     const convId = Number(conversationId);
     const key = `${userId}:${convId}:stop`;
     if (!canEmitTyping(key, 500)) return;

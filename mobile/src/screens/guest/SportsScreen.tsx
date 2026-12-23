@@ -23,7 +23,7 @@ export function SportsScreen() {
       toast.info("Futbol bölməsi üçün daxil olun");
       navigation.navigate("Login");
     } else {
-      navigation.navigate("Football");
+      navigation.navigate("UserTabs", { screen: "Sports", params: { screen: "Football", initial: false } });
     }
   };
 

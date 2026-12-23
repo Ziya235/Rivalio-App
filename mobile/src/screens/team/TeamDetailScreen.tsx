@@ -133,9 +133,11 @@ export function TeamDetailScreen({ route, navigation }: RootScreenProps<"TeamDet
             <View key={p.id} style={[styles.player, index > 0 && styles.playerBorder]}>
               <Pressable
                 style={styles.playerMain}
-                onPress={() => navigation.navigate("PlayerProfile", { playerId: p.id })}
-                accessibilityRole="button"
-                accessibilityLabel={`${name} profili`}
+                // Admins cannot open player profiles (the API answers 403), so the row is read-only for them.
+                onPress={isAdmin ? undefined : () => navigation.navigate("PlayerProfile", { playerId: p.id })}
+                disabled={isAdmin}
+                accessibilityRole={isAdmin ? undefined : "button"}
+                accessibilityLabel={isAdmin ? name : `${name} profili`}
               >
                 <Avatar uri={p.photo ?? p.user?.image} name={name} size={40} />
                 <View style={{ flex: 1 }}>

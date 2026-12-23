@@ -13,16 +13,20 @@ import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { spacing } from "../theme";
 import { useTheme } from "../theme/ThemeContext";
+import { OfflineBanner } from "./OfflineBanner";
 
 /** Themed page background: flat #08080E (dark), the web gradient (light) or #F3F4F6 (admin light). */
 export function Screen({
   children,
   edges = ["left", "right"],
   style,
+  offlineBanner = true,
 }: {
   children: ReactNode;
   edges?: Edge[];
   style?: StyleProp<ViewStyle>;
+  /** Connection-lost warning on top (signed-in only); off where a screen shows its own. */
+  offlineBanner?: boolean;
 }) {
   const { c } = useTheme();
   return (
@@ -31,6 +35,7 @@ export function Screen({
         <LinearGradient colors={c.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       ) : null}
       <SafeAreaView edges={edges} style={[styles.root, style]}>
+        {offlineBanner ? <OfflineBanner /> : null}
         {children}
       </SafeAreaView>
     </View>

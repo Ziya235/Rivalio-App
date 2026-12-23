@@ -98,6 +98,23 @@ export function sendChatMessage(payload: {
   emitSocketEvent("send_message", payload);
 }
 
+/**
+ * Sends with an acknowledgement. While offline socket.io buffers the packet and
+ * sends it after reconnecting; resolves null when no answer arrives in time.
+ */
+export function sendChatMessageWithAck<T>(
+  payload: { conversationId: number; content: string; clientMessageId: string },
+  timeoutMs: number,
+): Promise<T | null> {
+  const target = socket;
+  if (!target) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    target.timeout(timeoutMs).emit("send_message", payload, (error: Error | null, response: T) => {
+      resolve(error ? null : response);
+    });
+  });
+}
+
 export function markMessagesReadSocket(
   conversationId: number,
   upToMessageId?: number,

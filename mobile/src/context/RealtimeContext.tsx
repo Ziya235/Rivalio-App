@@ -147,6 +147,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         setNotifications((current) => current.filter((item) => !removed.has(item.id)));
         setUnreadCount(count);
       }),
+      // An invite/request was answered, possibly on another device: reload so
+      // its Accept/Reject buttons disappear here too (same as the web).
+      realtime.on("notifications_changed", () => void refreshNotifications()),
       realtime.on("friend_request_received", () => void refreshNotifications()),
       realtime.on("friend_request_accepted", () => void refreshNotifications()),
       realtime.on("friend_request_resolved", ({ friendRequestId, status }) => {

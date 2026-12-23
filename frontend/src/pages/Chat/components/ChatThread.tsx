@@ -1,5 +1,5 @@
 import { Fragment, type RefObject } from "react";
-import { ArrowDown, ArrowLeft, Send } from "lucide-react";
+import { ArrowDown, ArrowLeft, Clock, Send } from "lucide-react";
 import { Avatar } from "../../../components/ui";
 import type { ChatMessage, ConversationSummary } from "../../../api/chat";
 import type { ChatTheme } from "../theme";
@@ -32,6 +32,7 @@ export function ChatThread({
   onScrollToBottom,
   onInputChange,
   onSend,
+  onRetry,
 }: {
   theme: ChatTheme;
   conversation: ConversationSummary;
@@ -53,6 +54,8 @@ export function ChatThread({
   onScrollToBottom: () => void;
   onInputChange: (value: string) => void;
   onSend: () => void;
+  /** Re-sends a message the server did not confirm (same clientMessageId). */
+  onRetry: (clientMessageId: string) => void;
 }) {
   const name = displayName(conversation.otherParticipant);
 
@@ -138,7 +141,7 @@ export function ChatThread({
                 <div
                   className={`max-w-[70%] rounded-lg px-4 py-2.5 text-sm ${
                     isMine ? theme.myBubble : theme.theirBubble
-                  }`}
+                  }${message.status === "failed" ? " ring-2 ring-danger" : ""}`}
                 >
                   <div>{message.content}</div>
                   <div
@@ -146,13 +149,28 @@ export function ChatThread({
                       isMine ? theme.myBubbleTime : theme.theirBubbleTime
                     }`}
                   >
-                    {formatMessageTime(message.createdAt)}
-                    {isMine ? (
-                      <span className="ml-1">
-                        {message.readByOthers ? "✓✓" : "✓"}
-                      </span>
-                    ) : null}
+                    {message.status === "failed" ? (
+                      <span role="alert">Göndərilmədi</span>
+                    ) : (
+                      <>
+                        {formatMessageTime(message.createdAt)}
+                        {isMine ? (
+                          <span className="ml-1" aria-label={message.status === "pending" ? "Göndərilir" : undefined}>
+                            {message.status === "pending" ? <Clock size={11} className="inline -mt-0.5" /> : message.readByOthers ? "✓✓" : "✓"}
+                          </span>
+                        ) : null}
+                      </>
+                    )}
                   </div>
+                  {message.status === "failed" && message.clientMessageId ? (
+                    <button
+                      type="button"
+                      onClick={() => onRetry(message.clientMessageId!)}
+                      className="mt-1.5 min-h-8 text-xs font-semibold underline underline-offset-2"
+                    >
+                      Yenidən göndər
+                    </button>
+                  ) : null}
                 </div>
               </div>
               </Fragment>
